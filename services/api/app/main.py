@@ -19,6 +19,7 @@ from .market_evidence import MarketReview, review_market, EvidenceSelection, app
 from .working_capital import WorkingCapitalPlan, project_working_capital
 from .copilot import CopilotQuestion, ask as copilot_ask
 from .reporting import render_report
+from .customer_funnel import FunnelRequest, calculate_funnel
 
 app=FastAPI(title="VentureTwin — Startup Decision War Room",version=MODEL_VERSION,description="Evidence-aware startup model. Model outputs are conditional, not calibrated startup success probabilities.")
 app.add_middleware(CORSMiddleware,allow_origins=['http://localhost:3000','http://127.0.0.1:3000'],allow_credentials=False,allow_methods=['GET','POST'],allow_headers=['*'])
@@ -75,6 +76,9 @@ def ai_status():return {'configured':bool(os.getenv('VENTURETWIN_LLM_API_KEY') a
 
 @app.get('/api/v1/demo')
 def demo():return {"case":BusinessCase().model_dump(),"synthetic":True,"message":"All default values are fictional. Do not present as observed Chennai market values."}
+
+@app.post('/api/v1/customers/funnel')
+def customer_funnel(req:FunnelRequest):return calculate_funnel(req)
 
 @app.post('/api/v1/ideas/interpret')
 def interpret(req:IdeaRequest):

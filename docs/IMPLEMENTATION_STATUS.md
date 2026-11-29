@@ -3,18 +3,18 @@
 **Assessment:** Work-in-progress; NOT full Core release. Statuses do not imply market prediction accuracy or readiness to deploy as a public multi-user service.
 
 - `tested_alpha` features: **11**; partial capabilities: **18**; total specification IDs **29**.
-- Backend unit/integration tests: **29 passed** in this authoring environment.
+- Backend unit/integration tests: **42 passed** on Windows in the latest continuation; historical checkpoints below retain their original counts.
 - Independent synthetic checks: **6/6 passed**; actual machine-specific timing in `benchmark_results.json`.
-- Browser flow checked using Playwright (same HTML+JS, FastAPI TestClient transport; local Chromium network policy blocked direct port navigation).
+- Browser flow checked using Playwright against the live local FastAPI server for the validation mission and customer funnel flows.
 - Next.js scaffold not build-verified due npm registry connectivity. The dependency-free FastAPI-served UI is the tested frontend.
-- New FIN-02 GitHub repo **not created or pushed**; see README.
+- FIN-02 GitHub `main` was synchronized and the validation-mission update was pushed as `4b723ba`; further changes are tracked below.
 - All example input records are SYNTHETIC unless explicitly labeled otherwise.
 
 | ID | Feature | Status | Implementation notes |
 |---|---|---|---|
 | C01 | Idea-to-model parser | partial | Offline hypothesis drafts and optional external LLM; no full financial idea extraction. |
 | C02 | Founder assumptions wizard | partial | Typed numeric input forms; incomplete guided onboarding and all-industry questions. |
-| C03 | Customer Validation Lite | partial | Customer hypotheses and evidence labels; no full measured demand funnel or interviews. |
+| C03 | Customer Validation Lite | partial | Bottom-up multi-segment reach/conversion/frequency estimate with explicit apply to finance; inputs remain founder-supplied and no actual interview/experiment tracking exists. |
 | C04 | Market Battlefield | partial | Founder-supplied source/date validated competitor and evidence review; optional OSM adapter not live-verified. |
 | C05 | Assumption DNA | partial | Formula lineage, sourced evidence ledger with conflicts, and explicit record-based revisions; interactive evidence dependency DAG pending. |
 | C06 | Cost Builder | partial | Separate working-capital/inventory cash timing module adds stock purchase, receivables, payables and loan cash timing; still not part of core Monte Carlo. |
@@ -29,13 +29,13 @@
 | C15 | Startup Rescue Lab | partial | Finite pre-launch costed interventions and no-feasible result; no lead-time optimizer. |
 | C16 | Strategy Arena | partial | Paired Monte Carlo deltas, but no full Pareto portfolio comparison. |
 | C17 | Risk Radar | tested_alpha | Rule-based deterministic liquidity, margin, break-even, capacity and evidence risk triggers. |
-| C18 | Validation Missions | partial | Rule-derived experiment outlines; no sample planning or real experiment tracking. |
+| C18 | Validation Missions | partial | Proposed collection methods, provisional sample targets, evidence fields and decision checks; no real experiment tracking or statistical power calculation. |
 | C19 | Tool-grounded AI Copilot | partial | Restricted offline grounded assistant dispatches real forecast/risk/price/scenario/reverse/priorities tools; full LLM orchestration pending. |
 | C20 | Interactive War Room | tested_alpha | Tested static browser app with true backend calls, attack/rescue and chart. |
 | C21 | Scenario Replay | partial | SQLite saved runs/retrieval; source version and strategy history schema still shallow. |
 | C22 | Viability Report | tested_alpha | Multi-section Markdown report with monthly forecast, scenario analysis, Monte Carlo, risks, pricing, priorities and optional source/cash-timing sections. |
 | C23 | Offline Demo Fixture | tested_alpha | Fully working offline synthetic coffee-kiosk demo without cloud/Node. |
-| C24 | Quality & Transparency | partial | 29 automated backend tests, prior browser workflow and numeric benchmarks; advanced browser and accessibility/security audits outstanding. |
+| C24 | Quality & Transparency | partial | 42 backend tests, live local browser validation/funnel flows and numeric benchmarks; full accessibility/security audits outstanding. |
 | C25 | Real Evidence Import | tested_alpha | Strict CSV validation, Gamma-Poisson update, new case snapshot; real-data validation absent. |
 | C26 | Decision Proof Certificate | tested_alpha | SHA-256 digest and recomputation verification; not cryptographic source authentication. |
 | C27 | Judge Challenge Mode | partial | Unscripted shock search, six controls and seed; persistent challenge event log and goals partial. |
@@ -77,3 +77,8 @@ Codex starts at `AGENTS.md`, then `docs/CODEX_HANDOFF.md` and `plan.md`. Do not 
 - C18 validation missions now give concrete collection methods, provisional sample targets, evidence fields and decision checks. The dashboard displays these details. No customer observations were collected; sample targets are planning minimums, not statistical power calculations.
 - Post-change: 39 backend tests passed; `node --check` passed for the updated dashboard script. Playwright opened the live local FastAPI app, clicked Evidence Lab and Generate validation missions, and observed all four plans with sample, evidence and decision fields. The only browser console error was a missing favicon (`/favicon.ico` 404).
 - Core still incomplete. Next: implement customer funnel and observed evidence tracking before claiming C03/C18 complete.
+
+## Plan 1 continuation: customer demand model
+- C03 now has a multi-segment bottom-up calculator: reachable people × purchase conversion × orders per buyer. The API validates bounds and source notes, labels all results as hypotheses, warns about overlapping segments and capacity, and needs an explicit click before changing daily orders. The browser flow was checked from segment entry through finance recomputation (200 monthly orders, 7.6923 daily orders, ₹24,000 month-one revenue in the tested founder-assumption case).
+- The evidence-update UI now invalidates stale funnel output and refreshes evidence priorities and validation missions after a new case snapshot is accepted. A live browser test accepted the labeled synthetic CSV, observed changed closing cash, and displayed refreshed rankings and missions.
+- 42 backend tests passed after C03 changes. The C03 result is not a representative customer study; per-segment evidence persistence, customer experiment tracking and all Core release gates still require work.
