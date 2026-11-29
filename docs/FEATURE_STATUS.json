@@ -147,7 +147,7 @@
       "id": "C24",
       "name": "Quality & Transparency",
       "status": "partial",
-      "details": "58 backend tests, 10 synthetic benchmark checks, offline attack-to-proof integration, live browser challenge and lineage flows; full accessibility/security review pending."
+      "details": "58 backend tests, 10 synthetic benchmark checks, live browser challenge-to-evidence-to-proof flow, mobile navigation and three viewport widths checked; full accessibility/security review pending."
     },
     {
       "id": "C25",

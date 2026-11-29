@@ -5,7 +5,7 @@
 - `tested_alpha` features: **11**; partial capabilities: **18**; total specification IDs **29**.
 - Backend unit/integration tests: **58 passed** on Windows in the latest continuation; historical checkpoints below retain their original counts.
 - Independent synthetic checks: **10/10 passed**; actual machine-specific timing in `benchmark_results.json`.
-- Browser flow checked using Playwright against the live local FastAPI server for validation missions, customer funnel, evidence update and per-variable lineage, observation log, founder-entered competitor review and Judge Challenge Mode including export and replay.
+- Browser flow checked using Playwright against the live local FastAPI server for validation missions, customer funnel, evidence update and per-variable lineage, observation log, founder-entered competitor review and Judge Challenge Mode including export and replay. The latest pass also checked mobile navigation at 390px, tablet and desktop layouts, and challenge → evidence revision → baseline forecast → proof verification.
 - Next.js scaffold not build-verified due npm registry connectivity. The dependency-free FastAPI-served UI is the tested frontend.
 - FIN-02 GitHub `main` was synchronized and the validation-mission update was pushed as `4b723ba`; further changes are tracked below.
 - All example input records are SYNTHETIC unless explicitly labeled otherwise.
@@ -35,7 +35,7 @@
 | C21 | Scenario Replay | partial | SQLite saved runs/retrieval; source version and strategy history schema still shallow. |
 | C22 | Viability Report | tested_alpha | Multi-section Markdown report with monthly forecast, scenario analysis, Monte Carlo, risks, pricing, priorities and optional source/cash-timing sections. |
 | C23 | Offline Demo Fixture | tested_alpha | Fully working offline synthetic coffee-kiosk demo without cloud/Node. |
-| C24 | Quality & Transparency | partial | 58 backend tests, 10 synthetic benchmark checks, live browser validation/funnel/lineage/observation/competitor/challenge flows; full accessibility/security audits outstanding. |
+| C24 | Quality & Transparency | partial | 58 backend tests, 10 synthetic benchmark checks, live browser validation/funnel/lineage/observation/competitor/challenge flows; mobile navigation and three viewport widths checked. Full accessibility/security audits outstanding. |
 | C25 | Real Evidence Import | tested_alpha | Strict CSV validation, Gamma-Poisson update, new case snapshot; real-data validation absent. |
 | C26 | Decision Proof Certificate | tested_alpha | SHA-256 digest and recomputation verification; not cryptographic source authentication. |
 | C27 | Judge Challenge Mode | partial | Saved bounded attack/autopsy/reverse/rescue and proposed missions, editable controls, seeded surprise, event log, JSON export, exact replay and no-feasible state; full judge rehearsal pending. |
@@ -53,6 +53,13 @@
 7. Independently assess forecast calibration against actual observed business data before predictive claims.
 8. Update the organizer eight-slide PPTs with genuine demo screenshots, team details, measured claims and citations.
 9. Run all six judge-proof acceptance gates from the plan with unscripted inputs and archived evidence.
+
+## 29 November mobile and state-integrity checkpoint
+
+- Added a mobile navigation drawer with Escape/backdrop close, focus return and labeled tablet icons. Checked 390px, 768px and 1280px layouts in local Chromium; no horizontal overflow in the tested views.
+- Fixed stale challenge state after a pilot evidence update. Accepting a new case now clears the old stress shock, challenge, run pointer and computed outputs before recalculating priorities and missions. Editing an assumption or shock also removes stale metrics and proof pointers. Global reset reloads the original synthetic fixture and clears session state.
+- Live browser flow: synthetic base forecast ₹14,200 month-one profit; saved judge challenge and exact replay; synthetic pilot CSV preview and new case acceptance; updated baseline forecast -₹15,466 month-one profit; proof receipt independently verified. These figures are conditional synthetic-model outputs, not observed business results.
+- Current checks: 58 backend tests pass, 10/10 pinned synthetic benchmark assertions pass, JavaScript syntax check passes. The full Core release gate remains open.
 
 ## Continuation
 

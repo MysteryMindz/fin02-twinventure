@@ -121,3 +121,7 @@ An accepted observed daily-order CSV no longer promotes an otherwise synthetic o
 ### Latest continuation: challenge missions and offline integration
 
 Judge Challenge Mode now saves and displays proposed validation missions after attack, autopsy, reverse solve and rescue. An offline synthetic integration test checks challenge creation through pilot update, priority refresh, proof verification and unchanged original challenge replay. Live local browser displayed the next mission. 58 backend tests pass; independent real evidence, full security/accessibility checks and the official submission artifacts remain open.
+
+### Latest continuation: mobile Core flow and scenario reset
+
+The static Core UI now has usable mobile navigation, keyboard Escape and focus return, and accessible tablet icon labels. Live Chromium checked 390px, 768px and 1280px layouts. A full synthetic flow found and fixed stale judge stress after pilot evidence acceptance: new-case forecasts now start from the baseline, with prior run data still stored separately. Editing an assumption or shock clears stale metrics, run and proof pointers; global reset reloads the original fixture. The browser verified the updated baseline forecast, independent proof replay, edited-price invalidation and reset. Backend tests remain 58 passing and synthetic checks remain 10/10. Core is still alpha; do not tag `core-stable` while the release gates in `plan.md` remain open. Preserve the existing local `scripts/start.sh` mode change.
