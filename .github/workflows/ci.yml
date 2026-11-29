@@ -20,6 +20,8 @@ jobs:
         run: python -m pytest -q
       - name: Independent synthetic fixture benchmarks
         run: python scripts/benchmark_core.py
+      - name: Render-style hosted smoke (real HTTP, public demo mode)
+        run: python scripts/smoke_public_host.py
       - name: Static web client JavaScript check
         uses: actions/setup-node@v4
         with:
