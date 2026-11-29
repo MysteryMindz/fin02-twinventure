@@ -3,7 +3,7 @@
 **Assessment:** Work-in-progress; NOT full Core release. Statuses do not imply market prediction accuracy or readiness to deploy as a public multi-user service.
 
 - `tested_alpha` features: **11**; partial capabilities: **18**; total specification IDs **29**.
-- Backend unit/integration tests: **53 passed** on Windows in the latest continuation; historical checkpoints below retain their original counts.
+- Backend unit/integration tests: **54 passed** on Windows in the latest continuation; historical checkpoints below retain their original counts.
 - Independent synthetic checks: **10/10 passed**; actual machine-specific timing in `benchmark_results.json`.
 - Browser flow checked using Playwright against the live local FastAPI server for validation missions, customer funnel, observation log, founder-entered competitor review and Judge Challenge Mode including export and replay.
 - Next.js scaffold not build-verified due npm registry connectivity. The dependency-free FastAPI-served UI is the tested frontend.
@@ -35,7 +35,7 @@
 | C21 | Scenario Replay | partial | SQLite saved runs/retrieval; source version and strategy history schema still shallow. |
 | C22 | Viability Report | tested_alpha | Multi-section Markdown report with monthly forecast, scenario analysis, Monte Carlo, risks, pricing, priorities and optional source/cash-timing sections. |
 | C23 | Offline Demo Fixture | tested_alpha | Fully working offline synthetic coffee-kiosk demo without cloud/Node. |
-| C24 | Quality & Transparency | partial | 53 backend tests, 10 synthetic benchmark checks, live local browser validation/funnel/observation/competitor/challenge flows; full accessibility/security audits outstanding. |
+| C24 | Quality & Transparency | partial | 54 backend tests, 10 synthetic benchmark checks, live local browser validation/funnel/observation/competitor/challenge flows; full accessibility/security audits outstanding. |
 | C25 | Real Evidence Import | tested_alpha | Strict CSV validation, Gamma-Poisson update, new case snapshot; real-data validation absent. |
 | C26 | Decision Proof Certificate | tested_alpha | SHA-256 digest and recomputation verification; not cryptographic source authentication. |
 | C27 | Judge Challenge Mode | partial | Saved bounded attack/autopsy/reverse/rescue, editable controls, seeded surprise, event log, JSON export, exact replay and no-feasible state; full judge rehearsal pending. |
@@ -112,3 +112,7 @@ Codex starts at `AGENTS.md`, then `docs/CODEX_HANDOFF.md` and `plan.md`. Do not 
 
 - Market Battlefield now exposes the existing source-aware competitor review API: the founder enters a name, category, HTTPS source, observation date and optional comparable price. The review shows price difference and unknown distance when no competitor coordinates exist, plus an unverified-source warning and missing evidence coverage. It can be refreshed after case inputs change or cleared. Viability report export includes the entered records and source URLs.
 - Live local Chromium added and cleared an explicitly synthetic UI test record and displayed its computed 25% price difference. A report integration test checks the source appears in the Markdown report. 53 backend tests pass. No real competitor was authenticated and live Overpass retrieval is still unverified.
+
+## Plan 1 continuation: pilot provenance correction
+
+- Accepting a single observed order-count CSV now preserves the case's synthetic/founder-estimate label instead of marking every other assumption as observed. The returned evidence preview still records the observed source type for the demand update. A regression test covers synthetic and founder-estimate cases; 54 backend tests pass. Per-variable provenance remains a separate open Core requirement.

@@ -3,7 +3,7 @@
   "model_version": "core-0.1.0",
   "stable": false,
   "scope": "Order-based small businesses only",
-  "test_snapshot": "53 backend tests + 10 synthetic benchmark checks on Windows; mission, funnel, evidence refresh, observation log, sourced competitor review, market fallback and replayable judge challenge flows verified in a live local browser",
+  "test_snapshot": "54 backend tests + 10 synthetic benchmark checks on Windows; mission, funnel, evidence refresh, observation log, sourced competitor review, market fallback and replayable judge challenge flows verified in a live local browser",
   "feature_items": [
     {
       "id": "C01",
@@ -147,7 +147,7 @@
       "id": "C24",
       "name": "Quality & Transparency",
       "status": "partial",
-      "details": "53 backend tests, 10 synthetic benchmark checks, live local browser checks including observation log, sourced competitor review and judge replay; full accessibility/security review pending."
+      "details": "54 backend tests, 10 synthetic benchmark checks, live local browser checks including observation log, sourced competitor review and judge replay; full accessibility/security review pending."
     },
     {
       "id": "C25",

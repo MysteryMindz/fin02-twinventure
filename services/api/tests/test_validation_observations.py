@@ -47,3 +47,16 @@ def test_observation_requires_provenance_and_valid_metric(tmp_path, monkeypatch)
     assert client.post('/api/v1/validation/observations', json=base).status_code == 422
     assert client.post('/api/v1/validation/observations', json={**base, 'source_note': 'Till ledger reviewed', 'sample_size': -1}).status_code == 422
     assert client.post('/api/v1/validation/observations', json={**base, 'source_note': 'Till ledger reviewed', 'assumption': 'imaginary_score'}).status_code == 422
+
+
+def test_one_observed_pilot_never_marks_entire_case_observed(tmp_path, monkeypatch):
+    from app import storage
+    monkeypatch.setattr(storage, 'DB_PATH', tmp_path / 'pilot.sqlite3')
+    csv_text = 'date,orders,open_day,source_type\n2026-11-01,42,1,observed\n2026-11-02,39,1,observed\n'
+    for basis in ('synthetic', 'founder_estimate'):
+        case = BusinessCase(source_type=basis)
+        response = client.post('/api/v1/evidence/apply-update', json={
+            'case': case.model_dump(), 'csv_text': csv_text, 'accept_update': True})
+        assert response.status_code == 200, response.text
+        assert response.json()['new_case']['source_type'] == basis
+        assert response.json()['evidence']['sources'] == ['observed']

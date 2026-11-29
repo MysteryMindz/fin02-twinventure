@@ -109,3 +109,7 @@ The live static War Room now calls `POST /api/v1/challenges`, shows the resultin
 ### Latest continuation: competitor review in the dashboard
 
 Market Battlefield now accepts founder-entered competitor records through `/api/v1/market/evidence-review` and sends them into the Markdown viability report. The comparison can be refreshed after price/location edits. Live local Chromium tested a clearly synthetic UI entry and clear action; no real competitor was authenticated. 53 backend tests pass. Optional live OSM retrieval remains unverified after a previous timeout.
+
+### Latest continuation: pilot provenance guard
+
+An accepted observed daily-order CSV no longer promotes an otherwise synthetic or founder-estimate business case to globally observed status. The evidence preview retains the observation label. A focused regression and the full 54-test backend suite pass. Continue per-variable provenance and release gates; do not tag `core-stable` yet.
