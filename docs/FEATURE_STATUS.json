@@ -1,9 +1,9 @@
 {
-  "release": "core-alpha-0.2.0",
+  "release": "core-alpha-0.2.2+",
   "model_version": "core-0.1.0",
   "stable": false,
   "scope": "Order-based small businesses only",
-  "test_snapshot": "29 backend tests + 6 synthetic benchmark checks; baseline UI smoke was previously verified, advanced browser pending",
+  "test_snapshot": "39 backend tests + 6 synthetic benchmark checks on Windows; validation mission flow verified in a live local browser",
   "feature_items": [
     {
       "id": "C01",
@@ -111,7 +111,7 @@
       "id": "C18",
       "name": "Validation Missions",
       "status": "partial",
-      "details": "Rule-derived experiment outlines; no sample planning or real experiment tracking."
+      "details": "Rule-derived experiments now include provisional sample targets, collection methods, evidence fields and decision checks; no statistical power calculation or real experiment tracking."
     },
     {
       "id": "C19",

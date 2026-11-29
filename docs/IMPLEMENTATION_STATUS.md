@@ -1,4 +1,4 @@
-# Implementation Status — Core Alpha 0.2.0
+# Implementation Status — Core Alpha 0.2.2+
 
 **Assessment:** Work-in-progress; NOT full Core release. Statuses do not imply market prediction accuracy or readiness to deploy as a public multi-user service.
 
@@ -70,3 +70,10 @@ Codex starts at `AGENTS.md`, then `docs/CODEX_HANDOFF.md` and `plan.md`. Do not 
 - Advanced Lab buttons exercised in Chromium with in-process FastAPI transport (live navigation blocked by environment). No JS exceptions in five tested actions.
 - Windows push script checks remote names before querying origin; Windows execution not tested. GitHub synchronization remains unverified.
 - Core release gates remain open; next work: customer funnel, validation sampling, source-backed market adapter, intervention timing, copilot, full browser and security checks. Ultimate not started.
+
+## 29 November 2026 continuation
+- Confirmed local `main` and `origin/main` both at `ac2f251` before editing. Preserved the pre-existing Windows file-mode change on `scripts/start.sh`.
+- Fresh baseline: 37 backend tests passed; six synthetic numerical checks passed on Python 3.14/Windows. Benchmark timings in `benchmark_results.json` are local measurements, not vendor comparisons.
+- C18 validation missions now give concrete collection methods, provisional sample targets, evidence fields and decision checks. The dashboard displays these details. No customer observations were collected; sample targets are planning minimums, not statistical power calculations.
+- Post-change: 39 backend tests passed; `node --check` passed for the updated dashboard script. Playwright opened the live local FastAPI app, clicked Evidence Lab and Generate validation missions, and observed all four plans with sample, evidence and decision fields. The only browser console error was a missing favicon (`/favicon.ico` 404).
+- Core still incomplete. Next: implement customer funnel and observed evidence tracking before claiming C03/C18 complete.

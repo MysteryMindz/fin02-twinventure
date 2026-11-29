@@ -1,5 +1,7 @@
 # Codex Handoff — VentureTwin Core Alpha 0.2.0
 
+> **Current continuation (29 November 2026):** The header and older checkpoint below are historical. Local `main` matched `origin/main` at `ac2f251` before this work. The new C18 mission planner in `services/api/app/validation.py` provides provisional sample targets and evidence collection instructions; the main dashboard displays them. 39 backend tests and six synthetic benchmark checks pass on Windows; dashboard JavaScript syntax passes. Playwright verified the live Evidence Lab mission flow and all four rendered plans. Core is not stable. The existing `scripts/start.sh` file-mode-only local change was left untouched. Next: add customer funnel and experiment tracking.
+
 **Latest source:** Current GitHub development branch `feat/venturetwin-core-alpha-0-2` once synchronized; local workspace `C:\clashofcommits\fin02-twinventure`. Never assume main or remote has the source until checked.
 
 **Latest verified progress:** 29 backend tests pass, 6 independent synthetic fixture checks pass, Python compiles and Node syntax checks pass. The existing War Room browser smoke was verified in the previous milestone; advanced browser smoke did not complete in this environment and is pending.

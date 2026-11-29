@@ -195,8 +195,8 @@ def evidence_priority(req:PriorityRequest):return priorities(req.case)
 
 @app.post('/api/v1/validation/missions')
 def missions(req:PriorityRequest):
-    r=priorities(req.case)
-    return {'missions':[{'hypothesis':f"Verify {p['label'].lower()} for this startup",'experiment':p['experiment'],'proposed_budget':p['estimated_experiment_budget'],'measurement':'Record actual observed values with source and dates','decision_threshold':'Compare measured interval to this model\'s decision-flip range','critical_assumption':p['assumption']} for p in r['priorities'][:4]],'status':'proposed_not_executed'}
+    from .validation import missions as build_missions
+    return build_missions(req.case)
 
 @app.post('/api/v1/proofs')
 def proof_create(req:ProofRequest):return create_proof(req.case,req.shock,req.seed,req.runs)
