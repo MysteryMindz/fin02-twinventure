@@ -91,6 +91,8 @@ The latest recorded Windows checkpoint in [implementation status](docs/IMPLEMENT
 
 ## Host a shareable judge demo
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/MysteryMindz/fin02-twinventure)
+
 The repo includes a [Render Blueprint](render.yaml) and a [deployment/runbook](docs/DEPLOYMENT.md). It deploys the **actual FastAPI application plus same-origin static frontend**, not a decorative landing-page mockup.
 
 **A working public deployment has not yet been confirmed.** Add the real URL and QR code to the official eight-slide deck **only after** external-browser testing. Avoid entering personal or confidential data into a public, unauthenticated judge sandbox.

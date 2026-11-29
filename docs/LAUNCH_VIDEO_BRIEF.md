@@ -50,3 +50,13 @@ Use the available **21st video capability in Codex** if connected, or an externa
 - Optional thumbnail: one real War Room screenshot, overlaid with **"CAN YOUR STARTUP SURVIVE?"**.
 
 **Copyright:** use self-recorded footage, original/cleared graphics, properly licensed audio and permitted organizer artwork. Do not rip game footage, creator songs or third-party branding into the trailer without permission.
+
+### Install or activate 21st Video for Codex
+
+21st's published skill can be installed with the following command if not already present:
+
+~~~powershell
+npx skills add https://github.com/21st-dev/codex-plugin --skill 21st-video
+~~~
+
+This adds the video skill, **not automatic access to the remote 21st video editor**. The compatible 21st MCP/video connection must be available and authorized before an editable project or an export can actually be created. Do not claim a video exists until the rendered file is inspected.
