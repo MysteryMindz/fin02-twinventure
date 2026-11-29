@@ -5,7 +5,7 @@ import random
 
 from pydantic import BaseModel, Field, model_validator
 
-from .decisions import attack, autopsy, rescue, reverse
+from .decisions import attack, autopsy, rescue, reverse, ExperimentCosts
 from .engine import monthly_forecast
 from .models import AttackRequest, BusinessCase, MODEL_VERSION, Shock
 from .proof import digest
@@ -17,6 +17,7 @@ class ChallengeRequest(AttackRequest):
     runs: int = Field(default=300, ge=100, le=2000)
     target_cash: float = Field(default=0, ge=-1e9, le=1e10)
     max_upfront_spend: float = Field(default=25000, ge=0, le=1e9)
+    experiment_costs: ExperimentCosts = Field(default_factory=dict)
 
     @model_validator(mode='after')
     def bounded_work(self):
@@ -54,7 +55,7 @@ def calculate_challenge(req: ChallengeRequest) -> dict:
     reverse_result = reverse(req.case, shock, req.target_cash, req.case.months)
     rescue_result = rescue(req.case, shock, req.seed, req.runs, req.max_upfront_spend,
                            req.target_cash)
-    mission_result = validation_missions(req.case)
+    mission_result = validation_missions(req.case, req.experiment_costs)
     steps = [
         {'event': 'case_validated', 'detail': 'Typed founder inputs and search bounds accepted'},
         {'event': 'bounded_attack', 'detail': adversarial['status']},
