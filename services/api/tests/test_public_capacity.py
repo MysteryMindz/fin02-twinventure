@@ -119,3 +119,22 @@ def test_public_database_failure_has_safe_response(tmp_path, monkeypatch):
         assert "storage" in response.json()["detail"].lower()
         assert client.get("/health").status_code == 200
     _clear_limits()
+
+
+def test_sensitivity_and_copilot_routes_share_compute_budget(monkeypatch):
+    monkeypatch.setenv("VENTURETWIN_PUBLIC_DEMO", "1")
+    monkeypatch.setattr(demo_safety, "_MAX_HEAVY_PER_SESSION", 1)
+    _clear_limits()
+    calls = [
+        ("/api/v1/evidence/priorities", {"case": {}}),
+        ("/api/v1/validation/missions", {"case": {}}),
+        ("/api/v1/copilot/ask", {"case": {}, "question": "What evidence should I validate first?"}),
+    ]
+    for endpoint, payload in calls:
+        _clear_limits()
+        with TestClient(app) as client:
+            one = client.post(endpoint, json=payload)
+            assert one.status_code == 200, (endpoint, one.status_code, one.text)
+            two = client.post(endpoint, json=payload)
+            assert two.status_code == 429, (endpoint, two.status_code, two.text)
+    _clear_limits()

@@ -37,6 +37,14 @@ with httpx.Client(base_url=BASE, timeout=90) as creator, httpx.Client(base_url=B
     report = creator.post("/api/v1/reports", json={"case": case, "runs": 100})
     assert report.status_code == 200 and "VentureTwin" in report.text
     print("OK report generation")
+    for route, body in [
+        ("/api/v1/evidence/priorities", {"case": case}),
+        ("/api/v1/validation/missions", {"case": case}),
+        ("/api/v1/copilot/ask", {"case": case, "question": "What evidence should I validate next?"}),
+    ]:
+        result = creator.post(route, json=body)
+        assert result.status_code == 200, (route, result.status_code, result.text[:300])
+    print("OK evidence priority, missions, restricted copilot")
     bad = creator.post("/api/v1/simulation/run", json={"case": {**case, "months": 60}, "runs": 50000})
     assert bad.status_code == 422, bad.text[:300]
     print("OK oversized computational workload rejection")

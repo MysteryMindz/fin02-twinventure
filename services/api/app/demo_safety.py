@@ -37,6 +37,9 @@ _HEAVY_ENDPOINTS = (
     "/api/v1/reports",
     "/api/v1/proofs",
     "/api/v1/proofs/verify",
+    "/api/v1/evidence/priorities",
+    "/api/v1/validation/missions",
+    "/api/v1/copilot/ask",
 )
 _SESSION_COOKIE = "vt_demo_session"
 _lock = threading.Lock()
