@@ -10,6 +10,7 @@ from .models import BusinessCase, Shock
 from .engine import monthly_forecast
 from .insights import risks, pricing, scenarios
 from .decisions import priorities, reverse
+from .validation import missions as validation_missions
 
 class CopilotQuestion(BaseModel):
     case: BusinessCase = Field(default_factory=BusinessCase)
@@ -24,7 +25,21 @@ def ask(q:CopilotQuestion)->dict:
     tools=['monthly_forecast']
     lines=[]
     evidence=[]
-    if any(k in question for k in ('risk','fail','shortfall','bankrupt','runway','lose money')):
+    if any(k in question for k in ('validation mission', 'validate next', 'test next', 'what to validate', 'which mission')):
+        planned = validation_missions(q.case)
+        tools.append('validation_missions')
+        lines.append('Proposed validation missions (not executed; no externally authenticated evidence):')
+        for item in planned['missions'][:3]:
+            lines.append(f"{item['critical_assumption']}: {item['experiment']}; budget INR {item['proposed_budget']:,.0f}. {item['decision_threshold']}")
+        evidence = ['model_forecast', 'proposed_heuristic_experiments']
+    elif 'shock' in question and any(k in question for k in ('change', 'profit', 'impact', 'demand', 'supplier')):
+        before = monthly_forecast(q.case)['monthly'][0]['operating_profit']
+        after = forecast['monthly'][0]['operating_profit']
+        tools.append('baseline_vs_shock')
+        lines.append(f"Month-one operating profit: baseline INR {before:,.0f}; selected shock INR {after:,.0f}; modeled change INR {after-before:,.0f}.")
+        lines.append('The change follows the specified modeled shock and assumed demand/cost response, not an observed causal effect.')
+        evidence = ['model_forecast', 'specified_shock']
+    elif any(k in question for k in ('risk','fail','shortfall','bankrupt','runway','lose money')):
         r=risks(q.case,q.shock)
         tools.append('risks')
         lines.append(f"Model-conditional minimum cash: INR {summary['minimum_cash']:,.0f}; first shortfall month: {summary['first_cash_shortfall_month'] or 'none in horizon'}.")
@@ -47,6 +62,10 @@ def ask(q:CopilotQuestion)->dict:
         lines.append('Highest-priority assumptions to investigate based on conditional cash sensitivity:')
         lines.extend(f"{p['label']}: {p['experiment']}" for p in priority['priorities'][:3])
         evidence=['sensitivity_heuristic']
+    elif any(k in question for k in ('competitor', 'local market', 'market research', 'market share')):
+        lines.append('No external market research was performed. Competitor names, market share and rival revenue cannot be independently verified by this offline assistant.')
+        lines.append('Use a documented competitor source or the separately attributed market context tool; listings do not establish revenue or market share.')
+        evidence = ['source_unavailable']
     elif any(k in question for k in ('scenario','worst','best','compare','upside')):
         result=scenarios(q.case);tools.append('scenarios')
         for s in result['scenarios']:
@@ -57,4 +76,4 @@ def ask(q:CopilotQuestion)->dict:
         lines.append('Ask specifically about risk, pricing, demand, validation, or scenarios for a model-backed explanation.')
         evidence=['model_forecast']
     return {"answer":"\n".join(lines),"tools_called":tools,"evidence_basis":evidence,
-            "mode":"offline_restricted_tool_router", "limitations":"Question classification is keyword-based; no live LLM, no independently verified market demand, no investment advice."}
+            "mode":"offline_restricted_tool_router", "limitations":"Question classification is keyword-based; not an independently verified market source; no live LLM, no investment advice."}

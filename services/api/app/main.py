@@ -12,9 +12,11 @@ from .engine import monthly_forecast
 from .simulation import simulate, paired_cash_delta
 from .decisions import attack, autopsy, reverse, rescue, priorities, ExperimentCosts
 from .evidence import preview
-from .proof import create_proof, verify_proof
+from .proof import create_proof, verify_proof, digest
+from .simulation_replay import verify_simulation_run
 from .storage import save_run, get_run, save_revision
 from .ai import draft as ai_draft
+from .idea_intake import explicit_idea_assumptions
 from .insights import scenarios, pricing, risks, lineage
 from .market_evidence import MarketReview, review_market, EvidenceSelection, apply_source_record
 from .working_capital import WorkingCapitalPlan, project_working_capital
@@ -88,11 +90,12 @@ def customer_funnel(req:FunnelRequest):return calculate_funnel(req)
 @app.post('/api/v1/ideas/interpret')
 def interpret(req:IdeaRequest):
     # Transparent fallback drafts a *hypothesis* only; numerical assumptions stay editable.
+    extracted=explicit_idea_assumptions(req.description)
     ai=ai_draft(req.description,req.location)
-    if ai is not None:return ai
+    if ai is not None:return {**ai,**extracted}
     text=req.description.lower()
     category=next((cat for word,cat in [('coffee','coffee kiosk'),('tea','tea stall'),('cloud kitchen','cloud kitchen'),('restaurant','restaurant'),('bakery','bakery'),('retail','retail shop'),('shop','retail shop')] if word in text),'order-based small business')
-    return {"business_category":category,"archetype":"order_based","location":req.location,"description":req.description,"customer_hypotheses":["People who regularly purchase this category", "Customers who can conveniently access the proposed location"],"revenue_model":"orders × average realized selling price","questions":["Who are the target customers and what real evidence supports demand?","How many daily orders can your staffed business fulfill?","What documented setup and recurring supplier costs are available?","Who are the current alternatives or local competitors?"],"source_type":"unverified_hypothesis","ai_provider":"offline_rules","note":"This is a deterministic fallback, not live generative AI. Financial values are NOT inferred from text."}
+    return {"business_category":category,"archetype":"order_based","location":req.location,"description":req.description,"customer_hypotheses":["People who regularly purchase this category", "Customers who can conveniently access the proposed location"],"revenue_model":"orders × average realized selling price","questions":["Who are the target customers and what real evidence supports demand?","How many daily orders can your staffed business fulfill?","What documented setup and recurring supplier costs are available?","Who are the current alternatives or local competitors?"],"source_type":"unverified_hypothesis","ai_provider":"offline_rules","note":"Deterministic fallback; any numeric suggestions are verbatim founder assertions, not market forecasts.",**extracted}
 
 @app.post('/api/v1/market/context')
 def market(req:MarketRequest):
@@ -158,8 +161,9 @@ def forecast(req:ForecastRequest):return monthly_forecast(req.case,req.shock)
 @app.post('/api/v1/simulation/run')
 def run(req:SimulationRequest):
     output=simulate(req.case,req.shock,seed=req.seed,runs=req.runs)
-    rec={'case':req.case.model_dump(),'shock':req.shock.model_dump(),'seed':req.seed,'runs':req.runs,'model_version':MODEL_VERSION,'result':output}
-    ident=save_run(rec)
+    rec={'kind':'simulation','case':req.case.model_dump(mode='json'),'shock':req.shock.model_dump(mode='json'),
+         'seed':req.seed,'runs':req.runs,'model_version':MODEL_VERSION,'result':output}
+    ident=save_run({**rec,'digest_sha256':digest(rec)})
     return {'run_id':ident,**output}
 
 @app.get('/api/v1/runs/{run_id}')
@@ -168,6 +172,14 @@ def run_fetch(run_id:str):
     found=get_run(run_id)
     if found is None:raise HTTPException(status_code=404,detail='Run not found')
     return found
+
+@app.get('/api/v1/runs/{run_id}/replay')
+def run_replay(run_id:str):
+    if not re.fullmatch(r'[a-f0-9-]{36}',run_id):raise HTTPException(status_code=400,detail='Invalid run ID')
+    record=get_run(run_id)
+    if record is None or record.get('kind') not in (None,'simulation'):
+        raise HTTPException(status_code=404,detail='Simulation run not found')
+    return verify_simulation_run(record)
 
 @app.post('/api/v1/scenarios/compare')
 def scenarios_route(req:PriorityRequest):return scenarios(req.case)
