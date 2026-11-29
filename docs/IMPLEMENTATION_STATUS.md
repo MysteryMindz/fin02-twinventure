@@ -36,7 +36,7 @@
 | C22 | Viability Report | tested_alpha | Multi-section Markdown report with monthly forecast, scenario analysis, Monte Carlo, risks, pricing, priorities and optional source/cash-timing sections. |
 | C23 | Offline Demo Fixture | tested_alpha | Fully working offline synthetic coffee-kiosk demo without cloud/Node. |
 | C24 | Quality & Transparency | partial | 58 backend tests, 10 synthetic benchmark checks, live browser validation/funnel/lineage/observation/competitor/challenge flows; mobile navigation and three viewport widths checked. Full accessibility/security audits outstanding. |
-| C25 | Real Evidence Import | tested_alpha | Strict CSV validation, Gamma-Poisson update, new case snapshot; real-data validation absent. |
+| C25 | Real Evidence Import | tested_alpha | Strict CSV validation, Gamma-Poisson update, new case snapshot and backend-computed before/after cash, profit and shortfall comparison; real-data validation absent. |
 | C26 | Decision Proof Certificate | tested_alpha | SHA-256 digest and recomputation verification; not cryptographic source authentication. |
 | C27 | Judge Challenge Mode | partial | Saved bounded attack/autopsy/reverse/rescue and proposed missions, editable controls, seeded surprise, event log, JSON export, exact replay and no-feasible state; full judge rehearsal pending. |
 | C28 | Benchmark Harness | partial | 10 independent synthetic checks across four pinned cases and shock/search behavior, with local timing; no market/vendor empirical baseline. |
@@ -60,6 +60,7 @@
 - Fixed stale challenge state after a pilot evidence update. Accepting a new case now clears the old stress shock, challenge, run pointer and computed outputs before recalculating priorities and missions. Editing an assumption or shock also removes stale metrics and proof pointers. Financial Twin and Decision Proof show an active-stress warning with a return-to-baseline action. Global reset reloads the original synthetic fixture and clears session state.
 - Live browser flow: synthetic base forecast ₹14,200 month-one profit; saved judge challenge and exact replay; synthetic pilot CSV preview and new case acceptance; updated baseline forecast -₹15,466 month-one profit; proof receipt independently verified. These figures are conditional synthetic-model outputs, not observed business results.
 - Current checks: 58 backend tests pass, 10/10 pinned synthetic benchmark assertions pass, JavaScript syntax check passes. The full Core release gate remains open.
+- Evidence Lab now displays the calculated change in closing cash, month-one profit and first cash-shortfall timing after acceptance. In the synthetic fixture, closing cash changed from ₹3,20,400 to -₹35,592 and the first shortfall moved from none in the horizon to month 10. These are model outputs under the same baseline assumptions, not measured startup outcomes.
 
 ## Continuation
 

@@ -109,7 +109,15 @@ def test_api_end_to_end():
     assert len(priority.json()['priorities'])>=5
     pilot='date,orders,open_day,source_type\n2026-11-01,30,1,synthetic\n2026-11-02,20,1,synthetic\n'
     up=client.post('/api/v1/evidence/apply-update',json={'case':case,'csv_text':pilot,'accept_update':True});assert up.status_code==200
-    assert up.json()['new_closing_cash']!=up.json()['old_closing_cash']
+    revision=up.json()
+    revised_forecast=monthly_forecast(BusinessCase.model_validate(revision['new_case']))
+    assert revision['old_closing_cash']==f.json()['summary']['closing_cash']
+    assert revision['new_closing_cash']==revised_forecast['summary']['closing_cash']
+    assert revision['closing_cash_change']==round(revision['new_closing_cash']-revision['old_closing_cash'],2)
+    assert revision['old_first_cash_shortfall_month']==f.json()['summary']['first_cash_shortfall_month']
+    assert revision['new_first_cash_shortfall_month']==revised_forecast['summary']['first_cash_shortfall_month']
+    assert revision['old_month_one_operating_profit']==f.json()['monthly'][0]['operating_profit']
+    assert revision['new_month_one_operating_profit']==revised_forecast['monthly'][0]['operating_profit']
     proof=client.post('/api/v1/proofs',json={'case':case,'runs':300});assert proof.status_code==200
     ver=client.post('/api/v1/proofs/verify',json={'certificate':proof.json()});assert ver.status_code==200 and ver.json()['valid']
     report=client.post('/api/v1/reports',json={'case':case,'runs':300});assert report.status_code==200 and 'VentureTwin' in report.text

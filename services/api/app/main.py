@@ -228,7 +228,17 @@ def pilot_apply(req:EvidenceApplyRequest):
                                          'assumption_sources':sources})
     before=monthly_forecast(req.case);after=monthly_forecast(revised)
     id=save_revision({'old_case':req.case.model_dump(),'new_case':revised.model_dump(),'evidence_preview':result,'model_version':MODEL_VERSION})
-    return {'revision_id':id,'new_case':revised.model_dump(),'evidence':result,'old_closing_cash':before['summary']['closing_cash'],'new_closing_cash':after['summary']['closing_cash'],'note':'Created a new case snapshot; previous runs are immutable.'}
+    old_cash=before['summary']['closing_cash']
+    new_cash=after['summary']['closing_cash']
+    return {'revision_id':id,'new_case':revised.model_dump(),'evidence':result,
+            'old_closing_cash':old_cash,'new_closing_cash':new_cash,
+            'closing_cash_change':round(new_cash-old_cash,2),
+            'old_first_cash_shortfall_month':before['summary']['first_cash_shortfall_month'],
+            'new_first_cash_shortfall_month':after['summary']['first_cash_shortfall_month'],
+            'old_month_one_operating_profit':before['monthly'][0]['operating_profit'],
+            'new_month_one_operating_profit':after['monthly'][0]['operating_profit'],
+            'comparison_basis':'Baseline case before and after the accepted evidence update; no stress shock.',
+            'note':'Created a new case snapshot; previous runs are immutable.'}
 
 @app.post('/api/v1/evidence/priorities')
 def evidence_priority(req:PriorityRequest):return priorities(req.case)

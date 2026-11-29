@@ -153,7 +153,7 @@
       "id": "C25",
       "name": "Real Evidence Import",
       "status": "tested_alpha",
-      "details": "CSV pilot update and additional evidence-specific ledger revision with explicit confirmation, unit validation, source hash and immutable prior cases."
+      "details": "CSV pilot update and evidence-specific ledger revision with explicit confirmation, unit validation, source hash, immutable prior cases and backend-computed before/after financial impact."
     },
     {
       "id": "C26",
