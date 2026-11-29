@@ -18,3 +18,11 @@
   .mobile-nav-backdrop.mobile-open{display:block;position:fixed;inset:0;z-index:100;width:100%;height:100%;padding:0;border:0;background:#000a}
   body.mobile-nav-open{overflow:hidden}
 }
+
+/* Founder wizard is a first-class, mobile-friendly setup step. */
+.founder-wizard{margin-bottom:20px;border-color:rgba(96,196,177,.45)}
+.wizard-progress{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:#5fe2bd;margin:0 0 12px}
+.founder-wizard h4{margin:0 0 6px}
+.wizard-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.wizard-actions .btn{min-width:130px}
+@media(max-width:430px){.wizard-actions .btn{width:100%}}

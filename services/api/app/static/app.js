@@ -8,6 +8,9 @@ const names={studio:'Startup Studio',market:'Market Battlefield',finance:'Financ
 document.querySelectorAll('#side-nav [data-tab]').forEach(button=>{button.setAttribute('aria-label',names[button.dataset.tab]);button.title=names[button.dataset.tab]});
 const S={tab:'studio',case:{...original},shock:{...blankShock},finance:null,sim:null,attack:null,rescue:null,autopsy:null,reverse:null,priorities:null,scenarios:null,pricing:null,risks:null,lineage:null,missions:null,idea:null,market:null,preview:null,update:null,runId:null,proof:null,verification:null,seed:42,runs:10000,upfront:25000,reverseTarget:0,lat:12.97,lon:80.15,ideaText:'I want to start a small coffee kiosk for office workers and college students.',csv:'date,orders,open_day,source_type\n2026-11-01,30,1,synthetic\n2026-11-02,25,1,synthetic\n2026-11-03,28,1,synthetic\n2026-11-04,32,1,synthetic\n2026-11-05,22,1,synthetic\n'};
 try{const saved=JSON.parse(sessionStorage.getItem('vt-case')||'{}'); Object.assign(S.case,saved);}catch(_){}
+S.wizardStep=0;
+S.wizardDraft={...S.case};
+S.wizardError='';
 S.funnelSegments=[];
 S.funnelDraft={name:'',channel:'',reachable_people_per_month:0,purchase_conversion:0,orders_per_customer_per_month:0,basis:'founder_estimate',source_note:''};
 S.funnelResult=null;
@@ -47,7 +50,59 @@ function render(){
   if(S.tab==='finance'&&S.finance)requestAnimationFrame(()=>drawChart('finance'));
   if(S.tab==='warroom'&&S.sim)requestAnimationFrame(()=>drawChart('warroom'));
 }
-function studio(){let i=S.idea;return heading('01 / STARTUP INTELLIGENCE','Give your idea a reality check.','Turn an idea into an editable business model. Target customers and market facts remain hypotheses until supported by evidence.')+`<section class="hero"><div><div class="eyebrow">✧ EVIDENCE FIRST · DECISIONS SECOND</div><h2>Before you invest,<br/><em>simulate the consequences.</em></h2><p>Understand demand, costs and competitors. Then stress-test the business, explain the failure mechanism and evaluate an actionable response.</p>${button('startDemo','Launch working demo  →')}</div><div class="hero-graphic">VENTURETWIN<br/>◇<br/>MODEL → TEST → DECIDE</div></section><div class="two">${panel('Your startup idea','What would you like to build?',`<label class="field"><span>Describe your business</span><textarea id="ideaText" rows="5">${esc(S.ideaText)}</textarea></label><div class="fields">${textfield('Startup name','name')}${textfield('Location','location')}</div>${button('interpret','Analyze idea & customers  ✧')}`)}${panel('Customer validation hypotheses','Offline fallback never invents market measurements.',i?`<span class="pill">${esc(i.business_category)}</span><h4>Who could buy?</h4><div class="result-list">${i.customer_hypotheses.map(x=>`<div class="row">○ ${esc(x)}</div>`).join('')}</div><h4>Questions to verify</h4>${i.questions.map((x,n)=>`<div class="row">${n+1}. ${esc(x)}</div>`).join('')}${note('These are unverified hypotheses; the numeric model uses explicit inputs. AI provider: '+esc(i.ai_provider))}`:empty('Press Analyze to produce customer hypotheses and evidence questions. The financial estimates remain under your control.'))}</div>${funnelPanel()}<div class="features"><div><strong>◎</strong><span><b>RESEARCH</b><small>Sources & uncertainty</small></span></div><div><strong>▥</strong><span><b>FORECAST</b><small>Costs, profit, cash</small></span></div><div><strong>⚔</strong><span><b>ATTACK</b><small>Find failure conditions</small></span></div><div><strong>✓</strong><span><b>PROVE</b><small>Replay & audit outputs</small></span></div></div>`}
+
+const WIZARD_STEPS=[
+  {title:'01 · Funding and operating expenses',text:'Start with what you can invest and what it costs to open.',fields:[
+    ['capital','Available starting capital (₹)',1,0,100000000000],
+    ['setup_cost','One-time setup expenditure (₹)',1,0,100000000000],
+    ['fixed_cost','Monthly rent and other fixed operating costs (₹)',1,0,10000000000]
+  ]},
+  {title:'02 · Orders, pricing and supplies',text:'Estimate expected orders. These are founder hypotheses, not verified sales.',fields:[
+    ['daily_orders','Expected orders per operating day',1,0,10000000],
+    ['operating_days','Operating days per month',1,0,31],
+    ['price','Selling price per order (₹)',0.01,0.01,100000000],
+    ['variable_cost','Per-order supply cost (₹)',0.01,0,100000000]
+  ]},
+  {title:'03 · Marketing and physical capacity',text:'Set realistic monthly marketing, staffing and stock limits.',fields:[
+    ['marketing','Monthly marketing expenditure (₹)',1,0,10000000000],
+    ['capacity_per_day','Maximum equipment/service orders per day',1,0,10000000],
+    ['staff_capacity_per_day','Maximum staffed orders per day',1,0,10000000],
+    ['stock_limit_per_month','Maximum orders supported by monthly stock',1,0,1000000000]
+  ]}
+];
+function wizardValidateStep(index){
+  const step=WIZARD_STEPS[index];
+  for(const [key,label,,min,max] of step.fields){
+    const value=S.wizardDraft[key];
+    if(typeof value!=='number'||!Number.isFinite(value)||value<min||value>max||
+       (key==='operating_days'&&!Number.isInteger(value))){
+      S.wizardError=label+' must be within '+num(min)+' and '+num(max)+'.';
+      return false;
+    }
+  }
+  if(index===0&&S.wizardDraft.capital>0&&S.wizardDraft.setup_cost>S.wizardDraft.capital*100){
+    S.wizardError='Setup cost is implausibly larger than available capital. Review your input.';
+    return false;
+  }
+  S.wizardError='';
+  return true;
+}
+function wizardPanel(){
+  const step=WIZARD_STEPS[S.wizardStep];
+  const fields=step.fields.map(([key,label,inc,min,max])=>'<label class="field"><span>'+esc(label)+'</span><input aria-label="'+esc(label)+'" type="number" data-wizard="'+key+'" min="'+min+'" max="'+max+'" step="'+inc+'" value="'+esc(S.wizardDraft[key])+'"/></label>').join('');
+  const prev=S.wizardStep?button('wizardBack','Previous step','neutral'):'';
+  const next=S.wizardStep===WIZARD_STEPS.length-1?button('wizardFinish','Build my financial model'):button('wizardNext','Continue');
+  return '<section class="panel founder-wizard" data-wizard-step="'+S.wizardStep+'">'+
+    '<div class="panel-head"><h3>Founder Assumptions Wizard</h3><p>Complete three short steps to build an editable order-based startup model. All values are estimates until verified.</p></div>'+
+    '<div class="wizard-progress" aria-label="Step '+(S.wizardStep+1)+' of '+WIZARD_STEPS.length+'">STEP '+(S.wizardStep+1)+' / '+WIZARD_STEPS.length+'</div>'+
+    '<h4>'+esc(step.title)+'</h4><p class="muted">'+esc(step.text)+'</p>'+
+    '<div class="fields">'+fields+'</div>'+
+    (S.wizardError?'<p class="note warning" role="alert">'+esc(S.wizardError)+'</p>':'')+
+    '<div class="wizard-actions">'+prev+next+'</div>'+
+    '<small class="muted">Order-based businesses only · INR · all data entered here are founder assumptions</small></section>';
+}
+
+function studio(){let i=S.idea;return wizardPanel()+heading('01 / STARTUP INTELLIGENCE','Give your idea a reality check.','Turn an idea into an editable business model. Target customers and market facts remain hypotheses until supported by evidence.')+`<section class="hero"><div><div class="eyebrow">✧ EVIDENCE FIRST · DECISIONS SECOND</div><h2>Before you invest,<br/><em>simulate the consequences.</em></h2><p>Understand demand, costs and competitors. Then stress-test the business, explain the failure mechanism and evaluate an actionable response.</p>${button('startDemo','Launch working demo  →')}</div><div class="hero-graphic">VENTURETWIN<br/>◇<br/>MODEL → TEST → DECIDE</div></section><div class="two">${panel('Your startup idea','What would you like to build?',`<label class="field"><span>Describe your business</span><textarea id="ideaText" rows="5">${esc(S.ideaText)}</textarea></label><div class="fields">${textfield('Startup name','name')}${textfield('Location','location')}</div>${button('interpret','Analyze idea & customers  ✧')}`)}${panel('Customer validation hypotheses','Offline fallback never invents market measurements.',i?`<span class="pill">${esc(i.business_category)}</span><h4>Who could buy?</h4><div class="result-list">${i.customer_hypotheses.map(x=>`<div class="row">○ ${esc(x)}</div>`).join('')}</div><h4>Questions to verify</h4>${i.questions.map((x,n)=>`<div class="row">${n+1}. ${esc(x)}</div>`).join('')}${note('These are unverified hypotheses; the numeric model uses explicit inputs. AI provider: '+esc(i.ai_provider))}`:empty('Press Analyze to produce customer hypotheses and evidence questions. The financial estimates remain under your control.'))}</div>${funnelPanel()}<div class="features"><div><strong>◎</strong><span><b>RESEARCH</b><small>Sources & uncertainty</small></span></div><div><strong>▥</strong><span><b>FORECAST</b><small>Costs, profit, cash</small></span></div><div><strong>⚔</strong><span><b>ATTACK</b><small>Find failure conditions</small></span></div><div><strong>✓</strong><span><b>PROVE</b><small>Replay & audit outputs</small></span></div></div>`}
 function competitorPanel(){
   const d=S.competitorDraft;
   return panel('Founder-supplied competitor review','Add a named alternative with an inspectable HTTPS source. Presence and listed price do not establish sales or market share.',`
@@ -94,7 +149,37 @@ function proofTab(){return heading('06 / DECISION PROOF & REPLAY','Trust the cal
 function saveDownload(content,name,mime){let blob=new Blob([content],{type:mime||'text/plain'});let url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 async function runForecast(runsOverride=S.runs){const [f,s,sc,pr,rr]=await Promise.all([api('/finance/forecast',{case:S.case,shock:S.shock}),api('/simulation/run',{case:S.case,shock:S.shock,seed:S.seed,runs:runsOverride}),api('/scenarios/compare',{case:S.case}),api('/pricing/options',{case:S.case}),api('/risks',{case:S.case,shock:S.shock})]);S.finance=f;S.sim=s;S.scenarios=sc;S.pricing=pr;S.risks=rr;S.runId=s.run_id;render();toast('Real simulation complete: '+runsOverride.toLocaleString()+' model paths saved.')}
 function clearModelResults(){for(const key of ['finance','sim','scenarios','pricing','risks','lineage','runId','attack','autopsy','rescue','reverse','challenge','challengeReplay','proof','verification','priorities','missions','marketReview','funnelResult'])S[key]=null}
-async function doAction(action){switch(action){case 'startDemo':S.tab='finance';render();break;
+async function doAction(action){switch(action){case 'wizardBack':S.wizardError='';S.wizardStep=Math.max(0,S.wizardStep-1);render();break;
+case 'wizardNext':if(wizardValidateStep(S.wizardStep)){S.wizardStep=Math.min(2,S.wizardStep+1);render();}else{render();toast(S.wizardError,true);}break;
+case 'wizardFinish':{
+  if(!wizardValidateStep(S.wizardStep)){render();toast(S.wizardError,true);break}
+  let valid=true;
+  for(let j=0;j<WIZARD_STEPS.length;j++){if(!wizardValidateStep(j)){valid=false;S.wizardStep=j;break}}
+  if(!valid){render();toast(S.wizardError,true);break}
+  const fresh={...S.case,...S.wizardDraft};
+  const oldSources=S.case.assumption_sources||{};
+  fresh.assumption_sources={...oldSources};
+  for(const step of WIZARD_STEPS){for(const [key] of step.fields){if(fresh[key]!==S.case[key])delete fresh.assumption_sources[key];}}
+  if(fresh.price!==S.case.price){fresh.reference_price=fresh.price;delete fresh.assumption_sources.reference_price}
+  if(fresh.marketing!==S.case.marketing){
+    fresh.reference_marketing=fresh.marketing;
+    fresh.marketing_reference_scale=Math.max(1,fresh.marketing);
+    delete fresh.assumption_sources.reference_marketing;
+    delete fresh.assumption_sources.marketing_reference_scale;
+  }
+  fresh.source_type='founder_estimate';
+  S.case=fresh;
+  S.shock={...blankShock};
+  clearModelResults();
+  S.preview=null;S.update=null;S.observations=[];S.obsLoaded=false;
+  sessionStorage.setItem('vt-case',JSON.stringify(S.case));
+  S.wizardStep=0;S.wizardError='';
+  S.tab='finance';
+  render();
+  await task('Calculating your financial model',async()=>{await runForecast();});
+  break;
+}
+case 'startDemo':S.tab='finance';render();break;
 case 'clearShock':S.shock={...blankShock};clearModelResults();render();toast('Returned to baseline. The old stress view was cleared.');break;
 case 'interpret':await task('Interpreting business description',async()=>{S.idea=await api('/ideas/interpret',{description:S.ideaText,location:S.case.location});S.case.description=S.ideaText;render();toast('Idea hypotheses generated; all market figures remain unverified.')});break;
 case 'addSegment':{const d={...S.funnelDraft};if(!d.name.trim()||!d.channel.trim()||!Number.isFinite(d.reachable_people_per_month)||d.reachable_people_per_month<0||d.purchase_conversion<0||d.purchase_conversion>1||d.orders_per_customer_per_month<0||d.orders_per_customer_per_month>100||d.basis==='reported_observation'&&!d.source_note.trim()){toast('Complete the segment fields and source note for reported observations.',true);break}if(S.funnelSegments.length>=8){toast('Maximum eight segments.',true);break}S.funnelSegments.push(d);S.funnelResult=null;render();break}
@@ -154,7 +239,7 @@ document.addEventListener('keydown',e=>{
   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
 });
 document.addEventListener('click',e=>{const nav=e.target.closest('[data-tab]');if(nav){S.tab=nav.dataset.tab;setMobileNav(false);render();return}const btn=e.target.closest('[data-action]');if(btn)doAction(btn.dataset.action)});
-document.addEventListener('change',async e=>{const input=e.target;if(input.dataset.case){const k=input.dataset.case;let v=input.type==='number'?Number(input.value):input.value;S.case[k]=v;if(S.case.assumption_sources)delete S.case.assumption_sources[k];S.observations=[];S.obsLoaded=false;if(k==='daily_orders'||k==='operating_days')S.case.customer_segments=[];clearModelResults();S.preview=null;S.update=null;sessionStorage.setItem('vt-case',JSON.stringify(S.case));render();}
+document.addEventListener('change',async e=>{const input=e.target;if(input.dataset.wizard){const v=Number(input.value);S.wizardDraft[input.dataset.wizard]=input.value.trim()===''?NaN:v;S.wizardError='';return;}if(input.dataset.case){const k=input.dataset.case;let v=input.type==='number'?Number(input.value):input.value;S.case[k]=v;if(S.case.assumption_sources)delete S.case.assumption_sources[k];S.observations=[];S.obsLoaded=false;if(k==='daily_orders'||k==='operating_days')S.case.customer_segments=[];clearModelResults();S.preview=null;S.update=null;sessionStorage.setItem('vt-case',JSON.stringify(S.case));render();}
 if(input.dataset.competitor){S.competitorDraft[input.dataset.competitor]=input.value;}
 if(input.dataset.observation){const k=input.dataset.observation;S.observationDraft[k]=input.type==='number'?Number(input.value):input.value;}
 if(input.dataset.funnel){const key=input.dataset.funnel;S.funnelDraft[key]=input.type==='number'?Number(input.value):input.value;S.funnelResult=null;}
