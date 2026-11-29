@@ -57,7 +57,7 @@
 ## 29 November mobile and state-integrity checkpoint
 
 - Added a mobile navigation drawer with Escape/backdrop close, focus return and labeled tablet icons. Checked 390px, 768px and 1280px layouts in local Chromium; no horizontal overflow in the tested views.
-- Fixed stale challenge state after a pilot evidence update. Accepting a new case now clears the old stress shock, challenge, run pointer and computed outputs before recalculating priorities and missions. Editing an assumption or shock also removes stale metrics and proof pointers. Global reset reloads the original synthetic fixture and clears session state.
+- Fixed stale challenge state after a pilot evidence update. Accepting a new case now clears the old stress shock, challenge, run pointer and computed outputs before recalculating priorities and missions. Editing an assumption or shock also removes stale metrics and proof pointers. Financial Twin and Decision Proof show an active-stress warning with a return-to-baseline action. Global reset reloads the original synthetic fixture and clears session state.
 - Live browser flow: synthetic base forecast ₹14,200 month-one profit; saved judge challenge and exact replay; synthetic pilot CSV preview and new case acceptance; updated baseline forecast -₹15,466 month-one profit; proof receipt independently verified. These figures are conditional synthetic-model outputs, not observed business results.
 - Current checks: 58 backend tests pass, 10/10 pinned synthetic benchmark assertions pass, JavaScript syntax check passes. The full Core release gate remains open.
 
