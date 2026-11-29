@@ -31,12 +31,22 @@ with httpx.Client(base_url=BASE, timeout=90) as creator, httpx.Client(base_url=B
     print("OK proof verification")
     evidence = {"case": case, "csv_text": "date,orders,open_day,source_type\\n2026-11-01,20,1,synthetic\\n2026-11-02,21,1,synthetic\\n", "accept_update": True}
     evidence["csv_text"] = evidence["csv_text"].replace("\\n", "\n")
+    refused = creator.post("/api/v1/evidence/apply-update", json={**evidence, "csv_text": evidence["csv_text"].replace("synthetic", "observed")})
+    assert refused.status_code == 403, refused.text[:300]
     changed = creator.post("/api/v1/evidence/apply-update", json=evidence)
     assert changed.status_code == 200, changed.text[:300]
     print("OK evidence update")
     report = creator.post("/api/v1/reports", json={"case": case, "runs": 100})
     assert report.status_code == 200 and "VentureTwin" in report.text
     print("OK report generation")
+    for route, body in [
+        ("/api/v1/evidence/priorities", {"case": case}),
+        ("/api/v1/validation/missions", {"case": case}),
+        ("/api/v1/copilot/ask", {"case": case, "question": "What evidence should I validate next?"}),
+    ]:
+        result = creator.post(route, json=body)
+        assert result.status_code == 200, (route, result.status_code, result.text[:300])
+    print("OK evidence priority, missions, restricted copilot")
     bad = creator.post("/api/v1/simulation/run", json={"case": {**case, "months": 60}, "runs": 50000})
     assert bad.status_code == 422, bad.text[:300]
     print("OK oversized computational workload rejection")
