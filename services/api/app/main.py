@@ -331,3 +331,7 @@ def operations_proof(req:OperationsSimulation):
 def operations_verify(req:ProofVerifyRequest):
     try:return verify_operational_proof(req.certificate)
     except (ValueError,TypeError,KeyError):return {'valid':False,'reason':'Invalid certificate'}
+
+# Opt-in, best-effort safeguards for the public synthetic demo.
+from .demo_safety import demo_guard as _demo_guard
+app.middleware("http")(_demo_guard)

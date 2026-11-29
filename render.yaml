@@ -1,0 +1,23 @@
+# Blueprint: https://render.com/docs/blueprint-spec
+# Deploy from Render > New > Blueprint, connect this repository and confirm service.
+# The free instance may sleep and loses ephemeral SQLite files on restart.
+services:
+  - type: web
+    name: venturetwin-demo
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: services/api
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: VENTURETWIN_ENABLE_OVERPASS
+        value: "0"
+      - key: VENTURETWIN_DB
+        value: /tmp/venturetwin-demo.sqlite3
+      - key: VENTURETWIN_PUBLIC_DEMO
+        value: "1"

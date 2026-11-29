@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-29T12:38:50.377476+00:00",
+  "date": "2026-11-29T13:32:10.139129+00:00",
   "system": {
     "python": "3.14.0",
     "platform": "Windows-10-10.0.19045-SP0",
@@ -24,9 +24,9 @@
   "total": 10,
   "time_ms": {
     "baseline_plus_shock_forecasts": 0.24,
-    "monte_carlo_10000_x_12": 66.85,
-    "bounded_attack_grid": 47.51,
-    "paired_1000": 2.58
+    "monte_carlo_10000_x_12": 52.34,
+    "bounded_attack_grid": 33.49,
+    "paired_1000": 2.28
   },
   "limitations": [
     "Not a randomized user study",

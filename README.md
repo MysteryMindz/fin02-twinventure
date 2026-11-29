@@ -1,133 +1,131 @@
-# VentureTwin — Startup Decision War Room
+# VentureTwin
+### Break the startup. Trace the failure. Simulate the rescue. Validate before investing.
 
-**Clash of Commits · PS-FIN-02 · Core implementation alpha 0.2.0**
+**A startup decision laboratory for founders.** VentureTwin connects editable business assumptions to financial forecasts, seeded simulations, adversarial stress tests, feasible rescue strategies, evidence updates, and reproducible decision receipts.
 
-> **Build status:** The Python financial/simulation backend and the **dependency-free, FastAPI-served browser interface** are working and independently smoke-tested. This is **NOT** a finished Core stable release and contains unverified market assumptions. Do not claim it predicts startup success or reproduces real customer behavior.
+[![Core validation](https://github.com/MysteryMindz/fin02-twinventure/actions/workflows/ci.yml/badge.svg)](https://github.com/MysteryMindz/fin02-twinventure/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Stage: Core Alpha](https://img.shields.io/badge/stage-Core%20Alpha-orange)
+![Model: order-based](https://img.shields.io/badge/model-order--based%20businesses-2e6ab3)
 
-The project implements **the PS fundamentals first**—business idea and customer hypotheses, cost and pricing models, revenue/profit/break-even and simplified cash flow, bounded operational capacity, six what-if parameters, favorable/base/downside scenarios, seeded Monte Carlo paths, explicit risks, model-tested interventions and an interactive dashboard. The War Room layers adversarial stress search, autopsy, cost-aware rescue, reverse target solving, evidence import, and reproducible proof on top.
+> **Status:** Working **Core alpha**, not a production-grade or empirically calibrated financial advisor. The application supports *order-based* businesses in INR. Example startup data is synthetic. The 29 Core capability targets are tracked honestly in [feature status](docs/FEATURE_STATUS.json). Ultimate is planned, not built.
 
-## Windows quick start — target folder
+**[Get started](#run-locally) · [Core workflow](#the-core-workflow) · [Judge demo](docs/JUDGE_DEMO.md) · [Deployment](docs/DEPLOYMENT.md) · [Launch film](docs/LAUNCH_VIDEO_BRIEF.md) · [Technical plan](plan.md)**
 
-Your working directory is **`C:\clashofcommits\fin02-twinventure`**. If starting from the delivered ZIP, extract it into `C:\clashofcommits` **only after confirming the target folder is empty or you have backed up its contents**. The archive contains a `fin02-twinventure` root folder (and may include `.git` history).
+---
 
-In PowerShell:
+## One connected decision workflow
 
-```powershell
-cd C:\clashofcommits\fin02-twinventure
-.\scripts\setup.ps1
-.\scripts\start.ps1
-```
+| Stage | What you can do | What the engine actually does |
+| --- | --- | --- |
+| **01. Discover** | Describe your business, customer segments and possible competitors | Drafts **unverified hypotheses**, calculates founder-entered demand funnels and keeps provenance labels |
+| **02. Model** | Change setup capital, price, demand, fixed/variable costs, stock, capacity and marketing | Computes monthly revenue, margin, operating profit, simplified cash, runway and break-even |
+| **03. Simulate** | Run favorable, baseline, downside and seeded Monte Carlo scenarios | Produces assumption-conditional outcomes, cash percentiles and modeled shortfall frequencies |
+| **04. Break** | Apply market shocks or let the bounded Attack Engine find a damaging case | Recomputes effects within explicit shock budgets; it does not invent real-world events |
+| **05. Rescue** | Compare constrained interventions and reverse-solve targets | Computes financial trade-offs and reports **no feasible rescue** when applicable |
+| **06. Learn** | Import labeled pilot data, inspect assumption lineage and validation missions | Creates a new evidence-based assumption snapshot without overwriting earlier results |
+| **07. Prove** | Export a viability report or verification receipt | Records model inputs, seeds and hashes and verifies same-model replay |
 
-Open **http://127.0.0.1:8000/** for the original War Room and **http://127.0.0.1:8000/advanced** for the new Evidence, Operations, Decision Assistant and Benchmarks workspace. API explorer: **http://127.0.0.1:8000/docs**. No Node packages, cloud account, or LLM key are necessary for this working offline demo.
+### Built for live challenges, not a static business-plan PDF
 
-The Market Battlefield stays offline by default. For one optional category-filtered OpenStreetMap lookup, set `VENTURETWIN_ENABLE_OVERPASS=1` before starting the server and select a supported category and coordinates in the UI. Public Overpass availability is not guaranteed; timeout or incomplete coverage is shown as unavailable. Listings are context, not measured competition, footfall or demand. Attribute displayed data to [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL.
+The **Startup War Room** lets a judge change demand, supply costs, pricing, marketing, competition or capital and immediately inspect which financial constraints break. The **Evidence Lab** then answers a different question: *how would a newly observed pilot change the conclusion?*
 
-Startup Studio can combine up to eight founder-supplied customer segments into a bottom-up demand hypothesis. Reach, conversion and order frequency are explicitly labeled assumptions. Applying the estimate saves those typed segment inputs with the case, so the report and proof receipt can show what drove daily orders; a later manual demand edit or pilot update replaces that basis. This does not establish actual customer demand.
+**What makes VentureTwin distinctive:** an integrated **research → model → attack → rescue → validate → replay** workflow. Monte Carlo, forecasting and AI planning are established techniques; our claim is about their connected, inspectable use—not invented algorithms or a proven ability to predict startup success.
 
-If script execution is restricted, run `powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1` and similarly `start.ps1` (only after reviewing these local scripts).
+## Screenshots
 
-### Tests
+Screenshots below were captured from the actual local browser implementation. Figures shown are **synthetic examples**, not verified market performance.
 
-```powershell
-.\scripts\tests.ps1
-```
+| Startup Studio | Financial Twin |
+| --- | --- |
+| ![Startup Studio working UI](docs/screenshots/studio.png) | ![Financial Twin working UI](docs/screenshots/financial_twin_working.png) |
+| **War Room** | **Rescue Lab** |
+| ![Working War Room](docs/screenshots/war_room_working.png) | ![Rescue Lab](docs/screenshots/rescue_lab_working.png) |
+| **Evidence Update** | |
+| ![Evidence update workflow](docs/screenshots/evidence_update_working.png) | |
 
-To run the **optional Next.js source scaffold** after installing Node 22+ and allowing npm registry access:
+## Run locally
 
-```powershell
-cd apps\web
-npm install
-$env:NEXT_PUBLIC_API_URL = 'http://127.0.0.1:8000'
-npm run dev
-```
+**Windows PowerShell** (Python 3.11+ recommended):
 
-**Important:** The Next.js scaffold was authored but **its npm install/build did not complete in the authoring container because registry access timed out**. The dependency-free `/` web app is the **tested primary frontend**. Verify and repair the Next.js build before making it the release UI.
+~~~powershell
+git clone https://github.com/MysteryMindz/fin02-twinventure.git
+cd fin02-twinventure
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1
+~~~
 
-### macOS/Linux
+Open:
 
-```bash
-bash scripts/start.sh
-# http://127.0.0.1:8000/
-```
+- **http://127.0.0.1:8000/** — Startup Studio, Financial Twin, War Room, Evidence Lab and Decision Proof.
+- **http://127.0.0.1:8000/advanced** — Advanced evidence, operations and decision-assistant workspace.
+- **http://127.0.0.1:8000/docs** — interactive OpenAPI explorer.
+- **http://127.0.0.1:8000/health** — application readiness.
 
-## Verification snapshot
+No LLM API key, Node installation or external data source is required for the primary offline demo. The optional Next.js scaffold under `apps/web` is **not** the release UI and remains build-unverified.
 
-- Backend tests and independent synthetic fixture checks: see `docs/IMPLEMENTATION_STATUS.md` and `docs/benchmark_results.json`.
-- Browser interaction test captures: `docs/screenshots/` (all figures and observations are synthetic).
-- Financial fixture: capital ₹4,00,000, setup ₹2,50,000, price ₹120, variable cost ₹50, 60 daily orders, 26 operating days, fixed+marketing ₹95,000. Month-1 operating profit **₹14,200**, break-even **53 daily whole orders**, 25% demand-shock profit **−₹13,100/month**, cash shortfall **month 12** if the shock persists.
+**Run checks:**
+
+~~~powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\tests.ps1
+~~~
+
+Or from the repository root:
+
+~~~powershell
+.\.venv\Scripts\python.exe -m pytest -q services/api/tests
+.\.venv\Scripts\python.exe scripts/benchmark_core.py
+node --check services/api/app/static/app.js
+~~~
+
+## Model truthfulness
+
+The original synthetic kiosk case uses INR 400,000 capital, INR 250,000 setup, 60 daily orders, 26 operating days/month, INR 120 selling price, INR 50 unit variable cost and INR 95,000 combined fixed + marketing expense. Its **computed** first-month operating profit is INR 14,200; its operating break-even is 53 whole daily orders. A persistent hypothetical 25% demand drop makes monthly operating profit INR -13,100. These numbers are hand-checkable *model outputs*, not market research or business guarantees.
+
+- **Evidence is not a prediction.** Records provided by founders and optional data adapters are labeled with provenance and limitations; sources are not automatically authenticated.
+- **Monte Carlo frequencies are conditional** on the assumed distributions, not calibrated real-world startup-failure probabilities.
+- **SHA-256 receipts prove integrity and reproducible computation**, not business success or third-party authenticity.
+- **Live market integrations are optional**; OpenStreetMap/Overpass may be unavailable, and OpenStreetMap attribution/licensing applies.
+
+The latest recorded Windows checkpoint in [implementation status](docs/IMPLEMENTATION_STATUS.md) reports **58 backend tests** and **10/10 independent synthetic benchmark assertions**, plus browser test flows. See the status document and GitHub Actions for current evidence; this README makes no claim that every Core acceptance gate has passed.
+
+## Host a shareable judge demo
+
+The repo includes a [Render Blueprint](render.yaml) and a [deployment/runbook](docs/DEPLOYMENT.md). It deploys the **actual FastAPI application plus same-origin static frontend**, not a decorative landing-page mockup.
+
+**A working public deployment has not yet been confirmed.** Add the real URL and QR code to the official eight-slide deck **only after** external-browser testing. Avoid entering personal or confidential data into a public, unauthenticated judge sandbox.
 
 ## Architecture
 
-```text
-User (working offline web UI at /)
-    ↓ HTTP same origin
-FastAPI + Pydantic
-    ├─ idea draft (offline rules; optional configured external LLM)
-    ├─ finance & capacity constraints (deterministic)
-    ├─ NumPy Monte Carlo + paired shock comparisons
-    ├─ bounded adversarial search + formula autopsy + reverse solver
-    ├─ rescue candidate generator + evidence-priority rules
-    ├─ pilot CSV preview and Gamma-Poisson assumption update
-    └─ hashed decision certificate and model replay
-    ↓
-SQLite immutable runs/evidence-revision snapshots, local offline
-    ├─ manually sourced competitor/evidence ledger with source and unit checks
-    ├─ separate inventory/credit/receivables cash-timing sidecar
-    ├─ restricted financial decision assistant invoking actual Python tools
-    └─ expanded provenance-aware reporting
+~~~text
+Browser: / and /advanced (FastAPI static assets)
+   ↓ same-origin JSON requests
+FastAPI / Pydantic (validated contracts)
+   ├── Founders + customer funnel + sourced evidence
+   ├── Deterministic financial and working-capital calculations
+   ├── Seeded Monte Carlo + shock search + rescue decisions
+   ├── Validation missions + immutable evidence revisions
+   ├── Versioned JSON proof, independent replay and Markdown report
+   └── SQLite local snapshots (demo only; not multi-tenant)
+~~~
 
-Next.js/TypeScript UI source exists at apps/web (not yet build-verified)
-```
+Primary backend: **Python, FastAPI, NumPy, SciPy, SQLite**. Main browser UI: **HTML, CSS and JavaScript**. Optional external LLM: hypothesis drafting only; Python performs the numerical calculations.
 
-**Trust boundary:** An LLM can draft unverified hypotheses; it **never performs financial calculations** or marks market data as verified. Without configured external data sources, competitor information remains unavailable. Conditional model frequencies are not empirically calibrated probabilities.
+Public hosting, user authentication, durable multi-tenant storage, external-source validation and empirical model calibration are **unfinished** and are not represented as shipped.
 
-## GitHub
+## For developers and contributors
 
-Connected GitHub account: **`MysteryMindz`**. The authoring environment could read its repository list but **could not create a new repository or write to your Windows filesystem**. The GitHub repository now exists. Verify the current branch/PR in GitHub before assuming source synchronization has completed; the original remote main initially contained only a starter README.
+Read [AGENTS.md](AGENTS.md) for development rules, [plan.md](plan.md) for the frozen 29-feature Core acceptance matrix and Ultimate extension roadmap, [implementation status](docs/IMPLEMENTATION_STATUS.md) for verified versus partial behavior, [model card](docs/MODEL_CARD.md) for assumptions, and [Codex handoff](docs/CODEX_HANDOFF.md) for the next work package.
 
-Create **a new EMPTY repo** `MysteryMindz/fin02-twinventure` at https://github.com/new, then run:
+Please preserve old snapshots, keep financial logic outside LLM prompts, add independent test fixtures for numerical changes, and never claim Core stable without the six judge-proof release gates.
 
-```powershell
-cd C:\clashofcommits\fin02-twinventure
-.\scripts\push-to-github.ps1
-```
+## Hackathon and attribution
 
-Or, if GitHub CLI is authenticated:
+Originally developed for **Clash of Commits 2026 · PS-FIN-02 — AI-Powered Startup Validation & Market Simulation Engine** (VIT Chennai).
 
-```powershell
-gh repo create MysteryMindz/fin02-twinventure --private --source . --remote origin --push
-```
+- Event design materials and official slide artwork belong to their respective organizers.
+- Financial forecasting, simulation and planning have prior art (e.g. LivePlan, Upmetrics, Idea Simulator); VentureTwin does not claim those techniques are novel.
+- OpenStreetMap data (if used) is © OpenStreetMap contributors and subject to ODbL.
+- Code is distributed under the [MIT License](LICENSE); organizer artwork, third-party datasets and assets retain their separate licenses.
 
-**Do not overwrite any existing unrelated repository.** The git-ready archive contains initial local history and an `core-alpha-0.1.0` tag; do not confuse this with the future `core-stable` tag, which requires all release gates to pass.
-
-## Codex handoff
-
-Start Codex in `C:\clashofcommits\fin02-twinventure`. Read `AGENTS.md` then `docs/CODEX_HANDOFF.md` then `docs/IMPLEMENTATION_STATUS.md` then `plan.md`. Continue the open priority work, but feel free to refactor existing code, add tests, and change designs. Follow the spec's Core-first acceptance gates. Do not mark the 29 Core capabilities complete prematurely.
-
-## Documents
-
-- `plan.md`: full Core + Ultimate master implementation plan, **Core first**.
-- `AGENTS.md`: durable engineering rules for Codex and teammates.
-- `docs/CODEX_HANDOFF.md`: exact continuation queue and known blockers.
-- `docs/CODEX_CONTINUATION_PROMPT.md`: ready-to-paste prompt for Codex in the local directory.
-- `docs/BUILD_VERIFICATION.md`: which tests and browser interactions were actually executed.
-- `docs/IMPLEMENTATION_STATUS.md`: tested versus planned feature status.
-- `docs/MODEL_CARD.md`: equations, limitations, evidence/trust boundaries.
-- `docs/JUDGE_DEMO.md`: real live challenge and fallback narrative.
-- `docs/VentureTwin_Core_8_Slides.pptx`, `docs/VentureTwin_Ultimate_8_Slides.pptx`: organizer-template proposal decks; must be updated with actual implementation screenshots and verified results before submission.
-
-## Licensing and financial caution
-
-Code: MIT (see LICENSE). Slide template and its original artwork are third-party organizer assets and are **not** relicensed under MIT. APIs, datasets and model weights have their own terms. This project is decision-support software and does not give investment, tax or legal advice.
-
-## Core Alpha 0.2.0 additions
-
-- `/advanced`: real working-capital, supplier lead/credit, stockout, evidence ledger, source-aware competitor, and restricted decision assistant UI. Inputs and output are labeled conditional on assumptions.
-- `POST /api/v1/finance/working-capital`: separate deterministic inventory/payment-timing projection with limitations; **not yet included in Monte Carlo simulations**.
-- `POST /api/v1/market/evidence-review`: founder-entered sourced competitor comparisons, conflicting data detection and coverage ledger hash. No external source authenticity implied.
-- `POST /api/v1/evidence/apply-record`: explicit unit-checked observed-record update, preserved version and source digest.
-- `POST /api/v1/copilot/ask`: deterministic restricted tool router (not a broad autonomous LLM).
-- `/api/v1/reports`: expanded month-by-month and conditional uncertainty report with optional market and operations evidence sections.
-- 29 backend tests and 6 independent synthetic checks verified in authoring environment. Advanced Chromium smoke test did not finish and is not marked passed.
-
-**Security note:** Current GitHub repository was observed as **public**. Do not push proprietary data, customer transactions, credentials or real private pilot CSVs.
+**VentureTwin is an educational decision-support prototype, not financial, tax, legal or investment advice.**
