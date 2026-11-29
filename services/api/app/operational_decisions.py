@@ -1,6 +1,6 @@
 """Bounded, paired operational decisions and reproducible receipts."""
 from itertools import product
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, model_validator, ConfigDict
 from .operations_simulation import OperationsSimulation, simulate_operations
 from .models import Shock
 from .proof import digest
@@ -54,3 +54,78 @@ def verify_operational_proof(cert):
     if body.get('model_version')!='operations-0.1.0':return {'valid':False,'reason':'Unsupported model version'}
     actual=operational_proof(OperationsSimulation.model_validate(body['input']))
     return {'valid':actual['digest_sha256']==cert['digest_sha256'],'reason':'Recomputed operational model'}
+
+
+class TimedRescueRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    plan: OperationsSimulation
+    activation_month: int = Field(default=1, ge=1, le=60)
+    max_upfront_spend: float = Field(default=25000, ge=0, le=1e9)
+    max_shortfall_frequency: float = Field(default=.1, ge=0, le=1)
+    minimum_cash_target: float = Field(default=0, ge=-1e10, le=1e11)
+
+    @model_validator(mode='after')
+    def valid_activation(self):
+        if self.activation_month > self.plan.case.months:
+            raise ValueError('Intervention activation month exceeds simulation horizon')
+        if self.plan.runs*self.plan.case.months*11 > 3_200_000:
+            raise ValueError('Timed rescue workload exceeds 3,200,000 path-months across paired scenarios')
+        return self
+
+
+def rescue_timed_operations(req: TimedRescueRequest) -> dict:
+    """Finite, explicitly assumed actions with common pathwise stochastic draws."""
+    import numpy as np
+    p=req.plan
+    catalog=[
+        ('unchanged', {}, 0, 'No intervention'),
+        ('price_plus_5pct', {'price_multiplier':1.05}, 0, 'Price response relies on founder-assumed elasticity'),
+        ('marketing_minus_20pct', {'marketing_multiplier':.8}, 0, 'Lower spend changes modeled awareness; not an empirical causal estimate'),
+        ('marketing_plus_20pct', {'marketing_multiplier':1.2}, 0, 'Extra recurring marketing spend with assumed response'),
+        ('reduce_fixed_10pct', {'fixed_cost_discount':.10}, 5000, 'Only if a verified cost renegotiation exists'),
+        ('reduce_unit_cost_10pct', {'variable_cost_discount':.10}, 8000, 'Requires a real supplier quote; applies to modeled COGS'),
+        ('capacity_plus_25pct', {'capacity_multiplier':1.25}, 18000, 'Equipment throughput only, staff and stock still constrain sales'),
+        ('supplier_lead_minus_one', {'supplier_lead_reduction':1}, 5000, 'Requires supplier lead-time agreement'),
+        ('collection_delay_minus_one', {'collection_delay_reduction':1}, 5000, 'Requires actual customer payment terms'),
+        ('earlier_reorder', {'reorder_point_multiplier':1.5}, 1500, 'Requires reorder policy and stock funding'),
+    ]
+    base=simulate_operations(p,return_paths=True)
+    def pct(a):return {'p10':round(float(np.percentile(a,10)),2),'p50':round(float(np.percentile(a,50)),2),'p90':round(float(np.percentile(a,90)),2)}
+    candidates=[]
+    for label,updates,spend,warning in catalog:
+        if spend>req.max_upfront_spend:continue
+        if 'price_multiplier' in updates and p.case.price*updates['price_multiplier']>1e8:continue
+        if 'capacity_multiplier' in updates and p.case.capacity_per_day*updates['capacity_multiplier']>1e7:continue
+        if 'marketing_multiplier' in updates and p.case.marketing*updates['marketing_multiplier']>1e10:continue
+        if label=='supplier_lead_minus_one' and p.supplier_lead_months==0:continue
+        if label=='collection_delay_minus_one' and p.customer_collection_delay_months==0:continue
+        if label=='earlier_reorder' and p.reorder_point_units>=p.maximum_storage_units:continue
+        policy={'activation_month':req.activation_month,'upfront_spend':spend,**updates}
+        s=simulate_operations(p,policy=policy,return_paths=True)
+        delta=s['_path_closing_cash']-base['_path_closing_cash']
+        path_months=s['_path_monthly_cash']-base['_path_monthly_cash']
+        viable=(s['summary']['cash_shortfall_frequency']<=req.max_shortfall_frequency
+                and s['summary']['minimum_cash']['p10']>=req.minimum_cash_target)
+        candidates.append({'action':label,'changes':updates,'assumed_upfront_cost':spend,
+                           'activation_month':req.activation_month,'assumptions':warning,
+                           'summary':s['summary'],'feasible':bool(viable),
+                           'monthly_cash_delta_p50':[round(float(np.median(path_months[:,i])),2) for i in range(p.case.months)],
+                           'paired':{'seed':p.seed,'runs':p.runs,'delta_closing_cash':pct(delta),
+                                     'mean_improvement':round(float(np.mean(delta)),2),
+                                     'identical_model_zero_delta':bool(np.all(delta==0))}})
+    def metrics(item):
+        return (item['summary']['cash_shortfall_frequency'],
+                item['assumed_upfront_cost'],-item['summary']['closing_cash']['p50'])
+    frontier=[x for x in candidates if not any(
+        all(a<=b for a,b in zip(metrics(y),metrics(x))) and metrics(y)!=metrics(x)
+        for y in candidates)]
+    feasible=[x for x in candidates if x['feasible']]
+    return {'model_version':'timed-operations-1.0.0','seed':p.seed,'runs':p.runs,
+            'baseline':base['summary'],'activation_month':req.activation_month,
+            'evaluated':len(candidates),'max_upfront_spend':req.max_upfront_spend,
+            'candidates':candidates,'pareto_frontier':frontier,
+            'recommended':min(feasible,key=metrics) if feasible else None,
+            'status':'feasible_candidate_found' if feasible else 'no_feasible_rescue_within_actions_and_budget',
+            'objectives':['minimize modeled cash shortfall frequency','minimize illustrative upfront cost',
+                          'maximize modeled median closing cash'],
+            'limitations':'Finite assumed intervention catalog; activation is month-level; fixed intervention spending is deducted exactly once at activation. Shared random paths, but no real supply contracts or calibrated startup forecasts.'}
