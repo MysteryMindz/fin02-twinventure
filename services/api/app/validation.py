@@ -6,8 +6,8 @@ from .engine import monthly_forecast
 from .models import BusinessCase, MODEL_VERSION
 
 
-def missions(case: BusinessCase, experiment_costs=None) -> dict:
-    ranked = priorities(case, experiment_costs)["priorities"][:4]
+def missions(case: BusinessCase, experiment_costs=None, *, honor_source_records: bool = True) -> dict:
+    ranked = priorities(case, experiment_costs, honor_source_records=honor_source_records)["priorities"][:4]
     break_even = monthly_forecast(case)["summary"]["break_even_daily_whole_orders"]
     plans = {
         "daily_orders": ("Record paid orders and open hours on at least 14 operating days, including weekdays and weekends.",

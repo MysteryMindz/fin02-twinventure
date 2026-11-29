@@ -177,7 +177,8 @@ def rescue(c: BusinessCase, shock: Shock, seed=42, runs=1000,max_upfront_spend=2
     return {"search_scope":"finite_prelaunch_candidate_catalog","pareto_frontier":frontier,"frontier_objectives":["minimize_upfront_cost","minimize_paired_cash_shortfall_frequency","maximize_deterministic_closing_cash"],"model_version":MODEL_VERSION,"baseline":{"closing_cash":base['summary']['closing_cash'],"minimum_cash":base['summary']['minimum_cash'],"first_shortfall":base['summary']['first_cash_shortfall_month']},"seed":seed,"runs":runs,"evaluated":len(reviewed),"status":"feasible_candidate_found" if any(x['cash_target_met'] for x in reviewed) else "no_feasible_rescue_within_actions_and_budget", "candidates":reviewed,"disclaimer":"Pre-launch single/paired action search. Savings, elasticities and supply alternatives must be validated; an apparent model rescue is not proof of feasibility."}
 
 
-def priorities(c: BusinessCase, experiment_costs: ExperimentCosts | None = None):
+def priorities(c: BusinessCase, experiment_costs: ExperimentCosts | None = None, *,
+               honor_source_records: bool = True):
     baseline=monthly_forecast(c)
     baseline_safe=baseline['summary']['minimum_cash']>=0
     specs=[('daily_orders','Demand',max(1,c.daily_orders*.35),2500,'Pilot daily order test'),('price_elasticity','Price elasticity',max(.05,c.price_elasticity*.5),3000,'Small pricing experiment'),('variable_cost','Unit supply costs',max(1,c.variable_cost*.25),500,'Request multiple supplier quotations'),('fixed_cost','Fixed expenses',max(1,c.fixed_cost*.2),500,'Verify rent and recurring contracts'),('competitor_multiplier','Competitor pressure',max(.05,c.competitor_multiplier*.25),1800,'Local competitor price audit'),('marketing_strength','Marketing response',max(.05,c.marketing_strength*.5),2500,'A/B marketing test')]
@@ -198,8 +199,9 @@ def priorities(c: BusinessCase, experiment_costs: ExperimentCosts | None = None)
         basis=source.basis if source else c.source_type
         # Explicit planning weights reflect whether an input already has a traceable record.
         # They are NOT source verification, empirical reliability, or probability estimates.
-        evidence_weight={'reported_observation':.65,'published_statistic':.8,
-                         'observed':.65,'founder_estimate':1.0,'synthetic':1.0}[basis]
+        evidence_weight=({'reported_observation':.65,'published_statistic':.8,
+                          'observed':.65,'founder_estimate':1.0,'synthetic':1.0}[basis]
+                         if honor_source_records else 1.0)
         impact=abs(results[1]-results[0]); priority=round(evidence_weight*(1+2*flip_count)*impact/(1000+cost),3)
         out.append({"assumption":field,"label":label,"tested_values":[round(lo,4),round(hi,4)],"minimum_cash_range":[round(r,2) for r in results],"decision_flip_samples":flip_count,"priority_heuristic":priority,"source_basis":basis,"externally_verified":False,"evidence_weight":evidence_weight,"experiment":experiment,"estimated_experiment_budget":cost})
     out.sort(key=lambda x:-x['priority_heuristic'])

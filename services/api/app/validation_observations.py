@@ -39,6 +39,9 @@ class ObservationInput(BaseModel):
                 raise ValueError('Reported observations need a source note and start/end dates')
         if self.start_date and self.end_date and self.end_date < self.start_date:
             raise ValueError('End date must be on or after start date')
+        if self.source_type == 'reported_observation' and (
+                self.start_date > date.today() or self.end_date > date.today()):
+            raise ValueError('Reported observations cannot be dated in the future')
         return self
 
 
