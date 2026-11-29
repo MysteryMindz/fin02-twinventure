@@ -137,7 +137,7 @@ class ReverseRequest(BaseModel):
     shock: Shock = Field(default_factory=Shock)
     target_cash: float = Field(default=0, ge=-1e10, le=1e11)
     by_month: int = Field(default=12, ge=1, le=60)
-    solve_for: Literal['daily_orders', 'capital', 'fixed_cost'] = 'daily_orders'
+    solve_for: Literal['daily_orders', 'capital', 'fixed_cost', 'price'] = 'daily_orders'
 
 class EvidencePreviewRequest(BaseModel):
     case: BusinessCase

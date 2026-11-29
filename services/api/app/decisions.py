@@ -96,7 +96,7 @@ def reverse_financial_target(c: BusinessCase, shock: Shock, target_cash=0, by_mo
         return reverse(c, shock, target_cash, by_month)
     if by_month < 1 or by_month > c.months:
         raise ValueError('by_month must be within forecast horizon')
-    if solve_for not in {'capital', 'fixed_cost'}:
+    if solve_for not in {'capital', 'fixed_cost', 'price'}:
         raise ValueError('Unsupported reverse solve control')
 
     def cash_at(field: str, value: float) -> float:
@@ -104,6 +104,47 @@ def reverse_financial_target(c: BusinessCase, shock: Shock, target_cash=0, by_mo
         sources={key:row for key,row in c.assumption_sources.items() if key != field}
         trial=c.model_copy(update={field:value, 'assumption_sources':sources})
         return monthly_forecast(trial, shock)['monthly'][by_month-1]['closing_cash']
+
+    if solve_for == 'price':
+        # Price response can be non-monotonic when elasticity and capacity
+        # constraints interact. Search a bounded logarithmic grid, then refine
+        # only the first sampled feasible interval. This is an estimate, not a
+        # global optimality proof.
+        lower, upper, samples = 0.01, 1e8, 1025
+        grid=[lower*(upper/lower)**(i/(samples-1)) for i in range(samples)]
+        feasible_index=next((i for i,value in enumerate(grid)
+                             if cash_at('price',value)>=target_cash),None)
+        if feasible_index is None:
+            best=max((cash_at('price',value),value) for value in grid)
+            return {'solve_for':'price','feasible':False,
+                    'reason':'Target not reached at any sampled price within model bounds',
+                    'maximum_sampled_cash':round(best[0],2),'best_sampled_price':round(best[1],2),
+                    'target_cash':target_cash,'by_month':by_month,
+                    'search':'1025-point logarithmic price grid; non-monotonic responses may occur'}
+        hi=grid[feasible_index]
+        lo=grid[max(0,feasible_index-1)]
+        if cash_at('price',lo)>=target_cash:
+            price=lo
+        else:
+            for _ in range(48):
+                mid=(lo+hi)/2
+                if cash_at('price',mid)>=target_cash: hi=mid
+                else: lo=mid
+            price=hi
+        price=ceil(price*100-1e-9)/100
+        achieved=cash_at('price',price)
+        if achieved<target_cash:
+            price=round(price+0.01,2)
+            achieved=cash_at('price',price)
+        if price>upper or achieved<target_cash:
+            return {'solve_for':'price','feasible':False,
+                    'reason':'Price at displayed cent precision does not meet target',
+                    'target_cash':target_cash,'by_month':by_month}
+        return {'solve_for':'price','feasible':True,'minimum_sampled_price':round(price,2),
+                'target_cash':target_cash,'by_month':by_month,'cash_at_solution':round(achieved,2),
+                'residual_cash':round(achieved-target_cash,2),
+                'method':'1025-point logarithmic price scan with local boundary refinement and forecast substitution',
+                'note':'Lowest feasible sampled price estimate, not a global optimum; elasticity, demand and capacity responses remain assumed.'}
 
     if solve_for == 'capital':
         baseline=cash_at('capital',c.capital)

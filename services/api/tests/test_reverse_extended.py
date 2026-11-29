@@ -55,3 +55,32 @@ def test_original_demand_reverse_contract_still_works():
 def test_unknown_solver_variable_rejected_by_schema():
     r=client.post('/api/v1/reverse/solve',json={'case':{},'solve_for':'magic','target_cash':0,'by_month':12})
     assert r.status_code==422
+
+
+def test_minimum_price_solver_recomputes_and_cent_below_fails():
+    case=BusinessCase(months=1,capital=0,setup_cost=0,daily_orders=10,
+                      operating_days=10,price=10,reference_price=10,
+                      price_elasticity=0,marketing=0,marketing_strength=0,
+                      fixed_cost=1000,variable_cost=0,capacity_per_day=10,
+                      staff_capacity_per_day=10,demand_volatility=0,cost_volatility=0)
+    result=solve(case,'price',1000,month=1)
+    assert result['feasible'] is True
+    assert result['minimum_sampled_price']==20
+    assert result['cash_at_solution']>=1000
+    actual=monthly_forecast(case.model_copy(update={'price':result['minimum_sampled_price']}))['monthly'][0]['closing_cash']
+    below=monthly_forecast(case.model_copy(update={'price':19.99}))['monthly'][0]['closing_cash']
+    assert actual==result['cash_at_solution']
+    assert below<1000
+    assert 'not a global optimum' in result['note']
+
+
+def test_minimum_price_solver_reports_infeasible_bound_honestly():
+    case=BusinessCase(months=1,capital=0,setup_cost=0,daily_orders=1,
+                      operating_days=1,price=10,reference_price=10,
+                      price_elasticity=0,marketing=0,marketing_strength=0,
+                      fixed_cost=0,variable_cost=0,capacity_per_day=1,
+                      staff_capacity_per_day=1,demand_volatility=0,cost_volatility=0)
+    result=solve(case,'price',1e11,month=1)
+    assert result['feasible'] is False
+    assert result['solve_for']=='price'
+    assert result['maximum_sampled_cash']<1e11
