@@ -3,7 +3,7 @@
   "model_version": "core-0.1.0",
   "stable": false,
   "scope": "Order-based small businesses only",
-  "test_snapshot": "97 backend tests, 10/10 synthetic benchmarks, Chrome wizard/6-input/lineage/reverse/evidence/rescue/full judge flows and local public-mode HTTP smoke passed; external Render URL not yet verified",
+  "test_snapshot": "99 backend tests, 10/10 synthetic benchmarks, Chrome wizard/6-input/lineage/reverse/evidence/rescue/full judge flows and local public-mode HTTP smoke passed; external Render URL not yet verified",
   "feature_items": [
     {
       "id": "C01",
@@ -57,7 +57,7 @@
       "id": "C09",
       "name": "Operations Lite",
       "status": "partial",
-      "details": "Base staff/equipment/stock capacity limits + inventory reorder points, supplier lead and receivable/payable delays in separate deterministic sidecar; no stochastic operations integration."
+      "details": "Staff/equipment/stock capacity constraints enforce fulfilled-order limits; Financial Twin now shows month-one requested versus fulfilled and unfulfilled orders with the limiting resource. Inventory reorder points, supplier lead and receivable/payable delays remain a separate deterministic sidecar, not fully integrated into stochastic operations."
     },
     {
       "id": "C10",
@@ -135,7 +135,7 @@
       "id": "C22",
       "name": "Viability Report",
       "status": "tested_alpha",
-      "details": "Reproducible multi-section Markdown report covers monthly finance, 3 scenarios, Monte Carlo, pricing, risk and optional market/operational evidence."
+      "details": "Reproducible multi-section Markdown report covers monthly finance, cost reconciliation tied to the canonical cost_breakdown, three scenarios, Monte Carlo, pricing, risk and optional market/operational evidence. Synthetic numbers only."
     },
     {
       "id": "C23",
@@ -147,7 +147,7 @@
       "id": "C24",
       "name": "Quality & Transparency",
       "status": "partial",
-      "details": "97 backend tests and 10/10 synthetic numerical checks; local real Chrome judge journey, six variables, wizard, Assumption DNA and three reverse modes tested. Public Render and full security/accessibility review pending."
+      "details": "99 backend tests and 10/10 synthetic numerical checks; local real Chrome judge journey, six variables, wizard, Assumption DNA and three reverse modes tested. Public Render and full security/accessibility review pending."
     },
     {
       "id": "C25",
