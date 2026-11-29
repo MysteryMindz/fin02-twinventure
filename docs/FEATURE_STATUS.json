@@ -129,7 +129,7 @@
       "id": "C21",
       "name": "Scenario Replay",
       "status": "partial",
-      "details": "SQLite saved runs/retrieval; source version and strategy history schema still shallow."
+      "details": "SQLite saved run/retrieval with per-browser session history and creator-only public-mode replay of previous model snapshots. Source version, strategy lineage and durable multi-user history still shallow; session data may expire."
     },
     {
       "id": "C22",
