@@ -14,7 +14,7 @@ from .decisions import attack, autopsy, reverse, rescue, priorities
 from .evidence import preview
 from .proof import create_proof, verify_proof
 from .storage import save_run, get_run, save_revision
-from .demo_safety import grant_record, can_read_record
+from .demo_safety import grant_record, can_read_record, public_mode
 from .ai import draft as ai_draft
 from .insights import scenarios, pricing, risks, lineage
 from .market_evidence import MarketReview, review_market, EvidenceSelection, apply_source_record
@@ -213,6 +213,8 @@ def pilot_apply(req:EvidenceApplyRequest):
     if not req.accept_update:raise HTTPException(status_code=409,detail='Evidence update must be explicitly accepted')
     try:result=preview(req.case,req.csv_text,req.prior_exposure_days)
     except ValueError as e:raise HTTPException(status_code=422,detail=str(e))
+    if public_mode() and result['sources'] != ['synthetic']:
+        raise HTTPException(status_code=403,detail='Public demo only saves synthetic pilot data; use local mode for real observations.')
     # One observed demand series does not verify all the other case assumptions.
     case_basis=('synthetic' if req.case.source_type=='synthetic' or 'synthetic' in result['sources']
                 else 'observed' if req.case.source_type=='observed' and result['sources']==['observed']
@@ -253,6 +255,8 @@ def missions(req:PriorityRequest):
 
 @app.post('/api/v1/validation/observations')
 def validation_observation_create(req:ObservationInput, request:Request):
+    if public_mode() and req.source_type != 'synthetic':
+        raise HTTPException(status_code=403,detail='Public demo only saves synthetic observations; use local mode for real records.')
     result=create_observation(req)
     grant_record(request, 'observation', result['id'])
     return result

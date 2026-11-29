@@ -75,3 +75,46 @@ def test_public_records_fail_closed_if_session_registry_is_lost(tmp_path, monkey
             demo_safety._demo_sessions.clear()
         assert client.get(url).status_code == 404
     _clear_demo_state()
+
+
+def test_public_observation_write_requires_synthetic_label(tmp_path, monkeypatch):
+    monkeypatch.setenv("VENTURETWIN_PUBLIC_DEMO", "1")
+    monkeypatch.setattr(storage, "DB_PATH", tmp_path / "synthetic-only.sqlite3")
+    _clear_demo_state()
+    data = {
+        "case": BusinessCase().model_dump(), "assumption": "daily_orders",
+        "metric": "Reported orders/day", "observed_value": 20,
+        "unit": "orders/day", "sample_size": 14,
+        "method": "Reported till receipt counts over two weeks",
+        "source_type": "reported_observation",
+        "start_date": "2026-11-01", "end_date": "2026-11-14",
+        "source_note": "Sensitive real-world customer till ledger",
+    }
+    with TestClient(app) as client:
+        denied = client.post("/api/v1/validation/observations", json=data)
+        assert denied.status_code == 403, denied.text
+        allowed = client.post("/api/v1/validation/observations", json={
+            **data, "source_type": "synthetic",
+        })
+        assert allowed.status_code == 200, allowed.text
+    _clear_demo_state()
+
+
+def test_public_pilot_apply_rejects_observed_but_accepts_synthetic(tmp_path, monkeypatch):
+    monkeypatch.setenv("VENTURETWIN_PUBLIC_DEMO", "1")
+    monkeypatch.setattr(storage, "DB_PATH", tmp_path / "synthetic-pilot.sqlite3")
+    _clear_demo_state()
+    stem = "date,orders,open_day,source_type\\n2026-11-01,20,1,"
+    stem = stem.replace("\\n", "\n")
+    with TestClient(app) as client:
+        observed = client.post("/api/v1/evidence/apply-update", json={
+            "case": BusinessCase().model_dump(),
+            "csv_text": stem + "observed", "accept_update": True,
+        })
+        assert observed.status_code == 403, observed.text
+        synthetic = client.post("/api/v1/evidence/apply-update", json={
+            "case": BusinessCase().model_dump(),
+            "csv_text": stem + "synthetic", "accept_update": True,
+        })
+        assert synthetic.status_code == 200, synthetic.text
+    _clear_demo_state()

@@ -8,6 +8,8 @@ With `VENTURETWIN_PUBLIC_DEMO=1`, middleware rejects HTTP methods other than GET
 
 A cryptographically random HttpOnly, SameSite=Lax browser cookie is issued for demo UI/API requests. The server holds a short-lived, per-process record-access grant for each browser session, with a one-hour sliding expiration and a capped session registry. Cookies use Secure for HTTPS/public-host use. **Session grants, not record UUIDs or case fingerprints, govern reads.** The creating session can retrieve its saved simulation and challenge; other sessions receive 404 for their run export, challenge export and challenge replay. Validation observation listings expose only observations created under the same live session, even if another user submits identical case inputs.
 
+Public mode also rejects saving validation observations whose `source_type` is not `synthetic`, and rejects applying pilot CSV observations whose source labels include anything other than `synthetic` (HTTP 403 with explanatory error). The synthetic CSV update and its computed forecast comparison remain available. This is a narrow self-declared source-label restriction, **not independent validation that submitted strings are fictitious**; other routes continue accepting founder-entered assumptions and should not receive sensitive inputs.
+
 When `VENTURETWIN_PUBLIC_DEMO` is unset/0, local development retains previous shared-DB behavior. This is a compatibility choice, **not a privacy guarantee for local deployments**.
 
 ## Major remaining risks
@@ -23,7 +25,7 @@ When `VENTURETWIN_PUBLIC_DEMO` is unset/0, local development retains previous sh
 
 ## Verification and ops
 
-Targeted regression: `python -m pytest -q tests/test_public_capacity.py tests/test_public_record_isolation.py tests/test_demo_safety.py` (15 passed). Full backend suite (with `feat/public-safety` changes): 73 passed. Real localhost uvicorn smoke at `127.0.0.1:8766`: `python tests/smoke_public_demo.py` checked /health, /, /advanced, /docs, finance forecast, 10,000-path simulation, creator/stranger saved-run access, challenge exact replay and cross-session rejection, proof verification, pilot update, report, and computational workload rejection. This was **local hosted-style HTTP**, not evidence that Render is live.
+Targeted regression: `python -m pytest -q tests/test_public_capacity.py tests/test_public_record_isolation.py tests/test_demo_safety.py` (17 passed). Full backend suite (with `feat/public-safety` changes): 75 passed. Real localhost uvicorn smoke at `127.0.0.1:8766`: `python tests/smoke_public_demo.py` checked /health, /, /advanced, /docs, finance forecast, 10,000-path simulation, creator/stranger saved-run access, challenge exact replay and cross-session rejection, proof verification, pilot update, report, and computational workload rejection. This was **local hosted-style HTTP**, not evidence that Render is live.
 
 Deployment settings were reviewed; this work does not alter `render.yaml`, the Render service, the hosting plan, `main`, or the frontend.
 
