@@ -117,6 +117,22 @@ def render_report(case:BusinessCase,shock:Shock,seed:int,runs:int,market:MarketR
             f'- Closing cash after inventory purchases, collections and financing: ₹{op["summary"]["closing_cash"]:,.2f}.',
             f'- Uncollected revenue: ₹{op["summary"]["uncollected_revenue"]:,.2f}. Unpaid stock purchases: ₹{op["summary"]["unpaid_inventory_purchases"]:,.2f}.',
             f'- Lost/unfulfilled orders: {op["summary"]["total_lost_orders"]:,.2f}.'])
+        plan_data=operations.model_dump(mode='json')
+        lines.extend(['',f'**Operational plan digest (SHA-256):** `{digest(plan_data)}`',
+            'This digest identifies the supplied plan; it does not authenticate the inputs.',
+            '', '| Operational assumption | Value |', '|---|---:|'])
+        for key,value in plan_data.items():
+            if key not in {'case','shock'}:
+                lines.append(f'| {key} | {cell(value)} |')
+        lines.extend(['', 'Operational shock assumptions:', '| Shock | Value |', '|---|---:|'])
+        for key,value in plan_data['shock'].items():
+            lines.append(f'| {key} | {cell(value)} |')
+        lines.extend(['', '### Operational monthly cash evidence',
+            '| Month | Revenue booked | Cash collected | Stock purchases paid | Operating profit | Closing cash |',
+            '|---:|---:|---:|---:|---:|---:|'])
+        for row in op['monthly']:
+            lines.append(f'| {row["month"]} | {row["revenue_booked"]:,.2f} | {row["customer_cash_collected"]:,.2f} | {row["inventory_purchases_paid"]:,.2f} | {row["operating_profit"]:,.2f} | {row["closing_cash"]:,.2f} |')
+        lines.extend(['']+[f'- {caveat}' for caveat in op['caveats']])
     lines.extend(['','## 9. Attribution and interpretation',
         '- Deterministic equations, Monte Carlo simulator, and operational model: VentureTwin implementation.',
         '- Market and competitor records: founder-supplied, linked individually above when provided.',

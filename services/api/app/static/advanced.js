@@ -18,11 +18,16 @@ function table(rows,columns){const wrap=el('div',undefined,'tablewrap'),t=el('ta
 function saveLedger(){sessionStorage.setItem('vt-ledger',JSON.stringify({evidence,competitors}));$('evidence-count').textContent=`${evidence.length} evidence records`; $('competitor-count').textContent=`${competitors.length} competitor records`}
 saveLedger();
 document.querySelectorAll('[data-pane]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-pane]').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('active',x.id===btn.dataset.pane))}));
+// Saved settings use decimal interest; the editable form displays percent.
+const operationKeys=['initial_inventory_units','reorder_quantity_units','reorder_point_units','maximum_storage_units','supplier_lead_months','supplier_credit_months','customer_collection_delay_months','loan_drawdown','monthly_loan_interest_rate','monthly_principal_payment'];
+function operationSettings(){const settings={};for(const key of operationKeys)settings[key]=$(key).value.trim()===''?null:Number($(key).value);settings.monthly_loan_interest_rate=settings.monthly_loan_interest_rate===null?null:settings.monthly_loan_interest_rate/100;settings.inventory_already_in_setup_cost=$('inventory_already_in_setup_cost').checked;return settings}
+function saveOperationSettings(){sessionStorage.setItem('vt-operations-plan',JSON.stringify(operationSettings()))}
+try{const saved=JSON.parse(sessionStorage.getItem('vt-operations-plan')||'null');if(saved){for(const key of operationKeys)if(typeof saved[key]==='number'&&Number.isFinite(saved[key]))$(key).value=key==='monthly_loan_interest_rate'?saved[key]*100:saved[key];if(typeof saved.inventory_already_in_setup_cost==='boolean')$('inventory_already_in_setup_cost').checked=saved.inventory_already_in_setup_cost;}}catch{}
+for(const key of [...operationKeys,'inventory_already_in_setup_cost'])$(key).addEventListener('input',saveOperationSettings);
+saveOperationSettings();
 $('run-ops').addEventListener('click',withAction(async()=>{
-  const keys=['initial_inventory_units','reorder_quantity_units','reorder_point_units','maximum_storage_units','supplier_lead_months','supplier_credit_months','customer_collection_delay_months','loan_drawdown','monthly_loan_interest_rate','monthly_principal_payment'];
-  const p={case:c};for(const key of keys)p[key]=Number($(key).value);p.monthly_loan_interest_rate/=100;
-  p.inventory_already_in_setup_cost=$('inventory_already_in_setup_cost').checked;
-  const result=await post('/finance/working-capital',p);
+  saveOperationSettings();
+  const result=await post('/finance/working-capital',{...operationSettings(),case:c});
   const o=$('ops-output');o.textContent='';o.classList.remove('muted');const m=el('div',undefined,'metrics');
   m.append(metric('Closing cash',money(result.summary.closing_cash)),metric('Minimum cash',money(result.summary.minimum_cash),result.summary.minimum_cash<0?'bad':'good'),metric('Unmet orders',number(result.summary.total_lost_orders),'warn'),metric('Uncollected sales',money(result.summary.uncollected_revenue)));o.append(m);
   o.append(table(result.monthly,[['Month','month'],['Demand','demand'],['Sold','orders'],['Inventory end','inventory_end'],['Purchased','inventory_ordered'],['Revenue booked',r=>money(r.revenue_booked)],['Cash collected',r=>money(r.customer_cash_collected)],['Operating profit',r=>money(r.operating_profit)],['Closing cash',r=>money(r.closing_cash)]]));

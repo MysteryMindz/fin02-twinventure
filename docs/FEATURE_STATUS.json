@@ -3,7 +3,7 @@
   "model_version": "core-0.1.0",
   "stable": false,
   "scope": "Order-based small businesses only",
-  "test_snapshot": "156 backend tests and 10/10 synthetic benchmarks passed locally; live 2499165 passed full browser judge journey, mobile no-overflow, committed assets, and saved-run/challenge session isolation. Later commits require fresh live verification.",
+  "test_snapshot": "157 backend tests and 10/10 synthetic benchmarks passed locally; full local judge and operational settings/comparison/report browser flows passed. Last verified public baseline 09508c2; verify each later deployment independently.",
   "feature_items": [
     {
       "id": "C01",
@@ -39,7 +39,7 @@
       "id": "C06",
       "name": "Cost Builder",
       "status": "partial",
-      "details": "Base fixed/variable/setup and marketing + separate deterministic working capital, inventory purchases, receipts, financing and delayed payments; stochastic integration pending."
+      "details": "Base fixed/variable/setup costs plus session-retained inventory, payment and financing settings. Financial Twin explicitly compares a deterministic cash-timing projection and exports its inputs, shock, digest and monthly evidence. Operational dynamics remain separate from Core Monte Carlo."
     },
     {
       "id": "C07",
@@ -57,7 +57,7 @@
       "id": "C09",
       "name": "Operations Lite",
       "status": "partial",
-      "details": "Staff/equipment/stock capacity constraints enforce fulfilled-order limits; Financial Twin now shows month-one requested versus fulfilled and unfulfilled orders with the limiting resource. Inventory reorder points, supplier lead and receivable/payable delays remain a separate deterministic sidecar, not fully integrated into stochastic operations."
+      "details": "Staff/equipment/stock caps and limiting resource display; Advanced Lab operational settings now round-trip into the main Financial Twin comparison and report using the current case/shock. Unified stochastic operations and Core attack/rescue integration remain pending."
     },
     {
       "id": "C10",
