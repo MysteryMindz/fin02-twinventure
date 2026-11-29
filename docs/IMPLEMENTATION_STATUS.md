@@ -3,9 +3,9 @@
 **Assessment:** Work-in-progress; NOT full Core release. Statuses do not imply market prediction accuracy or readiness to deploy as a public multi-user service.
 
 - `tested_alpha` features: **11**; partial capabilities: **18**; total specification IDs **29**.
-- Backend unit/integration tests: **54 passed** on Windows in the latest continuation; historical checkpoints below retain their original counts.
+- Backend unit/integration tests: **57 passed** on Windows in the latest continuation; historical checkpoints below retain their original counts.
 - Independent synthetic checks: **10/10 passed**; actual machine-specific timing in `benchmark_results.json`.
-- Browser flow checked using Playwright against the live local FastAPI server for validation missions, customer funnel, observation log, founder-entered competitor review and Judge Challenge Mode including export and replay.
+- Browser flow checked using Playwright against the live local FastAPI server for validation missions, customer funnel, evidence update and per-variable lineage, observation log, founder-entered competitor review and Judge Challenge Mode including export and replay.
 - Next.js scaffold not build-verified due npm registry connectivity. The dependency-free FastAPI-served UI is the tested frontend.
 - FIN-02 GitHub `main` was synchronized and the validation-mission update was pushed as `4b723ba`; further changes are tracked below.
 - All example input records are SYNTHETIC unless explicitly labeled otherwise.
@@ -16,7 +16,7 @@
 | C02 | Founder assumptions wizard | partial | Typed numeric input forms; incomplete guided onboarding and all-industry questions. |
 | C03 | Customer Validation Lite | partial | Bottom-up multi-segment estimate with explicit apply; typed inputs preserved in report/proof. User-entered experiment observations can be logged, but no representative customer study exists. |
 | C04 | Market Battlefield | partial | Dashboard now accepts founder-entered sourced competitors, computes review and carries records into report; category-aware OSM/Overpass adapter retains attribution. Live provider query timed out; source authenticity is unverified. |
-| C05 | Assumption DNA | partial | Formula lineage, sourced evidence ledger with conflicts, and explicit record-based revisions; interactive evidence dependency DAG pending. |
+| C05 | Assumption DNA | partial | Formula lineage now uses per-variable source labels, references and digests for updated inputs; report/proof retain them. Interactive evidence dependency DAG and source authentication pending. |
 | C06 | Cost Builder | partial | Separate working-capital/inventory cash timing module adds stock purchase, receivables, payables and loan cash timing; still not part of core Monte Carlo. |
 | C07 | Pricing Studio | tested_alpha | Six-price model-based sensitivity table; customer elasticity assumed. |
 | C08 | Financial Twin Lite | tested_alpha | Monthly revenue/profit/cash, capacity-adjusted break-even and first shortfall; simplified settlement. |
@@ -35,7 +35,7 @@
 | C21 | Scenario Replay | partial | SQLite saved runs/retrieval; source version and strategy history schema still shallow. |
 | C22 | Viability Report | tested_alpha | Multi-section Markdown report with monthly forecast, scenario analysis, Monte Carlo, risks, pricing, priorities and optional source/cash-timing sections. |
 | C23 | Offline Demo Fixture | tested_alpha | Fully working offline synthetic coffee-kiosk demo without cloud/Node. |
-| C24 | Quality & Transparency | partial | 54 backend tests, 10 synthetic benchmark checks, live local browser validation/funnel/observation/competitor/challenge flows; full accessibility/security audits outstanding. |
+| C24 | Quality & Transparency | partial | 57 backend tests, 10 synthetic benchmark checks, live local browser validation/funnel/lineage/observation/competitor/challenge flows; full accessibility/security audits outstanding. |
 | C25 | Real Evidence Import | tested_alpha | Strict CSV validation, Gamma-Poisson update, new case snapshot; real-data validation absent. |
 | C26 | Decision Proof Certificate | tested_alpha | SHA-256 digest and recomputation verification; not cryptographic source authentication. |
 | C27 | Judge Challenge Mode | partial | Saved bounded attack/autopsy/reverse/rescue, editable controls, seeded surprise, event log, JSON export, exact replay and no-feasible state; full judge rehearsal pending. |
@@ -116,3 +116,8 @@ Codex starts at `AGENTS.md`, then `docs/CODEX_HANDOFF.md` and `plan.md`. Do not 
 ## Plan 1 continuation: pilot provenance correction
 
 - Accepting a single observed order-count CSV now preserves the case's synthetic/founder-estimate label instead of marking every other assumption as observed. The returned evidence preview still records the observed source type for the demand update. A regression test covers synthetic and founder-estimate cases; 54 backend tests pass. Per-variable provenance remains a separate open Core requirement.
+
+## Plan 1 continuation: per-variable assumption sources
+
+- `BusinessCase` now accepts bounded, validated source records tied to the current value of each numeric input. Pilot CSV and explicitly selected evidence record updates attach a digest and source label only to the changed variable. Manual UI edits remove the stale source for that variable; the customer funnel records its hypothesis basis without globally promoting every case input. Formula lineage, viability reports and new proof receipts preserve the records. Old receipts without this optional field remain replayable.
+- The live local browser accepted the synthetic pilot fixture, reran the forecast and displayed daily-order lineage with a synthetic source label and CSV digest. Three new regression tests cover pilot provenance, value mismatch, selected source/report/proof replay and older proof compatibility. 57 backend tests pass. No source was externally authenticated, and an interactive graph remains open.

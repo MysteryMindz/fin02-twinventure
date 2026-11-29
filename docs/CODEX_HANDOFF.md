@@ -113,3 +113,7 @@ Market Battlefield now accepts founder-entered competitor records through `/api/
 ### Latest continuation: pilot provenance guard
 
 An accepted observed daily-order CSV no longer promotes an otherwise synthetic or founder-estimate business case to globally observed status. The evidence preview retains the observation label. A focused regression and the full 54-test backend suite pass. Continue per-variable provenance and release gates; do not tag `core-stable` yet.
+
+### Latest continuation: per-variable assumption sources
+
+`BusinessCase.assumption_sources` is an optional validated map from current numeric inputs to labeled source references and digests. Pilot CSV and selected evidence updates attach one record to the changed variable. Formula lineage, report and proof include it; old proofs remain verifiable. Manual UI edits clear the edited variable's source. Live local Chromium checked synthetic pilot import through lineage display. 57 backend tests pass. The full interactive evidence graph, independent source verification and other Core release gates are still open.

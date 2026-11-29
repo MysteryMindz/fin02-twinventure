@@ -29,5 +29,7 @@ def verify_proof(proof:dict):
     # Pre-funnel receipts did not serialize this later optional metadata field.
     if 'customer_segments' not in body['case']:
         actual['case'].pop('customer_segments',None)
+    if 'assumption_sources' not in body['case']:
+        actual['case'].pop('assumption_sources',None)
     match=digest({k:v for k,v in actual.items() if k!='digest_sha256'})==expected
     return {"valid":match,"digest_valid":True,"recomputed":True,"reason":"Matched" if match else "Replay output differs"}

@@ -47,6 +47,15 @@ def render_report(case:BusinessCase,shock:Shock,seed:int,runs:int,market:MarketR
         '| Month | Demand | Fulfilled | Revenue (₹) | Operating profit (₹) | Closing cash (₹) |',
         '|---:|---:|---:|---:|---:|---:|',
     ]
+    for row in f['monthly']:
+        lines.append(f'| {row["month"]} | {row["demand"]:,.1f} | {row["orders"]:,.1f} | {row["revenue"]:,.0f} | {row["operating_profit"]:,.0f} | {row["closing_cash"]:,.0f} |')
+    if case.assumption_sources:
+        lines.extend(['', '### Sources for current model inputs',
+                      'Source labels are supplied by the user or import process; external authenticity is not verified.',
+                      '| Assumption | Value | Basis | Source | Digest |',
+                      '|:--|--:|:--|:--|:--|'])
+        for field, source in sorted(case.assumption_sources.items()):
+            lines.append(f'| {cell(field)} | {source.value} | {source.basis} | {cell(source.source_title)} | {source.source_digest_sha256 or "none"} |')
     if case.customer_segments:
         lines.extend(['', '### Customer funnel inputs behind daily demand',
                       'These segment records are founder supplied and are not independent evidence of reach or conversion.',
@@ -54,8 +63,6 @@ def render_report(case:BusinessCase,shock:Shock,seed:int,runs:int,market:MarketR
                       '|:--|:--|--:|--:|--:|:--|:--|'])
         for seg in case.customer_segments:
             lines.append(f'| {cell(seg.name)} | {cell(seg.channel)} | {seg.reachable_people_per_month} | {seg.purchase_conversion} | {seg.orders_per_customer_per_month} | {seg.basis} | {cell(seg.source_note)} |')
-    for row in f['monthly']:
-        lines.append(f'| {row["month"]} | {row["demand"]:,.1f} | {row["orders"]:,.1f} | {row["revenue"]:,.0f} | {row["operating_profit"]:,.0f} | {row["closing_cash"]:,.0f} |')
     lines.extend(['','## 3. Scenarios and modeled uncertainty','','### Named assumption scenarios','',
         '| Scenario | Closing cash (₹) | Minimum cash (₹) |', '|:--|--:|--:|'])
     for item in sc:

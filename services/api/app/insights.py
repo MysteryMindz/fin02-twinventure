@@ -6,7 +6,10 @@ from .decisions import priorities
 
 
 def scenarios(c:BusinessCase):
-    optimistic=c.model_copy(update={'daily_orders':c.daily_orders*1.15,'variable_cost':c.variable_cost*.95,'customer_segments':[]})
+    optimistic=c.model_copy(update={'daily_orders':c.daily_orders*1.15,'variable_cost':c.variable_cost*.95,
+                                    'customer_segments':[],
+                                    'assumption_sources':{k:v for k,v in c.assumption_sources.items()
+                                                          if k not in {'daily_orders','variable_cost'}}})
     baseline=monthly_forecast(c)
     favorable=monthly_forecast(optimistic)
     downside_shock=Shock(demand_drop=.25,competitor_pressure=.1,supply_increase=.15)
@@ -54,4 +57,14 @@ def lineage(c:BusinessCase,metric:str):
     }
     if metric not in mapping:raise ValueError('Supported metrics: '+', '.join(mapping))
     deps,formula=mapping[metric]
-    return {'model_version':MODEL_VERSION,'metric':metric,'formula':formula,'inputs':[{'field':key,'value':getattr(c,key),'source_type':c.source_type if key in ('daily_orders','price','variable_cost','fixed_cost','marketing') else 'founder_estimate_or_fixture','verified_external_source':False} for key in deps],'note':'Calculated dependency graph. Provenance is case-level until per-variable source records are integrated.'}
+    def source_row(key):
+        source=c.assumption_sources.get(key)
+        return {'field':key,'value':getattr(c,key),
+                'source_type':source.basis if source else c.source_type,
+                'source_title':source.source_title if source else 'No per-variable source recorded',
+                'source_digest_sha256':source.source_digest_sha256 if source else '',
+                'method':source.method if source else '',
+                'verified_external_source':False}
+    return {'model_version':MODEL_VERSION,'metric':metric,'formula':formula,
+            'inputs':[source_row(key) for key in deps],
+            'note':'Calculated formula dependencies with per-input source labels where recorded. Labels and references are not independent authentication or empirical causality.'}

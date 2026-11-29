@@ -171,8 +171,14 @@ def apply_source_record(req:EvidenceSelection)->dict:
     if item.kind=='founder_estimate':
         raise ValueError('Founder estimates can be edited in the model directly; evidence updates require an observed or published datum')
     before=req.case
-    revised=before.model_copy(update={item.assumption:item.value})
-    revised=BusinessCase.model_validate(revised.model_dump())
+    item_digest=sha256(canonical(item.model_dump(mode='json')).encode()).hexdigest()
+    sources={**before.assumption_sources,
+             item.assumption:{'basis':'reported_observation' if item.kind=='observed' else 'published_statistic',
+                              'value':item.value,'source_title':item.source_title,
+                              'source_digest_sha256':item_digest,
+                              'method':'Founder-selected evidence record; authenticity unverified'}}
+    revised=BusinessCase.model_validate({**before.model_dump(mode='json'),
+                                         item.assumption:item.value,'assumption_sources':sources})
     prior=monthly_forecast(before)
     after=monthly_forecast(revised)
     return {
@@ -181,7 +187,7 @@ def apply_source_record(req:EvidenceSelection)->dict:
         'old_value':getattr(before,item.assumption),
         'new_value':item.value,
         'source':item.model_dump(mode='json'),
-        'source_digest_sha256':sha256(canonical(item.model_dump(mode='json')).encode()).hexdigest(),
+        'source_digest_sha256':item_digest,
         'old_closing_cash':prior['summary']['closing_cash'],
         'new_closing_cash':after['summary']['closing_cash'],
         'disclaimer':'A single sourced metric was updated; all other inputs retain their previous provenance, and external source authenticity is not independently established.',

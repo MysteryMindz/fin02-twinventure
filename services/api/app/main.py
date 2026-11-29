@@ -214,8 +214,18 @@ def pilot_apply(req:EvidenceApplyRequest):
     case_basis=('synthetic' if req.case.source_type=='synthetic' or 'synthetic' in result['sources']
                 else 'observed' if req.case.source_type=='observed' and result['sources']==['observed']
                 else 'founder_estimate')
-    revised=req.case.model_copy(update={'daily_orders':result['suggested_daily_orders'],'customer_segments':[],
-                                 'source_type':case_basis})
+    demand_basis=('reported_observation' if result['sources']==['observed']
+                  else 'synthetic' if 'synthetic' in result['sources']
+                  else 'founder_estimate')
+    sources={**req.case.assumption_sources,
+             'daily_orders':{'basis':demand_basis,'value':result['suggested_daily_orders'],
+                             'source_title':'User-supplied pilot CSV',
+                             'source_digest_sha256':result['raw_hash'],
+                             'method':result['method']}}
+    revised=BusinessCase.model_validate({**req.case.model_dump(mode='json'),
+                                         'daily_orders':result['suggested_daily_orders'],
+                                         'customer_segments':[], 'source_type':case_basis,
+                                         'assumption_sources':sources})
     before=monthly_forecast(req.case);after=monthly_forecast(revised)
     id=save_revision({'old_case':req.case.model_dump(),'new_case':revised.model_dump(),'evidence_preview':result,'model_version':MODEL_VERSION})
     return {'revision_id':id,'new_case':revised.model_dump(),'evidence':result,'old_closing_cash':before['summary']['closing_cash'],'new_closing_cash':after['summary']['closing_cash'],'note':'Created a new case snapshot; previous runs are immutable.'}

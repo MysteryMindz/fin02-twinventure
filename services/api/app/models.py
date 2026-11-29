@@ -21,6 +21,22 @@ class CustomerSegment(BaseModel):
             raise ValueError("Reported observations need a source and observation period")
         return self
 
+
+class AssumptionSource(BaseModel):
+    """Source of one current numeric input, not a claim of source authenticity."""
+    model_config = ConfigDict(extra="forbid")
+    basis: Literal["synthetic", "founder_estimate", "reported_observation", "published_statistic"]
+    value: float = Field(allow_inf_nan=False)
+    source_title: str = Field(min_length=3, max_length=200)
+    source_digest_sha256: str = Field(default="", pattern=r"^$|^[0-9a-f]{64}$")
+    method: str = Field(default="", max_length=300)
+
+    @model_validator(mode="after")
+    def require_report_reference(self):
+        if self.basis in {"reported_observation", "published_statistic"} and not self.source_digest_sha256:
+            raise ValueError("Reported or published input needs a source digest")
+        return self
+
 class BusinessCase(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: str = Field(default="Coffee Kiosk (Synthetic Demo)", min_length=2, max_length=100)
@@ -51,11 +67,23 @@ class BusinessCase(BaseModel):
     months: int = Field(default=12, ge=1, le=60)
     source_type: Literal["synthetic", "founder_estimate", "observed"] = "synthetic"
     customer_segments: list[CustomerSegment] = Field(default_factory=list, max_length=8, description="Founder-supplied segment inputs used for the current demand estimate; not externally verified")
+    assumption_sources: dict[str, AssumptionSource] = Field(default_factory=dict, max_length=30, description="Per-input source labels for current numeric assumptions; references are not independently authenticated")
 
     @model_validator(mode="after")
     def checked(self):
         if self.setup_cost > self.capital * 100 and self.capital > 0:
             raise ValueError("setup cost is implausibly greater than available capital; review values")
+        allowed = {"capital", "setup_cost", "daily_orders", "operating_days", "price",
+                   "reference_price", "variable_cost", "fixed_cost", "marketing",
+                   "reference_marketing", "marketing_reference_scale", "marketing_strength",
+                   "price_elasticity", "capacity_per_day", "staff_capacity_per_day",
+                   "stock_limit_per_month", "competitor_multiplier", "monthly_growth",
+                   "demand_volatility", "cost_volatility", "months"}
+        for key, source in self.assumption_sources.items():
+            if key not in allowed:
+                raise ValueError(f"Unsupported assumption source field: {key}")
+            if abs(float(getattr(self, key)) - source.value) > max(1e-9, abs(source.value) * 1e-9):
+                raise ValueError(f"Source value for {key} does not match the current case input")
         return self
 
 class Shock(BaseModel):
