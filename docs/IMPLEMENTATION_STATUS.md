@@ -151,3 +151,7 @@ Codex starts at `AGENTS.md`, then `docs/CODEX_HANDOFF.md` and `plan.md`. Do not 
 - Four focused tests and the original suite pass (65 tests). JavaScript syntax and all four interactive metrics passed local Chromium; 390px mobile showed no overflow.
 - C05 remains partial: source authentication, extended operational lineage and empirical causal evidence are not established. The graph models baseline finance, not shock-modified Monte Carlo or detailed working capital.
 - Developed on separate feat/assumption-dna branch to avoid interrupting the current Render deployment. Merge after confirming deployment baseline.
+
+## 30 November judge challenge rehearsal
+
+On public revision `2499165e35b606a35f2f4eede967a1d28211327c`, Chrome exercised a fresh six-control case: capital 450000, price 135, marketing 19000, variable cost 55, capacity/day 85 and demand/day 70. Bounds: demand .45, competitor .2, supply .3, shock budget 1.1, target cash 50000. The saved 2000-path challenge returned failure_found and feasible_candidate_found. UI exact replay passed, export was exercised, and creator retrieval returned 200. Applying the synthetic pilot revised demand to 48.7 while retrieval and exact replay of the old challenge still passed unchanged. At 390px content width equaled viewport width and the navigation drawer opened. This closes the focused live challenge rehearsal gap, not the full Core release gate or empirical validation. Temporary session/run data can reset when Render restarts.
