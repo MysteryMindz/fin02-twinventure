@@ -105,3 +105,7 @@ The live static War Room now calls `POST /api/v1/challenges`, shows the resultin
 ### Latest continuation: validation observation log
 
 `POST /api/v1/validation/observations` records an explicitly labeled user-entered experiment outcome, and `/list` retrieves records for the exact case fingerprint. The Evidence Lab form uses these routes. It does not update demand or assert a user report is verified; the pilot CSV update is separate. A live local browser saved a synthetic record, and 52 backend tests plus 10 synthetic benchmark checks passed. Keep the Core release gate open until actual evidence, security/accessibility checks and submission artifacts are complete.
+
+### Latest continuation: competitor review in the dashboard
+
+Market Battlefield now accepts founder-entered competitor records through `/api/v1/market/evidence-review` and sends them into the Markdown viability report. The comparison can be refreshed after price/location edits. Live local Chromium tested a clearly synthetic UI entry and clear action; no real competitor was authenticated. 53 backend tests pass. Optional live OSM retrieval remains unverified after a previous timeout.

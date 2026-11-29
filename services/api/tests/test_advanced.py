@@ -35,6 +35,20 @@ def test_competitor_distance_and_conflict_are_derived_not_invented():
     assert out['assumption_coverage']['daily_orders']['has_observed_or_published']
 
 
+def test_sourced_competitor_can_flow_into_viability_report():
+    case=BusinessCase()
+    comp=Competitor(name='Synthetic report fixture',category='cafe',source_title='Test record',
+                    source_url='https://example.com/test-record',observed_on=date.today(),
+                    public_price=150)
+    response=client.post('/api/v1/reports',json={'case':case.model_dump(),
+                         'market':MarketReview(case=case,competitors=[comp]).model_dump(mode='json'),
+                         'runs':100})
+    assert response.status_code==200, response.text
+    assert 'Synthetic report fixture' in response.text
+    assert 'https://example.com/test-record' in response.text
+    assert 'Presence does not establish market share' in response.text
+
+
 def test_empty_market_evidence_does_not_fake_coverage():
     out=review_market(MarketReview(case=BusinessCase()))
     assert out['competitor_count']==0

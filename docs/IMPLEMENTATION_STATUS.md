@@ -3,9 +3,9 @@
 **Assessment:** Work-in-progress; NOT full Core release. Statuses do not imply market prediction accuracy or readiness to deploy as a public multi-user service.
 
 - `tested_alpha` features: **11**; partial capabilities: **18**; total specification IDs **29**.
-- Backend unit/integration tests: **52 passed** on Windows in the latest continuation; historical checkpoints below retain their original counts.
+- Backend unit/integration tests: **53 passed** on Windows in the latest continuation; historical checkpoints below retain their original counts.
 - Independent synthetic checks: **10/10 passed**; actual machine-specific timing in `benchmark_results.json`.
-- Browser flow checked using Playwright against the live local FastAPI server for validation missions, customer funnel, observation log and Judge Challenge Mode including export and replay.
+- Browser flow checked using Playwright against the live local FastAPI server for validation missions, customer funnel, observation log, founder-entered competitor review and Judge Challenge Mode including export and replay.
 - Next.js scaffold not build-verified due npm registry connectivity. The dependency-free FastAPI-served UI is the tested frontend.
 - FIN-02 GitHub `main` was synchronized and the validation-mission update was pushed as `4b723ba`; further changes are tracked below.
 - All example input records are SYNTHETIC unless explicitly labeled otherwise.
@@ -15,7 +15,7 @@
 | C01 | Idea-to-model parser | partial | Offline hypothesis drafts and optional external LLM; no full financial idea extraction. |
 | C02 | Founder assumptions wizard | partial | Typed numeric input forms; incomplete guided onboarding and all-industry questions. |
 | C03 | Customer Validation Lite | partial | Bottom-up multi-segment estimate with explicit apply; typed inputs preserved in report/proof. User-entered experiment observations can be logged, but no representative customer study exists. |
-| C04 | Market Battlefield | partial | Founder-supplied sourced competitor review plus category-aware OSM/Overpass adapter and attribution; live provider query timed out, so online retrieval is not verified. |
+| C04 | Market Battlefield | partial | Dashboard now accepts founder-entered sourced competitors, computes review and carries records into report; category-aware OSM/Overpass adapter retains attribution. Live provider query timed out; source authenticity is unverified. |
 | C05 | Assumption DNA | partial | Formula lineage, sourced evidence ledger with conflicts, and explicit record-based revisions; interactive evidence dependency DAG pending. |
 | C06 | Cost Builder | partial | Separate working-capital/inventory cash timing module adds stock purchase, receivables, payables and loan cash timing; still not part of core Monte Carlo. |
 | C07 | Pricing Studio | tested_alpha | Six-price model-based sensitivity table; customer elasticity assumed. |
@@ -35,7 +35,7 @@
 | C21 | Scenario Replay | partial | SQLite saved runs/retrieval; source version and strategy history schema still shallow. |
 | C22 | Viability Report | tested_alpha | Multi-section Markdown report with monthly forecast, scenario analysis, Monte Carlo, risks, pricing, priorities and optional source/cash-timing sections. |
 | C23 | Offline Demo Fixture | tested_alpha | Fully working offline synthetic coffee-kiosk demo without cloud/Node. |
-| C24 | Quality & Transparency | partial | 52 backend tests, 10 synthetic benchmark checks, live local browser validation/funnel/observation/challenge flows; full accessibility/security audits outstanding. |
+| C24 | Quality & Transparency | partial | 53 backend tests, 10 synthetic benchmark checks, live local browser validation/funnel/observation/competitor/challenge flows; full accessibility/security audits outstanding. |
 | C25 | Real Evidence Import | tested_alpha | Strict CSV validation, Gamma-Poisson update, new case snapshot; real-data validation absent. |
 | C26 | Decision Proof Certificate | tested_alpha | SHA-256 digest and recomputation verification; not cryptographic source authentication. |
 | C27 | Judge Challenge Mode | partial | Saved bounded attack/autopsy/reverse/rescue, editable controls, seeded surprise, event log, JSON export, exact replay and no-feasible state; full judge rehearsal pending. |
@@ -107,3 +107,8 @@ Codex starts at `AGENTS.md`, then `docs/CODEX_HANDOFF.md` and `plan.md`. Do not 
 
 - Added case-fingerprint-scoped, immutable local SQLite observations with explicit assumption, metric, value, unit, sample size, method, source label, source note and optional dates. A reported observation requires a source note and start/end dates. Entries are labeled unverified; saving one never changes a model input. The existing pilot CSV flow remains the explicit path for updating demand.
 - The Evidence Lab can save a clearly synthetic example or user-entered observation, refresh the log for the current case, and shows provenance and verification status. Live local Chromium saved and displayed a synthetic record. 52 backend tests and 10 synthetic benchmark assertions pass. No real study or external source authentication was performed.
+
+## Plan 1 continuation: founder-supplied competitor review
+
+- Market Battlefield now exposes the existing source-aware competitor review API: the founder enters a name, category, HTTPS source, observation date and optional comparable price. The review shows price difference and unknown distance when no competitor coordinates exist, plus an unverified-source warning and missing evidence coverage. It can be refreshed after case inputs change or cleared. Viability report export includes the entered records and source URLs.
+- Live local Chromium added and cleared an explicitly synthetic UI test record and displayed its computed 25% price difference. A report integration test checks the source appears in the Markdown report. 53 backend tests pass. No real competitor was authenticated and live Overpass retrieval is still unverified.
