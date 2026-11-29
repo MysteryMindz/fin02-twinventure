@@ -16,6 +16,7 @@ from .proof import create_proof, verify_proof
 from .storage import save_run, get_run, save_revision
 from .demo_safety import grant_record, can_read_record
 from .ai import draft as ai_draft
+from .idea_inputs import extract_explicit_numbers
 from .insights import scenarios, pricing, risks, lineage
 from .market_evidence import MarketReview, review_market, EvidenceSelection, apply_source_record
 from .working_capital import WorkingCapitalPlan, project_working_capital
@@ -89,11 +90,13 @@ def customer_funnel(req:FunnelRequest):return calculate_funnel(req)
 @app.post('/api/v1/ideas/interpret')
 def interpret(req:IdeaRequest):
     # Transparent fallback drafts a *hypothesis* only; numerical assumptions stay editable.
+    extracted=extract_explicit_numbers(req.description)
+    extraction_note='Only quantities explicitly written by the founder are suggested; never verified market data or inferred forecasts.'
     ai=ai_draft(req.description,req.location)
-    if ai is not None:return ai
+    if ai is not None:return {**ai,'extracted_assumptions':extracted,'extraction_note':extraction_note}
     text=req.description.lower()
     category=next((cat for word,cat in [('coffee','coffee kiosk'),('tea','tea stall'),('cloud kitchen','cloud kitchen'),('restaurant','restaurant'),('bakery','bakery'),('retail','retail shop'),('shop','retail shop')] if word in text),'order-based small business')
-    return {"business_category":category,"archetype":"order_based","location":req.location,"description":req.description,"customer_hypotheses":["People who regularly purchase this category", "Customers who can conveniently access the proposed location"],"revenue_model":"orders × average realized selling price","questions":["Who are the target customers and what real evidence supports demand?","How many daily orders can your staffed business fulfill?","What documented setup and recurring supplier costs are available?","Who are the current alternatives or local competitors?"],"source_type":"unverified_hypothesis","ai_provider":"offline_rules","note":"This is a deterministic fallback, not live generative AI. Financial values are NOT inferred from text."}
+    return {"business_category":category,"archetype":"order_based","location":req.location,"description":req.description,"customer_hypotheses":["People who regularly purchase this category", "Customers who can conveniently access the proposed location"],"revenue_model":"orders × average realized selling price","questions":["Who are the target customers and what real evidence supports demand?","How many daily orders can your staffed business fulfill?","What documented setup and recurring supplier costs are available?","Who are the current alternatives or local competitors?"],"source_type":"unverified_hypothesis","ai_provider":"offline_rules","note":"This is a deterministic offline fallback, not live generative AI. Financial values are not invented from text; only explicitly written numbers are suggested.","extracted_assumptions":extracted,"extraction_note":extraction_note}
 
 @app.post('/api/v1/market/context')
 def market(req:MarketRequest):

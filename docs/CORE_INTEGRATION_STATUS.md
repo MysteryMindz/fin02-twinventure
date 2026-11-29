@@ -18,13 +18,14 @@ The merge conflicts in `static/app.js` and `static/style.css` were resolved by r
 
 - Display month-one startup/operating costs using the same `/finance/forecast` `cost_breakdown` numbers as the engine; source assumptions are not authenticated.
 - Display limited non-dominated rescue candidate subset from `/rescue/search` without claiming global optimization or guaranteed feasibility.
+- Explicit founder-stated currency and daily-order amounts now appear as unverified suggestions on the idea page and may be reviewed in the Founder Wizard; the model is not silently updated. Four API regression tests and a real Chrome accepted-input workflow passed.
 - Extend `/reverse/solve` with `solve_for=capital` (additional starting capital) and `solve_for=fixed_cost` (maximum affordable aggregate monthly fixed expense), both recalculated through the canonical financial engine. The default demand solver remains backward compatible; the War Room exposes all three choices. Five new API tests and real Chrome round-trip checks pass.
 - Market Battlefield experiment budget editor: changing cost invalidates stale evidence priorities and mission results and passes founder-entered expenses to both relevant real APIs.
 - Update local public-host smoke to retain server-issued HttpOnly session cookie when replaying a saved challenge, consistent with the new public safety controls.
 
 ## Verification on combined branch
 
-- Backend regression suite: **91 tests passed**, with one third-party Starlette/httpx deprecation warning.
+- Backend regression suite: **95 tests passed**, with one third-party Starlette/httpx deprecation warning.
 - Numerical benchmark: **10/10 independent synthetic assertions passed**.
 - `node --check services/api/app/static/app.js`: passed.
 - Local actual Chrome smoke: three-step Founder Wizard, invalid input rejection and mobile 390px; passed.
@@ -33,6 +34,7 @@ The merge conflicts in `static/app.js` and `static/style.css` were resolved by r
 - Local Chrome cost breakdown and rescue candidate comparison; passed.
 - Local Chrome editable experiment budget updates real evidence priorities; passed.
 - Local Chrome all three reverse solver modes (demand, capital, fixed costs); passed.
+- Local Chrome explicit founder-text financial numbers, review and application through the Wizard; passed.
 - **Real Chrome public-mode full judge journey:** forecast → attack → rescue → synthetic pilot evidence revision → new case → proof export and verification; passed.
 - Render-style single-worker localhost HTTP smoke: /health, /, /advanced, /docs, synthetic case, finance, Monte Carlo, challenge replay, proof verification and report; passed.
 - Tests are **synthetic or local browser/HTTP**, not evidence of real-world business prediction accuracy.

@@ -3,13 +3,13 @@
   "model_version": "core-0.1.0",
   "stable": false,
   "scope": "Order-based small businesses only",
-  "test_snapshot": "91 backend tests, 10/10 synthetic benchmarks, Chrome wizard/6-input/lineage/reverse/evidence/rescue/full judge flows and local public-mode HTTP smoke passed; external Render URL not yet verified",
+  "test_snapshot": "95 backend tests, 10/10 synthetic benchmarks, Chrome wizard/6-input/lineage/reverse/evidence/rescue/full judge flows and local public-mode HTTP smoke passed; external Render URL not yet verified",
   "feature_items": [
     {
       "id": "C01",
       "name": "Idea-to-model parser",
       "status": "partial",
-      "details": "Offline hypothesis drafts and optional external LLM; no full financial idea extraction."
+      "details": "Offline hypothesis drafts and optional external LLM; explicitly founder-written financial numbers can now be extracted as unverified suggestions and reviewed in the three-step Wizard. No inferred market metrics, live source authentication, or generalized industry model."
     },
     {
       "id": "C02",
@@ -147,7 +147,7 @@
       "id": "C24",
       "name": "Quality & Transparency",
       "status": "partial",
-      "details": "91 backend tests and 10/10 synthetic numerical checks; local real Chrome judge journey, six variables, wizard, Assumption DNA and three reverse modes tested. Public Render and full security/accessibility review pending."
+      "details": "95 backend tests and 10/10 synthetic numerical checks; local real Chrome judge journey, six variables, wizard, Assumption DNA and three reverse modes tested. Public Render and full security/accessibility review pending."
     },
     {
       "id": "C25",
