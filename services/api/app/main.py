@@ -335,3 +335,7 @@ def operations_verify(req:ProofVerifyRequest):
 # Opt-in, best-effort safeguards for the public synthetic demo.
 from .demo_safety import demo_guard as _demo_guard
 app.middleware("http")(_demo_guard)
+
+# Additive, version-labeled financial/operational opt-in endpoints.
+from .financial_routes import financial_router as _financial_router
+app.include_router(_financial_router)
