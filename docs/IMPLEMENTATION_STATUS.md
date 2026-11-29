@@ -1,5 +1,9 @@
 # Implementation Status — Core Alpha 0.2.2+
 
+## Current integration checkpoint (30 November 2026)
+
+PR #1 merged into `main` as `7191e3c`, with the combined feature tree matching the reviewed integration head. The merged checkout plus release revision check passed **155 backend tests**, **10/10 synthetic benchmark assertions**, 13 real Chrome regression journeys, and a local Render-style HTTP smoke. This supersedes the historical 58-test checkpoint below. The public Render URL is reachable, but served older JavaScript and allowed a second session to read a synthetic saved run; the merged build has not yet been verified live. The feature matrix remains **11 tested alpha / 18 partial** and Core is not stable.
+
 **Assessment:** Work-in-progress; NOT full Core release. Statuses do not imply market prediction accuracy or readiness to deploy as a public multi-user service.
 
 - `tested_alpha` features: **11**; partial capabilities: **18**; total specification IDs **29**.

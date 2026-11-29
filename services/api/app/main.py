@@ -79,7 +79,14 @@ class ReportRequest(BaseModel):
         return self
 
 @app.get('/health')
-def health():return {"status":"ok","model_version":MODEL_VERSION,"offline_mode":True}
+def health():
+    revision = os.getenv('RENDER_GIT_COMMIT', '')
+    return {
+        "status": "ok",
+        "model_version": MODEL_VERSION,
+        "offline_mode": True,
+        "source_revision": revision.lower() if re.fullmatch(r'[0-9a-fA-F]{40}', revision) else None,
+    }
 
 @app.get('/api/v1/ai/status')
 def ai_status():return {'configured':bool(os.getenv('VENTURETWIN_LLM_API_KEY') and os.getenv('VENTURETWIN_LLM_BASE_URL') and os.getenv('VENTURETWIN_LLM_MODEL')),'note':'LLM drafts unverified hypotheses only; finance always uses the deterministic engine.'}

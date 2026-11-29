@@ -3,7 +3,7 @@
   "model_version": "core-0.1.0",
   "stable": false,
   "scope": "Order-based small businesses only",
-  "test_snapshot": "154 backend tests, 10/10 synthetic benchmarks, Chrome wizard/6-input/lineage/reverse/evidence/rescue/full judge flows and local public-mode HTTP smoke passed; external Render URL not yet verified",
+  "test_snapshot": "155 backend tests, 10/10 synthetic benchmarks, 13 local Chrome regression journeys and local public-mode HTTP smoke passed; public Render URL reachable but serves an older build with a failed cross-session saved-run check",
   "feature_items": [
     {
       "id": "C01",

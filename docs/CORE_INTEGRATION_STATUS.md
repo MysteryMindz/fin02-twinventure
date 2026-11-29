@@ -1,5 +1,9 @@
 # VentureTwin — Core integration verification checkpoint
 
+## Post-merge update (30 November 2026)
+
+PR #1 merged into `main` as `7191e3c`; its tree matches the reviewed integration branch. The merged checkout plus release revision check passed 155 backend tests, 10/10 synthetic benchmarks, 13 local Chrome regression journeys and the local public-host smoke. The public Render URL is reachable but served older JavaScript and allowed cross-session access to a synthetic saved run. The historical pre-merge policy and release blockers below describe the earlier integration checkpoint; the current blocker is deployment and live verification of the session-protected main build. Do not tag Core stable: 18 of 29 Core capabilities remain partial.
+
 Date: 2026-11-29 (Asia/Kolkata)
 Branch: `feat/core-integration-20261129`
 Base: `main` at `d825c27`

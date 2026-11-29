@@ -10,6 +10,14 @@ from app.proof import create_proof,verify_proof
 
 client=TestClient(app)
 
+def test_health_exposes_only_valid_render_revision(monkeypatch):
+    monkeypatch.setenv('RENDER_GIT_COMMIT', 'A' * 40)
+    response = client.get('/health')
+    assert response.status_code == 200
+    assert response.json()['source_revision'] == 'a' * 40
+    monkeypatch.setenv('RENDER_GIT_COMMIT', 'untrusted-revision-value')
+    assert client.get('/health').json()['source_revision'] is None
+
 def test_finance_fixture():
     c=BusinessCase()
     f=monthly_forecast(c)

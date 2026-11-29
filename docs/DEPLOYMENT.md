@@ -1,5 +1,11 @@
 # VentureTwin — public demo deployment runbook
 
+## Verified service and current release check (30 November 2026)
+
+The public service is [venturetwin-demo.onrender.com](https://venturetwin-demo.onrender.com/). `/health`, `/`, `/advanced` and `/docs` returned HTTP 200. However, the served `static/app.js` hash did not match merged `main` (`7191e3c`), and a synthetic saved run was readable from a separate HTTP session. **Do not treat the currently served build as the merged, session-protected release.** Use synthetic inputs only.
+
+After deploying the latest `main`, compare `/health` `source_revision` with the deployed Git commit. The field is the validated 40-character `RENDER_GIT_COMMIT` supplied by Render; `null` means the revision cannot be established from this endpoint. Then rerun the cross-session saved-run check and the full judge journey before calling the live release verified.
+
 ## Recommended: Render Blueprint
 
 The main user interface is served **from FastAPI itself**. Deploy the single service defined in the repository-root [`render.yaml`](../render.yaml). Do **not** deploy the optional, unverified Next.js source as the official product interface.
@@ -21,7 +27,7 @@ The main user interface is served **from FastAPI itself**. Deploy the single ser
 | `VENTURETWIN_PUBLIC_DEMO=1` | Marks the application for judge-facing non-sensitive demo use |
 | `PYTHON_VERSION=3.12.8` | Uses a compatible Python version |
 
-Public mode is **not** multi-tenant isolation. The app currently has no user accounts, per-user authorization or robust anti-abuse system. It must accept **only synthetic or knowingly public, non-sensitive demo inputs**. Avoid exposing personal customer records, proprietary supplier pricing, unpublished business plans, credentials or secrets. The public service should not be described as production-ready.
+The merged public-mode code has best-effort browser-session record grants, size and rate limits, and a compute cap. These are **not** user authentication or durable multi-tenant isolation. It must accept **only synthetic or knowingly public, non-sensitive demo inputs**. Avoid exposing personal customer records, proprietary supplier pricing, unpublished business plans, credentials or secrets. The public service should not be described as production-ready.
 
 ### Persistence and demo reliability
 
@@ -57,4 +63,4 @@ The local app lives at http://127.0.0.1:8000/. If the hosted service is unavaila
 | Health Check | `/health` |
 | Runtime | Python |
 
-A real service URL can only be provided after Render has created and deployed the service. This document is deployment configuration, **not evidence that a deployment already exists**.
+The URL above identifies an actual reachable service. Reachability alone does not establish that it runs the latest source or passes the public release checks.

@@ -87,7 +87,7 @@ The original synthetic kiosk case uses INR 400,000 capital, INR 250,000 setup, 6
 - **SHA-256 receipts prove integrity and reproducible computation**, not business success or third-party authenticity.
 - **Live market integrations are optional**; OpenStreetMap/Overpass may be unavailable, and OpenStreetMap attribution/licensing applies.
 
-The latest recorded Windows checkpoint in [implementation status](docs/IMPLEMENTATION_STATUS.md) reports **58 backend tests** and **10/10 independent synthetic benchmark assertions**, plus browser test flows. See the status document and GitHub Actions for current evidence; this README makes no claim that every Core acceptance gate has passed.
+The merged release checkpoint passed **155 backend tests** and **10/10 independent synthetic benchmark assertions**, plus 13 local Chrome regression journeys. See [implementation status](docs/IMPLEMENTATION_STATUS.md) and GitHub Actions for current evidence. These tests do not establish real-world forecast accuracy or completion of every Core acceptance gate.
 
 ## Host a shareable judge demo
 
@@ -95,7 +95,7 @@ The latest recorded Windows checkpoint in [implementation status](docs/IMPLEMENT
 
 The repo includes a [Render Blueprint](render.yaml) and a [deployment/runbook](docs/DEPLOYMENT.md). It deploys the **actual FastAPI application plus same-origin static frontend**, not a decorative landing-page mockup.
 
-**A working public deployment has not yet been confirmed.** Add the real URL and QR code to the official eight-slide deck **only after** external-browser testing. Avoid entering personal or confidential data into a public, unauthenticated judge sandbox.
+**Public demo:** [venturetwin-demo.onrender.com](https://venturetwin-demo.onrender.com/). Its `/health` and landing page returned HTTP 200 on 30 November 2026. The live JavaScript differed from merged `main`, and a synthetic saved run was readable from a separate session, so **the current public instance is an older build and has not passed the merged release's external security check**. Keep all public inputs synthetic. Recheck the deployed source revision and the complete judge flow before placing this link in a submission.
 
 ## Architecture
 
@@ -113,7 +113,7 @@ FastAPI / Pydantic (validated contracts)
 
 Primary backend: **Python, FastAPI, NumPy, SciPy, SQLite**. Main browser UI: **HTML, CSS and JavaScript**. Optional external LLM: hypothesis drafting only; Python performs the numerical calculations.
 
-Public hosting, user authentication, durable multi-tenant storage, external-source validation and empirical model calibration are **unfinished** and are not represented as shipped.
+The public service is running, but its current deployed revision is unverified. User authentication, durable multi-tenant storage, external-source validation and empirical model calibration are **unfinished** and are not represented as shipped.
 
 ## For developers and contributors
 
