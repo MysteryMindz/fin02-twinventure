@@ -3,7 +3,7 @@ from __future__ import annotations
 import os, re, json, urllib.request, urllib.parse
 from datetime import datetime, timezone
 from typing import Optional
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, model_validator
@@ -14,6 +14,7 @@ from .decisions import attack, autopsy, reverse, rescue, priorities
 from .evidence import preview
 from .proof import create_proof, verify_proof
 from .storage import save_run, get_run, save_revision
+from .demo_safety import grant_record, can_read_record
 from .ai import draft as ai_draft
 from .insights import scenarios, pricing, risks, lineage
 from .market_evidence import MarketReview, review_market, EvidenceSelection, apply_source_record
@@ -154,15 +155,17 @@ def copilot_route(req:CopilotQuestion):
 def forecast(req:ForecastRequest):return monthly_forecast(req.case,req.shock)
 
 @app.post('/api/v1/simulation/run')
-def run(req:SimulationRequest):
+def run(req:SimulationRequest, request:Request):
     output=simulate(req.case,req.shock,seed=req.seed,runs=req.runs)
     rec={'case':req.case.model_dump(),'shock':req.shock.model_dump(),'seed':req.seed,'runs':req.runs,'model_version':MODEL_VERSION,'result':output}
     ident=save_run(rec)
+    grant_record(request, 'run', ident)
     return {'run_id':ident,**output}
 
 @app.get('/api/v1/runs/{run_id}')
-def run_fetch(run_id:str):
+def run_fetch(run_id:str, request:Request):
     if not re.fullmatch(r'[a-f0-9-]{36}',run_id):raise HTTPException(status_code=400,detail='Invalid run ID')
+    if not can_read_record(request, 'run', run_id):raise HTTPException(status_code=404,detail='Run not found')
     found=get_run(run_id)
     if found is None:raise HTTPException(status_code=404,detail='Run not found')
     return found
@@ -249,12 +252,16 @@ def missions(req:PriorityRequest):
     return build_missions(req.case)
 
 @app.post('/api/v1/validation/observations')
-def validation_observation_create(req:ObservationInput):
-    return create_observation(req)
+def validation_observation_create(req:ObservationInput, request:Request):
+    result=create_observation(req)
+    grant_record(request, 'observation', result['id'])
+    return result
 
 @app.post('/api/v1/validation/observations/list')
-def validation_observation_list(req:ObservationListRequest):
-    return observations_for_case(req)
+def validation_observation_list(req:ObservationListRequest, request:Request):
+    result=observations_for_case(req)
+    result['observations']=[r for r in result['observations'] if can_read_record(request, 'observation', r['id'])]
+    return result
 
 @app.post('/api/v1/proofs')
 def proof_create(req:ProofRequest):return create_proof(req.case,req.shock,req.seed,req.runs)
@@ -265,23 +272,28 @@ def proof_verify(req:ProofVerifyRequest):
     except Exception as e:return {'valid':False,'reason':f'Invalid certificate: {type(e).__name__}'}
 
 @app.post('/api/v1/challenges')
-def challenge(req:ChallengeRequest):
+def challenge(req:ChallengeRequest, request:Request):
     result=calculate_challenge(req)
     ident=save_run({'kind':'judge_challenge','controls':req.model_dump(mode='json'),'result':result})
+    grant_record(request, 'challenge', ident)
     return {'challenge_id':ident,**result}
 
 @app.post('/api/v1/challenges/surprise')
 def surprise_challenge(req:SurpriseRequest):return surprise(req)
 
 @app.get('/api/v1/challenges/{challenge_id}')
-def challenge_export(challenge_id:str):
+def challenge_export(challenge_id:str, request:Request):
+    if not can_read_record(request, 'challenge', challenge_id):
+        raise HTTPException(status_code=404,detail='Challenge not found')
     record=get_run(challenge_id)
     if record is None or record.get('kind')!='judge_challenge':
         raise HTTPException(status_code=404,detail='Challenge not found')
     return record
 
 @app.get('/api/v1/challenges/{challenge_id}/replay')
-def challenge_replay(challenge_id:str):
+def challenge_replay(challenge_id:str, request:Request):
+    if not can_read_record(request, 'challenge', challenge_id):
+        raise HTTPException(status_code=404,detail='Challenge not found')
     record=get_run(challenge_id)
     if record is None or record.get('kind')!='judge_challenge':
         raise HTTPException(status_code=404,detail='Challenge not found')
