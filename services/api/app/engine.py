@@ -52,4 +52,21 @@ def monthly_forecast(c: BusinessCase, shock: Shock | None = None) -> dict:
     monthly_break_even_orders = (c.fixed_cost + c.marketing) / margin if margin > 0 else None
     daily_be = math.ceil(monthly_break_even_orders / c.operating_days) if monthly_break_even_orders is not None and c.operating_days else None
     feasible = monthly_break_even_orders is not None and monthly_break_even_orders <= max_capacity and c.operating_days > 0
-    return {"model_version": MODEL_VERSION, "assumptions": "Synthetic/founder estimates are not empirically calibrated predictions; same-month cash settlement; taxes/interest omitted.", "after_setup_cash": round(after_setup, 2), "monthly": rows, "summary": {"total_revenue": round(sum(x['revenue'] for x in rows), 2), "total_operating_profit": round(sum(x['operating_profit'] for x in rows), 2), "closing_cash": round(cash, 2), "first_cash_shortfall_month": shortfall_month, "payback_month": payback, "break_even_monthly_orders": round(monthly_break_even_orders, 3) if monthly_break_even_orders is not None else None, "break_even_daily_whole_orders": daily_be, "break_even_feasible": feasible, "maximum_monthly_capacity": round(max_capacity, 3), "monthly_bottleneck": "stock" if max_capacity == c.stock_limit_per_month else "staff" if max_capacity == c.staff_capacity_per_day * c.operating_days else "equipment", "minimum_cash": round(min([after_setup]+[r['closing_cash'] for r in rows]), 2), "capital_gap": round(max(0, -min([after_setup]+[r['closing_cash'] for r in rows])),2)}}
+    # This baseline does not model separately purchased opening stock; its
+    # unit procurement is expensed when fulfilled. Detailed inventory cash
+    # timing is available only in the versioned working-capital sidecar.
+    first = rows[0]
+    costs = {
+        "starting_capital": round(c.capital, 2),
+        "setup_and_equipment_spending": round(c.setup_cost, 2),
+        "opening_inventory_spending": 0,
+        "cash_after_startup": round(after_setup, 2),
+        "fixed_monthly_expenses": round(first["fixed_costs"], 2),
+        "baseline_monthly_marketing": first["marketing"],
+        "baseline_monthly_unit_procurement": first["variable_costs"],
+        "baseline_monthly_expenses": round(first["variable_costs"] + first["fixed_costs"] + first["marketing"], 2),
+        "baseline_monthly_operating_profit": first["operating_profit"],
+        "operational_monthly_capacity": round(max_capacity, 3),
+        "scope": "Month-one costs under selected shock; simplified same-month procurement/settlement, no separate inventory purchase or financing",
+    }
+    return {"model_version": MODEL_VERSION, "cost_breakdown": costs, "assumptions": "Synthetic/founder estimates are not empirically calibrated predictions; same-month cash settlement; taxes/interest omitted.", "after_setup_cash": round(after_setup, 2), "monthly": rows, "summary": {"total_revenue": round(sum(x['revenue'] for x in rows), 2), "total_operating_profit": round(sum(x['operating_profit'] for x in rows), 2), "closing_cash": round(cash, 2), "first_cash_shortfall_month": shortfall_month, "payback_month": payback, "break_even_monthly_orders": round(monthly_break_even_orders, 3) if monthly_break_even_orders is not None else None, "break_even_daily_whole_orders": daily_be, "break_even_feasible": feasible, "maximum_monthly_capacity": round(max_capacity, 3), "monthly_bottleneck": "stock" if max_capacity == c.stock_limit_per_month else "staff" if max_capacity == c.staff_capacity_per_day * c.operating_days else "equipment", "minimum_cash": round(min([after_setup]+[r['closing_cash'] for r in rows]), 2), "capital_gap": round(max(0, -min([after_setup]+[r['closing_cash'] for r in rows])),2)}}
