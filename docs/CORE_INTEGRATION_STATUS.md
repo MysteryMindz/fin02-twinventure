@@ -20,13 +20,14 @@ The merge conflicts in `static/app.js` and `static/style.css` were resolved by r
 - Display limited non-dominated rescue candidate subset from `/rescue/search` without claiming global optimization or guaranteed feasibility.
 - Explicit founder-stated currency and daily-order amounts now appear as unverified suggestions on the idea page and may be reviewed in the Founder Wizard; the model is not silently updated. Four API regression tests and a real Chrome accepted-input workflow passed.
 - Extend `/reverse/solve` with `solve_for=capital` (additional starting capital) and `solve_for=fixed_cost` (maximum affordable aggregate monthly fixed expense), both recalculated through the canonical financial engine. The default demand solver remains backward compatible; the War Room exposes all three choices. Five new API tests and real Chrome round-trip checks pass.
+- Failure Autopsy now traces the actual first modeled cash-shortfall month rather than showing only the final horizon after a temporary shock. Two regression tests cover an early shortfall followed by recovery and a no-shortfall baseline.
 - Proof tab now lists up to eight recent simulation snapshots in the current browser session and restores an older saved run through the creator-only API; local Chrome public-mode test with two runs and restored assumptions passed. This is ephemeral browser history, not full multi-user durable history.
 - Market Battlefield experiment budget editor: changing cost invalidates stale evidence priorities and mission results and passes founder-entered expenses to both relevant real APIs.
 - Update local public-host smoke to retain server-issued HttpOnly session cookie when replaying a saved challenge, consistent with the new public safety controls.
 
 ## Verification on combined branch
 
-- Backend regression suite: **95 tests passed**, with one third-party Starlette/httpx deprecation warning.
+- Backend regression suite: **97 tests passed**, with one third-party Starlette/httpx deprecation warning.
 - Numerical benchmark: **10/10 independent synthetic assertions passed**.
 - `node --check services/api/app/static/app.js`: passed.
 - Local actual Chrome smoke: three-step Founder Wizard, invalid input rejection and mobile 390px; passed.
