@@ -96,6 +96,10 @@ def test_evidence_updates_and_bad_csv():
     import pytest
     with pytest.raises(ValueError):preview(c,csv_data+'2026-11-02,20,1,synthetic\n')
     with pytest.raises(ValueError):preview(c,'date,orders,open_day,source_type\n2026-11-01,-1,1,observed\n')
+    with pytest.raises(ValueError):preview(c,'date,orders,open_day,source_type\n2026-11-01,20,1,synthetic,unexpected\n')
+    with pytest.raises(ValueError):preview(c,'date,orders,open_day,source_type\n2026-11-01,20,1\n')
+    with pytest.raises(ValueError):preview(c,'date,orders,open_day,source_type\n2099-01-01,20,1,observed\n')
+    with pytest.raises(ValueError):preview(c,'date,date,orders,open_day,source_type\n2026-11-01,2026-11-01,20,1,synthetic\n')
 
 def test_proof_tampering_and_recompute():
     c=BusinessCase()

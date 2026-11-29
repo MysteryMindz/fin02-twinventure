@@ -12,12 +12,17 @@ def preview(c:BusinessCase,csv_text:str,prior_exposure_days:float=5)->dict:
     except csv.Error as e:raise ValueError(str(e)) from e
     required={'date','orders','open_day','source_type'}
     if not required.issubset(set(reader.fieldnames or [])):raise ValueError(f'Missing required CSV columns: {sorted(required-set(reader.fieldnames or []))}')
+    if len(reader.fieldnames or []) != len(required) or set(reader.fieldnames or []) != required:
+        raise ValueError('CSV must contain exactly these columns once: date, orders, open_day, source_type')
     seen=set(); dates=[]; total=0; days=0; sources=set()
     try:
         for idx,row in enumerate(reader,2):
             if idx>20001: raise ValueError('Maximum 20,000 rows')
             try:
+                if None in row or any(value is None for value in row.values()):
+                    raise ValueError('row must contain exactly four fields')
                 date=datetime.date.fromisoformat(str(row['date']))
+                if date > datetime.date.today(): raise ValueError('date cannot be in the future')
                 orders=int(row['orders']); flag=row['open_day'].strip()
                 src=row['source_type'].strip()
                 if orders<0 or flag not in {'0','1'} or src not in VALID_SOURCES:raise ValueError('invalid orders, open_day, or source_type')
