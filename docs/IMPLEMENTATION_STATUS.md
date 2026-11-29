@@ -62,3 +62,11 @@ Codex starts at `AGENTS.md`, then `docs/CODEX_HANDOFF.md` and `plan.md`. Do not 
 - 33 backend tests passed; 6/6 synthetic benchmarks passed.
 - New `/api/v1/simulation/operations` endpoint and Advanced Lab button model stochastic demand/cost, inventory, procurement and customer/supplier settlement delays, and debt payments together. Independent model version `operations-0.1.0`; original proof and rescue models unchanged. JavaScript syntax checked; new button browser interaction not yet verified.
 - Remaining integration: unify operational scenario engine with attack/rescue, saved runs and certificates; no empirical calibration.
+
+## Alpha 0.2.2 checkpoint
+- 37 backend tests passed; independent synthetic benchmark script passed.
+- Operational attack enumerates bounded shock grid with common random numbers; rescue compares seven pre-launch options with illustrative costs, shortfall constraint and Pareto frontier. No mid-horizon intervention or global optimum claimed.
+- Operational receipts save immutable run IDs and verify full seeded results; original receipts remain unchanged.
+- Advanced Lab buttons exercised in Chromium with in-process FastAPI transport (live navigation blocked by environment). No JS exceptions in five tested actions.
+- Windows push script checks remote names before querying origin; Windows execution not tested. GitHub synchronization remains unverified.
+- Core release gates remain open; next work: customer funnel, validation sampling, source-backed market adapter, intervention timing, copilot, full browser and security checks. Ultimate not started.

@@ -1,0 +1,29 @@
+"""Chromium smoke test using in-process API transport, not live networking."""
+from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'services/api'))
+from playwright.sync_api import sync_playwright
+from fastapi.testclient import TestClient
+from app.main import app
+api=TestClient(app)
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path=sys.argv[1] if len(sys.argv)>1 else None,args=['--no-sandbox'])
+    page=browser.new_page()
+    errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+    def backend(url,body):
+        r=api.post(url,content=body,headers={'content-type':'application/json'}) if body else api.get(url)
+        return {'status':r.status_code,'body':r.text}
+    page.expose_function('__backend',backend)
+    static=Path(__file__).resolve().parents[1]/'services/api/app/static'
+    html=(static/'advanced.html').read_text()
+    html=html.replace('<link rel="stylesheet" href="/static/advanced.css"/>','<style>'+(static/'advanced.css').read_text()+'</style>')
+    import re
+    shim="<script>Object.defineProperty(window,'sessionStorage',{value:{getItem:()=>null,setItem:()=>{}}});window.fetch=async(u,i)=>{const r=await window.__backend(u,i?.body||null);return new Response(r.body,{status:r.status})};</script>"
+    html=re.sub(r'<script[^>]*src="/static/advanced.js"[^>]*></script>',lambda _:shim+'<script>'+(static/'advanced.js').read_text()+'</script>',html)
+    page.set_content(html)
+    for button,expected in [('run-ops','Closing cash'),('run-ops-mc','Cash shortfall frequency'),('ops-attack','Worst bounded operational shock'),('ops-rescue','Upfront cost'),('ops-proof','Operational receipt verified')]:
+        page.locator('#'+button).click()
+        page.wait_for_function('(s)=>document.querySelector("#ops-output").innerText.includes(s)',arg=expected,timeout=60000)
+    assert not errors,errors
+    print('PASS: advanced operations forecast, Monte Carlo, attack, rescue and proof; no JS errors')
+    browser.close()

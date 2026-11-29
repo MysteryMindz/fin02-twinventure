@@ -58,3 +58,17 @@ $('run-ops-mc').addEventListener('click',withAction(async()=>{
  const r=await post('/simulation/operations',p);const o=$('ops-output');o.textContent='';o.classList.remove('muted');
  const m=el('div',undefined,'metrics');m.append(metric('Cash shortfall frequency',(100*r.summary.cash_shortfall_frequency).toFixed(1)+'%'),metric('Stock bottleneck frequency',(100*r.summary.inventory_bottleneck_frequency).toFixed(1)+'%'),metric('Median closing cash',money(r.summary.closing_cash.p50)));o.append(m,table(r.monthly,[['Month','month'],['Cash P10',x=>money(x.cash.p10)],['Cash P50',x=>money(x.cash.p50)],['Cash P90',x=>money(x.cash.p90)],['Median stock',x=>number(x.inventory.p50)]]),el('p',r.disclaimer,'mini'));
 }));
+function operationalInput(){
+ const p={case:c,runs:1000,seed:42};
+ for(const key of ['initial_inventory_units','reorder_quantity_units','reorder_point_units','maximum_storage_units','supplier_lead_months','supplier_credit_months','customer_collection_delay_months','loan_drawdown','monthly_loan_interest_rate','monthly_principal_payment'])p[key]=Number($(key).value);
+ p.monthly_loan_interest_rate/=100;p.inventory_already_in_setup_cost=$('inventory_already_in_setup_cost').checked;return p;
+}
+$('ops-attack').addEventListener('click',withAction(async()=>{
+ const r=await post('/operations/attack',{plan:operationalInput()});const o=$('ops-output');o.replaceChildren(el('h3','Worst bounded operational shock'),el('p',`${r.evaluated} scenarios evaluated; ${100*r.worst.summary.cash_shortfall_frequency}% shortfall frequency`),el('pre',JSON.stringify(r.worst.shock,null,2)),el('p',r.limitations,'mini'));
+}));
+$('ops-rescue').addEventListener('click',withAction(async()=>{
+ const r=await post('/operations/rescue',{plan:operationalInput()});const o=$('ops-output');o.replaceChildren(el('h3',r.recommended?'Recommended: '+r.recommended.action:'No feasible rescue within constraints'),table(r.candidates,[['Action','action'],['Upfront cost',x=>money(x.assumed_upfront_cost)],['Shortfall',x=>(100*x.summary.cash_shortfall_frequency).toFixed(1)+'%'],['Median cash',x=>money(x.summary.closing_cash.p50)],['Feasible',x=>x.feasible?'Yes':'No']]),el('p',r.limitations,'mini'));
+}));
+$('ops-proof').addEventListener('click',withAction(async()=>{
+ const r=await post('/operations/proofs',operationalInput());const v=await post('/operations/proofs/verify',{certificate:r.certificate});const o=$('ops-output');o.replaceChildren(el('h3',v.valid?'Operational receipt verified':'Verification failed'),el('p','Saved run: '+r.run_id),el('p',r.certificate.digest_sha256));const b=el('button','Export JSON receipt');b.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(r.certificate,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='operational-proof.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),500)};o.append(b);
+}));

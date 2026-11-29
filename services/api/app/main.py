@@ -239,3 +239,21 @@ from .operations_simulation import OperationsSimulation, simulate_operations
 @app.post('/api/v1/simulation/operations')
 def operations_simulation(req:OperationsSimulation):
     return simulate_operations(req)
+
+from .operational_decisions import OperationalSearch, attack_operations, rescue_operations, operational_proof, verify_operational_proof
+
+@app.post('/api/v1/operations/attack')
+def operations_attack(req:OperationalSearch):return attack_operations(req)
+
+@app.post('/api/v1/operations/rescue')
+def operations_rescue(req:OperationalSearch):return rescue_operations(req)
+
+@app.post('/api/v1/operations/proofs')
+def operations_proof(req:OperationsSimulation):
+    cert=operational_proof(req)
+    return {'run_id':save_run({'kind':'operational_proof','certificate':cert}),'certificate':cert}
+
+@app.post('/api/v1/operations/proofs/verify')
+def operations_verify(req:ProofVerifyRequest):
+    try:return verify_operational_proof(req.certificate)
+    except (ValueError,TypeError,KeyError):return {'valid':False,'reason':'Invalid certificate'}

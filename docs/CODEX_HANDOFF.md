@@ -86,3 +86,6 @@ Synthetic fixture: ₹4,00,000 capital, ₹2,50,000 setup, 60 orders/day, 26 day
 
 ### Alpha 0.2.1 continuation
 Read `services/api/app/operations_simulation.py` and its four regression tests. Next integrate this explicitly versioned operational model into strategy comparisons, replay/proof and main War Room. Do not silently change old proof results. New advanced UI button needs browser smoke coverage. 33 backend tests and six synthetic benchmark checks passed locally.
+
+### Latest checkpoint: Core Alpha 0.2.2
+Read the latest section of IMPLEMENTATION_STATUS.md. New module `operational_decisions.py` and `/api/v1/operations/{attack,rescue,proofs,proofs/verify}` are wired into Advanced Lab. Run `python scripts/browser_advanced.py` (optional Chromium path argument), backend pytest and benchmark script. The browser test uses an in-process transport shim, not live networking. Preserve old engine versions. Do not tag stable until the full section 1.16 checklist in plan.md passes. GitHub remote synchronization is not confirmed; inspect remote history before pushing, never force-push.
