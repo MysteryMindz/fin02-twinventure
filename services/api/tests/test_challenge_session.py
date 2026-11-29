@@ -21,8 +21,11 @@ def test_judge_challenge_saves_controls_and_replays_exact_result(tmp_path, monke
     assert result['controls']['seed'] == 71
     assert result['controls']['case']['staff_capacity_per_day'] == 15
     assert result['rescue']['status'] == 'no_feasible_rescue_within_actions_and_budget'
+    assert result['missions']['status'] == 'proposed_not_executed'
+    assert result['missions']['missions'][0]['critical_assumption']
     assert [step['event'] for step in result['event_log']] == [
-        'case_validated', 'bounded_attack', 'autopsy', 'reverse_solve', 'rescue_search']
+        'case_validated', 'bounded_attack', 'autopsy', 'reverse_solve', 'rescue_search',
+        'validation_missions']
     replay = client.get(f"/api/v1/challenges/{result['challenge_id']}/replay")
     assert replay.status_code == 200
     assert replay.json()['valid'] is True

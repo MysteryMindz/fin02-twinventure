@@ -3,7 +3,7 @@
 **Assessment:** Work-in-progress; NOT full Core release. Statuses do not imply market prediction accuracy or readiness to deploy as a public multi-user service.
 
 - `tested_alpha` features: **11**; partial capabilities: **18**; total specification IDs **29**.
-- Backend unit/integration tests: **57 passed** on Windows in the latest continuation; historical checkpoints below retain their original counts.
+- Backend unit/integration tests: **58 passed** on Windows in the latest continuation; historical checkpoints below retain their original counts.
 - Independent synthetic checks: **10/10 passed**; actual machine-specific timing in `benchmark_results.json`.
 - Browser flow checked using Playwright against the live local FastAPI server for validation missions, customer funnel, evidence update and per-variable lineage, observation log, founder-entered competitor review and Judge Challenge Mode including export and replay.
 - Next.js scaffold not build-verified due npm registry connectivity. The dependency-free FastAPI-served UI is the tested frontend.
@@ -35,10 +35,10 @@
 | C21 | Scenario Replay | partial | SQLite saved runs/retrieval; source version and strategy history schema still shallow. |
 | C22 | Viability Report | tested_alpha | Multi-section Markdown report with monthly forecast, scenario analysis, Monte Carlo, risks, pricing, priorities and optional source/cash-timing sections. |
 | C23 | Offline Demo Fixture | tested_alpha | Fully working offline synthetic coffee-kiosk demo without cloud/Node. |
-| C24 | Quality & Transparency | partial | 57 backend tests, 10 synthetic benchmark checks, live local browser validation/funnel/lineage/observation/competitor/challenge flows; full accessibility/security audits outstanding. |
+| C24 | Quality & Transparency | partial | 58 backend tests, 10 synthetic benchmark checks, live browser validation/funnel/lineage/observation/competitor/challenge flows; full accessibility/security audits outstanding. |
 | C25 | Real Evidence Import | tested_alpha | Strict CSV validation, Gamma-Poisson update, new case snapshot; real-data validation absent. |
 | C26 | Decision Proof Certificate | tested_alpha | SHA-256 digest and recomputation verification; not cryptographic source authentication. |
-| C27 | Judge Challenge Mode | partial | Saved bounded attack/autopsy/reverse/rescue, editable controls, seeded surprise, event log, JSON export, exact replay and no-feasible state; full judge rehearsal pending. |
+| C27 | Judge Challenge Mode | partial | Saved bounded attack/autopsy/reverse/rescue and proposed missions, editable controls, seeded surprise, event log, JSON export, exact replay and no-feasible state; full judge rehearsal pending. |
 | C28 | Benchmark Harness | partial | 10 independent synthetic checks across four pinned cases and shock/search behavior, with local timing; no market/vendor empirical baseline. |
 | C29 | Evidence Priority Engine | partial | Sensitivity/decision-flip/cost heuristic; not formal expected value of information. |
 
@@ -121,3 +121,8 @@ Codex starts at `AGENTS.md`, then `docs/CODEX_HANDOFF.md` and `plan.md`. Do not 
 
 - `BusinessCase` now accepts bounded, validated source records tied to the current value of each numeric input. Pilot CSV and explicitly selected evidence record updates attach a digest and source label only to the changed variable. Manual UI edits remove the stale source for that variable; the customer funnel records its hypothesis basis without globally promoting every case input. Formula lineage, viability reports and new proof receipts preserve the records. Old receipts without this optional field remain replayable.
 - The live local browser accepted the synthetic pilot fixture, reran the forecast and displayed daily-order lineage with a synthetic source label and CSV digest. Three new regression tests cover pilot provenance, value mismatch, selected source/report/proof replay and older proof compatibility. 57 backend tests pass. No source was externally authenticated, and an interactive graph remains open.
+
+## Plan 1 continuation: challenge-to-validation integration
+
+- Saved judge challenges now include proposed, unexecuted validation missions alongside the bounded attack, autopsy, reverse solve and rescue results. The event log and War Room show the next mission and its collection method.
+- A new offline synthetic integration test traverses challenge creation, attack/autopsy/rescue/mission output, explicit pilot update, recalculated evidence priorities, proof creation/verification and exact original challenge replay after the update. Live local Chromium showed the proposed mission in the challenge panel. 58 backend tests pass. This verifies integration on a synthetic fixture, not real customer validation or a complete live judge rehearsal.

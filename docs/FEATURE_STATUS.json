@@ -3,7 +3,7 @@
   "model_version": "core-0.1.0",
   "stable": false,
   "scope": "Order-based small businesses only",
-  "test_snapshot": "57 backend tests + 10 synthetic benchmark checks on Windows; mission, funnel, evidence refresh, per-variable lineage, observation log, sourced competitor review, market fallback and replayable judge challenge flows verified in a live local browser",
+  "test_snapshot": "58 backend tests + 10 synthetic benchmark checks on Windows; offline attack-to-proof integration and live local browser mission-linked challenge verified",
   "feature_items": [
     {
       "id": "C01",
@@ -147,7 +147,7 @@
       "id": "C24",
       "name": "Quality & Transparency",
       "status": "partial",
-      "details": "57 backend tests, 10 synthetic benchmark checks, live local browser checks including per-variable lineage, observation log, sourced competitor review and judge replay; full accessibility/security review pending."
+      "details": "58 backend tests, 10 synthetic benchmark checks, offline attack-to-proof integration, live browser challenge and lineage flows; full accessibility/security review pending."
     },
     {
       "id": "C25",
@@ -165,7 +165,7 @@
       "id": "C27",
       "name": "Judge Challenge Mode",
       "status": "partial",
-      "details": "Persistent bounded challenge with editable founder/shock/target controls, seeded surprise, computed attack/autopsy/reverse/rescue, event log, digest and exact replay; export and full judge rehearsal pending."
+      "details": "Persistent bounded challenge with editable controls, seeded surprise, computed attack/autopsy/reverse/rescue and proposed validation missions, event log, JSON export, digest and exact replay; full judge rehearsal pending."
     },
     {
       "id": "C28",

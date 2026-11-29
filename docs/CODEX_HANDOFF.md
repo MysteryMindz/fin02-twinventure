@@ -117,3 +117,7 @@ An accepted observed daily-order CSV no longer promotes an otherwise synthetic o
 ### Latest continuation: per-variable assumption sources
 
 `BusinessCase.assumption_sources` is an optional validated map from current numeric inputs to labeled source references and digests. Pilot CSV and selected evidence updates attach one record to the changed variable. Formula lineage, report and proof include it; old proofs remain verifiable. Manual UI edits clear the edited variable's source. Live local Chromium checked synthetic pilot import through lineage display. 57 backend tests pass. The full interactive evidence graph, independent source verification and other Core release gates are still open.
+
+### Latest continuation: challenge missions and offline integration
+
+Judge Challenge Mode now saves and displays proposed validation missions after attack, autopsy, reverse solve and rescue. An offline synthetic integration test checks challenge creation through pilot update, priority refresh, proof verification and unchanged original challenge replay. Live local browser displayed the next mission. 58 backend tests pass; independent real evidence, full security/accessibility checks and the official submission artifacts remain open.

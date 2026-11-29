@@ -9,6 +9,7 @@ from .decisions import attack, autopsy, rescue, reverse
 from .engine import monthly_forecast
 from .models import AttackRequest, BusinessCase, MODEL_VERSION, Shock
 from .proof import digest
+from .validation import missions as validation_missions
 
 
 class ChallengeRequest(AttackRequest):
@@ -53,16 +54,19 @@ def calculate_challenge(req: ChallengeRequest) -> dict:
     reverse_result = reverse(req.case, shock, req.target_cash, req.case.months)
     rescue_result = rescue(req.case, shock, req.seed, req.runs, req.max_upfront_spend,
                            req.target_cash)
+    mission_result = validation_missions(req.case)
     steps = [
         {'event': 'case_validated', 'detail': 'Typed founder inputs and search bounds accepted'},
         {'event': 'bounded_attack', 'detail': adversarial['status']},
         {'event': 'autopsy', 'detail': 'Computed shocked financial path'},
         {'event': 'reverse_solve', 'detail': 'feasible' if reverse_result['feasible'] else 'infeasible'},
         {'event': 'rescue_search', 'detail': rescue_result['status']},
+        {'event': 'validation_missions', 'detail': f"{len(mission_result['missions'])} proposed; none executed"},
     ]
     body = {'model_version': MODEL_VERSION, 'controls': req.model_dump(mode='json'),
             'attack': adversarial, 'autopsy': autopsy_result, 'baseline': baseline,
             'challenged': challenged, 'reverse': reverse_result, 'rescue': rescue_result,
+            'missions': mission_result,
             'event_log': steps,
             'limitations': 'Finite-grid model challenge; no real-world probability, supplier quote or guaranteed rescue.'}
     return {**body, 'digest_sha256': digest(body)}
