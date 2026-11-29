@@ -337,8 +337,10 @@ def benchmarks():
             'note':'Built-in smoke fixtures only. CI and broader benchmarks must be run independently before making performance claims.'}
 
 @app.post('/api/v1/reports',response_class=PlainTextResponse)
-def report(req:ReportRequest):
-    return render_report(req.case,req.shock,req.seed,req.runs,req.market,req.operations)
+def report(req:ReportRequest, request:Request):
+    records=observations_for_case(ObservationListRequest(case=req.case))['observations']
+    records=[r for r in records if can_read_record(request, 'observation', r['id'])]
+    return render_report(req.case,req.shock,req.seed,req.runs,req.market,req.operations,records)
 
 # Dependency-free, same-origin offline frontend. Next.js source remains optional.
 from pathlib import Path as _Path

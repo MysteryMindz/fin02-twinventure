@@ -32,6 +32,14 @@ def test_observation_is_saved_only_for_its_case_and_does_not_change_forecast(tmp
     assert [x['id'] for x in listing.json()['observations']] == [row['id']]
     other = client.post('/api/v1/validation/observations/list', json={'case': BusinessCase().model_dump()})
     assert other.json()['observations'] == []
+    report = client.post('/api/v1/reports', json={'case': case.model_dump(), 'runs': 100})
+    assert report.status_code == 200
+    for detail in ('Paid orders per open day', '35.0', 'orders/day', 'Dated till records',
+                   '2026-11-01 to 2026-11-14', 'Founder-reported till ledger',
+                   'reported_observation', 'unverified_user_report'):
+        assert detail in report.text
+    changed_report = client.post('/api/v1/reports', json={'case': BusinessCase().model_dump(), 'runs': 100})
+    assert 'Founder-reported till ledger' not in changed_report.text
     after = client.post('/api/v1/finance/forecast', json={'case': case.model_dump()}).json()
     assert after == before
 

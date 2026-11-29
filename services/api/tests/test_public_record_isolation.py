@@ -31,6 +31,16 @@ def test_public_observations_are_only_visible_to_creator(tmp_path, monkeypatch):
         assert [r["id"] for r in own.json()["observations"]] == [recorded.json()["id"]]
         assert other.status_code == 200
         assert other.json()["observations"] == []
+        own_report = creator.post('/api/v1/reports', json={'case': case, 'runs': 100})
+        other_report = stranger.post('/api/v1/reports', json={'case': case, 'runs': 100})
+        assert own_report.status_code == other_report.status_code == 200
+        assert 'Synthetic test orders' in own_report.text
+        assert 'synthetic_fixture' in own_report.text
+        assert 'Synthetic test orders' not in other_report.text
+        changed = {**case, 'daily_orders': case['daily_orders'] + 1}
+        changed_report = creator.post('/api/v1/reports', json={'case': changed, 'runs': 100})
+        assert changed_report.status_code == 200
+        assert 'Synthetic test orders' not in changed_report.text
     _clear_demo_state()
 
 

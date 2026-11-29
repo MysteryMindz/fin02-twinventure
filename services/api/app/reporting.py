@@ -10,7 +10,7 @@ from .working_capital import WorkingCapitalPlan, project_working_capital
 from .proof import digest
 
 
-def render_report(case:BusinessCase,shock:Shock,seed:int,runs:int,market:MarketReview|None=None,operations:WorkingCapitalPlan|None=None)->str:
+def render_report(case:BusinessCase,shock:Shock,seed:int,runs:int,market:MarketReview|None=None,operations:WorkingCapitalPlan|None=None,observations:list[dict]|None=None)->str:
     def cell(value):
         return str(value).replace('|', r'\|').replace('\r', ' ').replace('\n', ' ')
     f=monthly_forecast(case,shock)
@@ -100,6 +100,17 @@ def render_report(case:BusinessCase,shock:Shock,seed:int,runs:int,market:MarketR
                   '', '## 6. Evidence priorities / next validation steps'])
     for p in evidence[:4]:
         lines.append(f'- **{p["label"]}** — {p["experiment"]}; heuristic priority {p["priority_heuristic"]}; illustrative experiment budget ₹{p["estimated_experiment_budget"]:,.0f}.')
+    lines.extend(['', '### Validation observations for this exact case',
+                  'User-entered records only; no source authentication or representativeness check. These entries do not automatically change model inputs.'])
+    if observations:
+        lines.extend(['', '| Assumption | Metric | Value | Unit | Sample | Period | Method | Provenance | Status |',
+                      '|:--|:--|--:|:--|--:|:--|:--|:--|:--|'])
+        for record in observations:
+            period=(f'{record.get("start_date") or "unspecified"} to {record.get("end_date") or "unspecified"}')
+            provenance=f'{record["source_type"]}; {record.get("source_note") or "no source note"}'
+            lines.append(f'| {cell(record["assumption"])} | {cell(record["metric"])} | {cell(record["observed_value"])} | {cell(record["unit"])} | {cell(record["sample_size"])} | {cell(period)} | {cell(record["method"])} | {cell(provenance)} | {cell(record["verification_status"])} |')
+    else:
+        lines.append('No validation observations recorded for this case in this session.')
     if market:
         review=review_market(market)
         lines.extend(['','## 7. Founder-supplied market evidence',f'Ledger SHA-256: `{review["ledger_sha256"]}`',
