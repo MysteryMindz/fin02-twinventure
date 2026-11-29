@@ -18,3 +18,22 @@
   .mobile-nav-backdrop.mobile-open{display:block;position:fixed;inset:0;z-index:100;width:100%;height:100%;padding:0;border:0;background:#000a}
   body.mobile-nav-open{overflow:hidden}
 }
+
+/* Assumption DNA: inspectable calculation chain for judges. */
+.dna-summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px;border:1px solid rgba(210,176,87,.4);border-radius:12px}
+.dna-summary strong{font-size:1.3rem;margin-left:auto}.dna-summary small{flex-basis:100%;opacity:.7}
+.dna-assumptions{margin:18px 0}.dna-assumptions summary{cursor:pointer;font-weight:650;padding:10px 0}
+.dna-input-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:10px 0}
+.dna-input{display:flex;flex-direction:column;gap:5px;padding:12px;background:rgba(122,140,168,.09);border:1px solid rgba(122,140,168,.18);border-radius:10px}
+.dna-input span{font-size:1.12rem;font-weight:600}.dna-input small{overflow-wrap:anywhere}
+.dna-flow{display:grid;gap:12px;padding-left:16px;border-left:2px solid rgba(122,140,168,.45)}
+.dna-stage{position:relative;padding:12px 14px;border:1px solid rgba(122,140,168,.3);border-radius:12px;min-width:0}
+.dna-stage:before{content:"";position:absolute;left:-23px;top:20px;width:12px;height:12px;border-radius:50%;background:#d2b057}
+.dna-stage[data-dna-output="true"]{border-color:rgba(210,176,87,.75);background:rgba(210,176,87,.07)}
+.dna-stage-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dna-stage-head>span{font-size:.68rem;opacity:.7}.dna-stage-head>b{flex:1;min-width:160px}
+.dna-stage-head>strong{font-variant-numeric:tabular-nums}
+.dna-stage code{display:block;white-space:normal;overflow-wrap:anywhere;font-size:.75rem;margin-top:8px}
+.dna-deps{display:block;margin-top:8px;opacity:.7}
+@media(max-width:600px){.dna-stage-head>strong{width:100%}.dna-input-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:400px){.dna-input-grid{grid-template-columns:1fr}}

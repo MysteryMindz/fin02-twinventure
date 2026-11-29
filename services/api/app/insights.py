@@ -47,24 +47,5 @@ def risks(c:BusinessCase,shock:Shock|None=None):
     return {'model_version':MODEL_VERSION,'risks':r,'risk_count':len(r),'disclaimer':'Rules flag model conditions, not independently calibrated startup-failure probabilities or a legal compliance evaluation.'}
 
 
-def lineage(c:BusinessCase,metric:str):
-    # Reusable DAG skeleton, including source labels, formula, and applied constraints.
-    mapping={
-     'revenue':(['daily_orders','operating_days','price','reference_price','marketing','reference_marketing','price_elasticity','competitor_multiplier','capacity_per_day','staff_capacity_per_day','stock_limit_per_month'],'fulfilled_orders × selling_price'),
-     'operating_profit':(['price','variable_cost','fixed_cost','marketing','daily_orders','capacity_per_day','staff_capacity_per_day','stock_limit_per_month'],'fulfilled_orders×(price−variable_cost)−fixed−marketing'),
-     'closing_cash':(['capital','setup_cost','daily_orders','price','variable_cost','fixed_cost','marketing','operating_days','capacity_per_day','staff_capacity_per_day','stock_limit_per_month'],'initial_capital−setup_cost+sum(monthly_operating_cashflow)'),
-     'break_even':(['fixed_cost','marketing','price','variable_cost','operating_days','capacity_per_day','staff_capacity_per_day','stock_limit_per_month'],'(fixed+marketing)/(price−variable_cost), subject to capacity'),
-    }
-    if metric not in mapping:raise ValueError('Supported metrics: '+', '.join(mapping))
-    deps,formula=mapping[metric]
-    def source_row(key):
-        source=c.assumption_sources.get(key)
-        return {'field':key,'value':getattr(c,key),
-                'source_type':source.basis if source else c.source_type,
-                'source_title':source.source_title if source else 'No per-variable source recorded',
-                'source_digest_sha256':source.source_digest_sha256 if source else '',
-                'method':source.method if source else '',
-                'verified_external_source':False}
-    return {'model_version':MODEL_VERSION,'metric':metric,'formula':formula,
-            'inputs':[source_row(key) for key in deps],
-            'note':'Calculated formula dependencies with per-input source labels where recorded. Labels and references are not independent authentication or empirical causality.'}
+# Explicit directed graph, replacing the original abbreviated formula listing.
+from .lineage_graph import build_lineage as lineage
