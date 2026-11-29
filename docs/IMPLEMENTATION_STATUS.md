@@ -3,7 +3,7 @@
 **Assessment:** Work-in-progress; NOT full Core release. Statuses do not imply market prediction accuracy or readiness to deploy as a public multi-user service.
 
 - `tested_alpha` features: **11**; partial capabilities: **18**; total specification IDs **29**.
-- Backend unit/integration tests: **42 passed** on Windows in the latest continuation; historical checkpoints below retain their original counts.
+- Backend unit/integration tests: **46 passed** on Windows in the latest continuation; historical checkpoints below retain their original counts.
 - Independent synthetic checks: **6/6 passed**; actual machine-specific timing in `benchmark_results.json`.
 - Browser flow checked using Playwright against the live local FastAPI server for the validation mission and customer funnel flows.
 - Next.js scaffold not build-verified due npm registry connectivity. The dependency-free FastAPI-served UI is the tested frontend.
@@ -14,8 +14,8 @@
 |---|---|---|---|
 | C01 | Idea-to-model parser | partial | Offline hypothesis drafts and optional external LLM; no full financial idea extraction. |
 | C02 | Founder assumptions wizard | partial | Typed numeric input forms; incomplete guided onboarding and all-industry questions. |
-| C03 | Customer Validation Lite | partial | Bottom-up multi-segment reach/conversion/frequency estimate with explicit apply to finance; inputs remain founder-supplied and no actual interview/experiment tracking exists. |
-| C04 | Market Battlefield | partial | Founder-supplied source/date validated competitor and evidence review; optional OSM adapter not live-verified. |
+| C03 | Customer Validation Lite | partial | Bottom-up multi-segment reach/conversion/frequency estimate with explicit apply to finance and typed inputs preserved in report/proof; no actual interview/experiment tracking exists. |
+| C04 | Market Battlefield | partial | Founder-supplied sourced competitor review plus category-aware OSM/Overpass adapter and attribution; live provider query timed out, so online retrieval is not verified. |
 | C05 | Assumption DNA | partial | Formula lineage, sourced evidence ledger with conflicts, and explicit record-based revisions; interactive evidence dependency DAG pending. |
 | C06 | Cost Builder | partial | Separate working-capital/inventory cash timing module adds stock purchase, receivables, payables and loan cash timing; still not part of core Monte Carlo. |
 | C07 | Pricing Studio | tested_alpha | Six-price model-based sensitivity table; customer elasticity assumed. |
@@ -35,7 +35,7 @@
 | C21 | Scenario Replay | partial | SQLite saved runs/retrieval; source version and strategy history schema still shallow. |
 | C22 | Viability Report | tested_alpha | Multi-section Markdown report with monthly forecast, scenario analysis, Monte Carlo, risks, pricing, priorities and optional source/cash-timing sections. |
 | C23 | Offline Demo Fixture | tested_alpha | Fully working offline synthetic coffee-kiosk demo without cloud/Node. |
-| C24 | Quality & Transparency | partial | 42 backend tests, live local browser validation/funnel flows and numeric benchmarks; full accessibility/security audits outstanding. |
+| C24 | Quality & Transparency | partial | 46 backend tests, live local browser validation/funnel/market fallback flows and numeric benchmarks; full accessibility/security audits outstanding. |
 | C25 | Real Evidence Import | tested_alpha | Strict CSV validation, Gamma-Poisson update, new case snapshot; real-data validation absent. |
 | C26 | Decision Proof Certificate | tested_alpha | SHA-256 digest and recomputation verification; not cryptographic source authentication. |
 | C27 | Judge Challenge Mode | partial | Unscripted shock search, six controls and seed; persistent challenge event log and goals partial. |
@@ -82,3 +82,13 @@ Codex starts at `AGENTS.md`, then `docs/CODEX_HANDOFF.md` and `plan.md`. Do not 
 - C03 now has a multi-segment bottom-up calculator: reachable people × purchase conversion × orders per buyer. The API validates bounds and source notes, labels all results as hypotheses, warns about overlapping segments and capacity, and needs an explicit click before changing daily orders. The browser flow was checked from segment entry through finance recomputation (200 monthly orders, 7.6923 daily orders, ₹24,000 month-one revenue in the tested founder-assumption case).
 - The evidence-update UI now invalidates stale funnel output and refreshes evidence priorities and validation missions after a new case snapshot is accepted. A live browser test accepted the labeled synthetic CSV, observed changed closing cash, and displayed refreshed rankings and missions.
 - 42 backend tests passed after C03 changes. The C03 result is not a representative customer study; per-segment evidence persistence, customer experiment tracking and all Core release gates still require work.
+
+## Plan 1 continuation: market context adapter
+- The optional OpenStreetMap/Overpass adapter now uses a fixed allowlist of category-to-tag mappings, includes point/way/relation listings, reads way centers, and returns source links, fetch time, attribution and coverage limits. It does not infer sales or market share.
+- A mocked provider response and unsupported/offline cases pass tests; the live local browser verified category selection and honest unavailable state. One small real Overpass request timed out, so live source retrieval and actual locality coverage remain unverified.
+- 44 backend tests pass. Core C04 and the market-integrity release gate remain open until a live source query succeeds and its data quality is reviewed.
+
+## Plan 1 continuation: preserved demand lineage
+- Customer segment inputs are now typed fields in a case snapshot. Explicit funnel application stores them; manual demand/day edits and accepted pilot evidence clear them because those later numbers have a different basis. Reports and new proof receipts retain the inputs; a regression check replays a pre-funnel receipt.
+- The model equations and `MODEL_VERSION` are unchanged. A backward-compatible optional field was added to the case schema, and old proof payloads lacking it remain verifiable. Optimistic scenarios clear the original funnel metadata when they alter demand.
+- 46 backend tests and six synthetic benchmark assertions pass. This is provenance for founder inputs, not source authenticity or observed conversion data.

@@ -5,6 +5,22 @@ from pydantic import BaseModel, Field, model_validator, ConfigDict
 
 MODEL_VERSION = "core-0.1.0"
 
+class CustomerSegment(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(min_length=2, max_length=100)
+    channel: str = Field(min_length=2, max_length=100)
+    reachable_people_per_month: int = Field(ge=0, le=10_000_000)
+    purchase_conversion: float = Field(ge=0, le=1)
+    orders_per_customer_per_month: float = Field(ge=0, le=100)
+    basis: Literal["synthetic", "founder_estimate", "reported_observation"] = "founder_estimate"
+    source_note: str = Field(default="", max_length=300)
+
+    @model_validator(mode="after")
+    def require_observation_reference(self):
+        if self.basis == "reported_observation" and not self.source_note.strip():
+            raise ValueError("Reported observations need a source and observation period")
+        return self
+
 class BusinessCase(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: str = Field(default="Coffee Kiosk (Synthetic Demo)", min_length=2, max_length=100)
@@ -34,6 +50,7 @@ class BusinessCase(BaseModel):
     cost_volatility: float = Field(default=0.08, ge=0, le=1.5)
     months: int = Field(default=12, ge=1, le=60)
     source_type: Literal["synthetic", "founder_estimate", "observed"] = "synthetic"
+    customer_segments: list[CustomerSegment] = Field(default_factory=list, max_length=8, description="Founder-supplied segment inputs used for the current demand estimate; not externally verified")
 
     @model_validator(mode="after")
     def checked(self):

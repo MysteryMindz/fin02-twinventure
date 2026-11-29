@@ -20,6 +20,10 @@ cd C:\clashofcommits\fin02-twinventure
 
 Open **http://127.0.0.1:8000/** for the original War Room and **http://127.0.0.1:8000/advanced** for the new Evidence, Operations, Decision Assistant and Benchmarks workspace. API explorer: **http://127.0.0.1:8000/docs**. No Node packages, cloud account, or LLM key are necessary for this working offline demo.
 
+The Market Battlefield stays offline by default. For one optional category-filtered OpenStreetMap lookup, set `VENTURETWIN_ENABLE_OVERPASS=1` before starting the server and select a supported category and coordinates in the UI. Public Overpass availability is not guaranteed; timeout or incomplete coverage is shown as unavailable. Listings are context, not measured competition, footfall or demand. Attribute displayed data to [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL.
+
+Startup Studio can combine up to eight founder-supplied customer segments into a bottom-up demand hypothesis. Reach, conversion and order frequency are explicitly labeled assumptions. Applying the estimate saves those typed segment inputs with the case, so the report and proof receipt can show what drove daily orders; a later manual demand edit or pilot update replaces that basis. This does not establish actual customer demand.
+
 If script execution is restricted, run `powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1` and similarly `start.ps1` (only after reviewing these local scripts).
 
 ### Tests

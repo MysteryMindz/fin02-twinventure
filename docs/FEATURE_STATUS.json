@@ -3,7 +3,7 @@
   "model_version": "core-0.1.0",
   "stable": false,
   "scope": "Order-based small businesses only",
-  "test_snapshot": "42 backend tests + 6 synthetic benchmark checks on Windows; validation mission and customer funnel flows verified in a live local browser",
+  "test_snapshot": "46 backend tests + 6 synthetic benchmark checks on Windows; mission, funnel, evidence refresh and market fallback flows verified in a live local browser",
   "feature_items": [
     {
       "id": "C01",
@@ -21,13 +21,13 @@
       "id": "C03",
       "name": "Customer Validation Lite",
       "status": "partial",
-      "details": "Multi-segment bottom-up reach, conversion and order-frequency hypotheses can explicitly update daily orders; no representative customer study or experiment tracking."
+      "details": "Multi-segment bottom-up reach, conversion and order-frequency hypotheses explicitly update daily orders; typed segment inputs survive reports/proofs, but no representative customer study or experiment tracking."
     },
     {
       "id": "C04",
       "name": "Market Battlefield",
       "status": "partial",
-      "details": "Founder-supplied competitors and market evidence validated with source URL/date, distance/price comparisons and conflict flags; live provider still not verified."
+      "details": "Founder-supplied sourced evidence and a category-filtered OpenStreetMap adapter with attribution and offline fallback; live Overpass query timed out in the latest check."
     },
     {
       "id": "C05",
@@ -147,7 +147,7 @@
       "id": "C24",
       "name": "Quality & Transparency",
       "status": "partial",
-      "details": "29 backend tests, 6 fixture checks, Node syntax checks; advanced browser flow and external market prediction performance still unverified."
+      "details": "46 backend tests, 6 synthetic benchmark checks, live local browser checks for missions, funnel, evidence refresh and market fallback; full accessibility/security review pending."
     },
     {
       "id": "C25",

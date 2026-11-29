@@ -4,6 +4,10 @@
 
 > **Next continuation:** C03 bottom-up customer funnel now exists at `/api/v1/customers/funnel` and in Startup Studio. Browser entry → calculate → explicit apply → finance recomputation was verified with founder-supplied example inputs; 42 backend tests pass. Evidence updates trigger fresh priorities and missions. Core remains incomplete. Next: persist per-segment provenance, add real experiment tracking, verify market adapter and complete the remaining Plan 1 gates. The earlier line above is historical for the prior commit.
 
+> **Latest continuation:** The category-filtered OpenStreetMap adapter and its offline fallback have 44 passing backend tests; Market Battlefield category selection and unavailable state were browser verified. One real Overpass call timed out, so live source lookup is still unverified. Remaining high-priority Core work: preserve segment provenance in saved cases, real experiment tracking, integrated operations/proof, and full Plan 1 release gates.
+
+> **Current handoff:** Typed customer funnel segments now travel with saved cases, reports and proof receipts; legacy receipts without this optional field still replay. 46 backend tests and six synthetic benchmark assertions pass. Market live query is unverified due timeout. Next priorities: actual experiment records and customer funnel validation, operational accounting integration, broader judge challenge/proof contract, and the remaining Plan 1 acceptance gates. No `core-stable` tag has been created.
+
 **Latest source:** Current GitHub development branch `feat/venturetwin-core-alpha-0-2` once synchronized; local workspace `C:\clashofcommits\fin02-twinventure`. Never assume main or remote has the source until checked.
 
 **Latest verified progress:** 29 backend tests pass, 6 independent synthetic fixture checks pass, Python compiles and Node syntax checks pass. The existing War Room browser smoke was verified in the previous milestone; advanced browser smoke did not complete in this environment and is pending.

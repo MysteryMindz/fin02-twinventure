@@ -1,27 +1,9 @@
 """Bottom-up order hypotheses. Inputs are founder supplied, not market facts."""
 from __future__ import annotations
 
-from typing import Literal
+from pydantic import BaseModel, Field
 
-from pydantic import BaseModel, Field, model_validator
-
-from .models import BusinessCase, MODEL_VERSION
-
-
-class CustomerSegment(BaseModel):
-    name: str = Field(min_length=2, max_length=100)
-    channel: str = Field(min_length=2, max_length=100)
-    reachable_people_per_month: int = Field(ge=0, le=10_000_000)
-    purchase_conversion: float = Field(ge=0, le=1)
-    orders_per_customer_per_month: float = Field(ge=0, le=100)
-    basis: Literal["synthetic", "founder_estimate", "reported_observation"] = "founder_estimate"
-    source_note: str = Field(default="", max_length=300)
-
-    @model_validator(mode="after")
-    def require_observation_reference(self):
-        if self.basis == "reported_observation" and not self.source_note.strip():
-            raise ValueError("Reported observations need a source and observation period")
-        return self
+from .models import BusinessCase, CustomerSegment, MODEL_VERSION
 
 
 class FunnelRequest(BaseModel):

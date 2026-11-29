@@ -26,5 +26,8 @@ def verify_proof(proof:dict):
     if body.get('model_version')!=MODEL_VERSION:return {"valid":False,"digest_valid":True,"recomputed":False,"reason":"Different engine version; replay unavailable"}
     c=BusinessCase.model_validate(body['case']);s=Shock.model_validate(body['shock'])
     actual=create_proof(c,s,body['seed'],body['runs'])
+    # Pre-funnel receipts did not serialize this later optional metadata field.
+    if 'customer_segments' not in body['case']:
+        actual['case'].pop('customer_segments',None)
     match=digest({k:v for k,v in actual.items() if k!='digest_sha256'})==expected
     return {"valid":match,"digest_valid":True,"recomputed":True,"reason":"Matched" if match else "Replay output differs"}

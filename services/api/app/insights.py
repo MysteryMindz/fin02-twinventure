@@ -6,7 +6,7 @@ from .decisions import priorities
 
 
 def scenarios(c:BusinessCase):
-    optimistic=c.model_copy(update={'daily_orders':c.daily_orders*1.15,'variable_cost':c.variable_cost*.95})
+    optimistic=c.model_copy(update={'daily_orders':c.daily_orders*1.15,'variable_cost':c.variable_cost*.95,'customer_segments':[]})
     baseline=monthly_forecast(c)
     favorable=monthly_forecast(optimistic)
     downside_shock=Shock(demand_drop=.25,competitor_pressure=.1,supply_increase=.15)
