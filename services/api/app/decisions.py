@@ -85,10 +85,22 @@ def priorities(c: BusinessCase):
     specs=[('daily_orders','Demand',max(1,c.daily_orders*.35),2500,'Pilot daily order test'),('price_elasticity','Price elasticity',max(.05,c.price_elasticity*.5),3000,'Small pricing experiment'),('variable_cost','Unit supply costs',max(1,c.variable_cost*.25),500,'Request multiple supplier quotations'),('fixed_cost','Fixed expenses',max(1,c.fixed_cost*.2),500,'Verify rent and recurring contracts'),('competitor_multiplier','Competitor pressure',max(.05,c.competitor_multiplier*.25),1800,'Local competitor price audit'),('marketing_strength','Marketing response',max(.05,c.marketing_strength*.5),2500,'A/B marketing test')]
     out=[]
     for field,label,width,cost,experiment in specs:
-        value=float(getattr(c,field)); lo=max(0,value-width); hi=value+width
-        results=[monthly_forecast(c.model_copy(update={field:v}))['summary']['minimum_cash'] for v in (lo,hi)]
+        value=float(getattr(c,field))
+        # model_copy(update=...) does not validate: constrain probes to the typed schema.
+        limits=BusinessCase.model_fields[field].metadata
+        lower=max(0.0, next((float(m.ge) for m in limits if getattr(m,'ge',None) is not None), 0.0))
+        upper=next((float(m.le) for m in limits if getattr(m,'le',None) is not None), float('inf'))
+        lo=max(lower,value-width); hi=min(upper,value+width)
+        results=[monthly_forecast(c.model_copy(update={field:v, 'assumption_sources':
+                 {k:s for k,s in c.assumption_sources.items() if k != field}}))['summary']['minimum_cash'] for v in (lo,hi)]
         flip_count=sum(int((r>=0)!=baseline_safe) for r in results)
-        impact=abs(results[1]-results[0]); priority=round((1+2*flip_count)*impact/(1000+cost),3)
-        out.append({"assumption":field,"label":label,"tested_values":[round(lo,4),round(hi,4)],"minimum_cash_range":[round(r,2) for r in results],"decision_flip_samples":flip_count,"priority_heuristic":priority,"experiment":experiment,"estimated_experiment_budget":cost})
+        source=c.assumption_sources.get(field)
+        basis=source.basis if source else c.source_type
+        # Explicit planning weights reflect whether an input already has a traceable record.
+        # They are NOT source verification, empirical reliability, or probability estimates.
+        evidence_weight={'reported_observation':.65,'published_statistic':.8,
+                         'observed':.65,'founder_estimate':1.0,'synthetic':1.0}[basis]
+        impact=abs(results[1]-results[0]); priority=round(evidence_weight*(1+2*flip_count)*impact/(1000+cost),3)
+        out.append({"assumption":field,"label":label,"tested_values":[round(lo,4),round(hi,4)],"minimum_cash_range":[round(r,2) for r in results],"decision_flip_samples":flip_count,"priority_heuristic":priority,"source_basis":basis,"externally_verified":False,"evidence_weight":evidence_weight,"experiment":experiment,"estimated_experiment_budget":cost})
     out.sort(key=lambda x:-x['priority_heuristic'])
-    return {"model_version":MODEL_VERSION,"method":"cash sensitivity and classification flips, divided by assumed research cost","priorities":out,"disclaimer":"Heuristic ranking, not causal value-of-information or empirical predictive confidence."}
+    return {"model_version":MODEL_VERSION,"method":"bounded cash sensitivity and classification flips, weighted by recorded source basis and divided by illustrative research cost","priorities":out,"disclaimer":"Heuristic ranking, not causal value-of-information or empirical predictive confidence. Source weights express planning preferences, not verification or measured reliability."}
