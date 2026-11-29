@@ -20,6 +20,7 @@ def render_report(case:BusinessCase,shock:Shock,seed:int,runs:int,market:MarketR
     price=pricing(case)
     evidence=priorities(case)['priorities']
     summary=f['summary']
+    payback_text=(f'month {summary["payback_month"]}' if summary['payback_month'] is not None else f'not reached within {case.months} months')
     lines=[
         '# VentureTwin — Startup Viability & Decision Audit',
         '',f'**Business:** {case.name}',f'**Area:** {case.location}',
@@ -42,6 +43,7 @@ def render_report(case:BusinessCase,shock:Shock,seed:int,runs:int,market:MarketR
         f'- Closing cash after {case.months} months: **₹{summary["closing_cash"]:,.2f}**.',
         f'- First modeled cash shortage: **{summary["first_cash_shortfall_month"] if summary["first_cash_shortfall_month"] is not None else "none within forecast"}**.',
         f'- Minimum cash: **₹{summary["minimum_cash"]:,.2f}**; liquidity gap: ₹{summary["capital_gap"]:,.2f}.',
+        f'- Setup-spend payback: **{payback_text}** (simplified cumulative operating profit vs setup expenditure; not a total investor return).',
         f'- Monthly break-even units: **{summary["break_even_monthly_orders"]}**; whole daily units: **{summary["break_even_daily_whole_orders"]}**; within capacity: **{summary["break_even_feasible"]}**.',
         '',
         '| Month | Demand | Fulfilled | Revenue (₹) | Operating profit (₹) | Closing cash (₹) |',
@@ -49,6 +51,19 @@ def render_report(case:BusinessCase,shock:Shock,seed:int,runs:int,market:MarketR
     ]
     for row in f['monthly']:
         lines.append(f'| {row["month"]} | {row["demand"]:,.1f} | {row["orders"]:,.1f} | {row["revenue"]:,.0f} | {row["operating_profit"]:,.0f} | {row["closing_cash"]:,.0f} |')
+    costs=f['cost_breakdown']
+    lines.extend([
+        '',
+        '## 2A. Month-one cost reconciliation',
+        f'- Starting capital: ₹{costs["starting_capital"]:,.2f}. Setup and equipment spending: ₹{costs["setup_and_equipment_spending"]:,.2f}.',
+        f'- Cash after initial setup: ₹{costs["cash_after_startup"]:,.2f}.',
+        f'- Fixed monthly operating expenses: ₹{costs["fixed_monthly_expenses"]:,.2f}.',
+        f'- Marketing expenditure: ₹{costs["baseline_monthly_marketing"]:,.2f}.',
+        f'- Monthly unit procurement: ₹{costs["baseline_monthly_unit_procurement"]:,.2f}.',
+        f'- Total month-one operating expenses: ₹{costs["baseline_monthly_expenses"]:,.2f}.',
+        f'- Month-one operating profit: ₹{costs["baseline_monthly_operating_profit"]:,.2f}.',
+        '- Monthly procurement is charged once in the simplified same-month model; upfront opening inventory is not separately modeled.',
+    ])
     if case.assumption_sources:
         lines.extend(['', '### Sources for current model inputs',
                       'Source labels are supplied by the user or import process; external authenticity is not verified.',

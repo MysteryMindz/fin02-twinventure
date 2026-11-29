@@ -134,3 +134,13 @@ Codex starts at `AGENTS.md`, then `docs/CODEX_HANDOFF.md` and `plan.md`. Do not 
 
 - Saved judge challenges now include proposed, unexecuted validation missions alongside the bounded attack, autopsy, reverse solve and rescue results. The event log and War Room show the next mission and its collection method.
 - A new offline synthetic integration test traverses challenge creation, attack/autopsy/rescue/mission output, explicit pilot update, recalculated evidence priorities, proof creation/verification and exact original challenge replay after the update. Live local Chromium showed the proposed mission in the challenge panel. 58 backend tests pass. This verifies integration on a synthetic fixture, not real customer validation or a complete live judge rehearsal.
+
+
+## 29 November 2026 — Assumption DNA computation graph
+
+- Added a directed, formula-derived computational graph for revenue, operating profit, closing cash and daily-order break-even (C05).
+- Numbers reuse the established monthly financial model; each source-labeled input remains explicitly unverified.
+- Financial Twin now allows a judge to select each metric and inspect its dependency stages, formulas, values and input assumptions.
+- Four focused tests and the original suite pass (65 tests). JavaScript syntax and all four interactive metrics passed local Chromium; 390px mobile showed no overflow.
+- C05 remains partial: source authentication, extended operational lineage and empirical causal evidence are not established. The graph models baseline finance, not shock-modified Monte Carlo or detailed working capital.
+- Developed on separate feat/assumption-dna branch to avoid interrupting the current Render deployment. Merge after confirming deployment baseline.

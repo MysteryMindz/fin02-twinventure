@@ -3,18 +3,23 @@ from __future__ import annotations
 import os, re, json, urllib.request, urllib.parse
 from datetime import datetime, timezone
 from typing import Optional
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, model_validator
 from .models import BusinessCase, Shock, ForecastRequest, SimulationRequest, AttackRequest, RescueRequest, ReverseRequest, EvidencePreviewRequest, EvidenceApplyRequest, ProofRequest, ProofVerifyRequest, MODEL_VERSION
 from .engine import monthly_forecast
 from .simulation import simulate, paired_cash_delta
-from .decisions import attack, autopsy, reverse, rescue, priorities
+from .decisions import attack, autopsy, reverse, reverse_financial_target, rescue, priorities, ExperimentCosts
 from .evidence import preview
-from .proof import create_proof, verify_proof
+from .proof import create_proof, verify_proof, digest
+from .simulation_replay import verify_simulation_run
+from .evaluation import six_input_matrix
 from .storage import save_run, get_run, save_revision
+from .demo_safety import grant_record, can_read_record, public_mode
 from .ai import draft as ai_draft
+from .idea_inputs import extract_explicit_numbers
+from .idea_intake import explicit_idea_assumptions
 from .insights import scenarios, pricing, risks, lineage
 from .market_evidence import MarketReview, review_market, EvidenceSelection, apply_source_record
 from .working_capital import WorkingCapitalPlan, project_working_capital
@@ -52,7 +57,9 @@ class StrategyRequest(BaseModel):
         return self
 
 class AutopsyRequest(ForecastRequest):pass
-class PriorityRequest(BaseModel):case:BusinessCase
+class PriorityRequest(BaseModel):
+    case:BusinessCase
+    experiment_costs:ExperimentCosts=Field(default_factory=dict)
 class ReportRequest(BaseModel):
     case:BusinessCase
     shock:Shock=Field(default_factory=Shock)
@@ -86,11 +93,14 @@ def customer_funnel(req:FunnelRequest):return calculate_funnel(req)
 @app.post('/api/v1/ideas/interpret')
 def interpret(req:IdeaRequest):
     # Transparent fallback drafts a *hypothesis* only; numerical assumptions stay editable.
+    extracted=extract_explicit_numbers(req.description)
+    extraction_note='Only quantities explicitly written by the founder are suggested; never verified market data or inferred forecasts.'
+    structured=explicit_idea_assumptions(req.description)
     ai=ai_draft(req.description,req.location)
-    if ai is not None:return ai
+    if ai is not None:return {**ai,'extracted_assumptions':extracted,'extraction_note':extraction_note,**structured}
     text=req.description.lower()
     category=next((cat for word,cat in [('coffee','coffee kiosk'),('tea','tea stall'),('cloud kitchen','cloud kitchen'),('restaurant','restaurant'),('bakery','bakery'),('retail','retail shop'),('shop','retail shop')] if word in text),'order-based small business')
-    return {"business_category":category,"archetype":"order_based","location":req.location,"description":req.description,"customer_hypotheses":["People who regularly purchase this category", "Customers who can conveniently access the proposed location"],"revenue_model":"orders × average realized selling price","questions":["Who are the target customers and what real evidence supports demand?","How many daily orders can your staffed business fulfill?","What documented setup and recurring supplier costs are available?","Who are the current alternatives or local competitors?"],"source_type":"unverified_hypothesis","ai_provider":"offline_rules","note":"This is a deterministic fallback, not live generative AI. Financial values are NOT inferred from text."}
+    return {"business_category":category,"archetype":"order_based","location":req.location,"description":req.description,"customer_hypotheses":["People who regularly purchase this category", "Customers who can conveniently access the proposed location"],"revenue_model":"orders × average realized selling price","questions":["Who are the target customers and what real evidence supports demand?","How many daily orders can your staffed business fulfill?","What documented setup and recurring supplier costs are available?","Who are the current alternatives or local competitors?"],"source_type":"unverified_hypothesis","ai_provider":"offline_rules","note":"This is a deterministic offline fallback, not live generative AI. Financial values are not invented from text; only explicitly written numbers are suggested.","extracted_assumptions":extracted,"extraction_note":extraction_note,**structured}
 
 @app.post('/api/v1/market/context')
 def market(req:MarketRequest):
@@ -154,18 +164,29 @@ def copilot_route(req:CopilotQuestion):
 def forecast(req:ForecastRequest):return monthly_forecast(req.case,req.shock)
 
 @app.post('/api/v1/simulation/run')
-def run(req:SimulationRequest):
+def run(req:SimulationRequest, request:Request):
     output=simulate(req.case,req.shock,seed=req.seed,runs=req.runs)
-    rec={'case':req.case.model_dump(),'shock':req.shock.model_dump(),'seed':req.seed,'runs':req.runs,'model_version':MODEL_VERSION,'result':output}
-    ident=save_run(rec)
+    rec={'kind':'simulation','case':req.case.model_dump(mode='json'),'shock':req.shock.model_dump(mode='json'),
+         'seed':req.seed,'runs':req.runs,'model_version':MODEL_VERSION,'result':output}
+    ident=save_run({**rec,'digest_sha256':digest(rec)})
+    grant_record(request, 'run', ident)
     return {'run_id':ident,**output}
 
 @app.get('/api/v1/runs/{run_id}')
-def run_fetch(run_id:str):
+def run_fetch(run_id:str, request:Request):
     if not re.fullmatch(r'[a-f0-9-]{36}',run_id):raise HTTPException(status_code=400,detail='Invalid run ID')
+    if not can_read_record(request, 'run', run_id):raise HTTPException(status_code=404,detail='Run not found')
     found=get_run(run_id)
     if found is None:raise HTTPException(status_code=404,detail='Run not found')
     return found
+
+@app.get('/api/v1/runs/{run_id}/replay')
+def run_replay(run_id:str):
+    if not re.fullmatch(r'[a-f0-9-]{36}',run_id):raise HTTPException(status_code=400,detail='Invalid run ID')
+    record=get_run(run_id)
+    if record is None or record.get('kind') not in (None,'simulation'):
+        raise HTTPException(status_code=404,detail='Simulation run not found')
+    return verify_simulation_run(record)
 
 @app.post('/api/v1/scenarios/compare')
 def scenarios_route(req:PriorityRequest):return scenarios(req.case)
@@ -192,7 +213,7 @@ def autopsy_route(req:AutopsyRequest):return autopsy(req.case,req.shock)
 @app.post('/api/v1/reverse/solve')
 def reverse_route(req:ReverseRequest):
     if req.by_month>req.case.months:raise HTTPException(status_code=422,detail='by_month must be within the horizon')
-    return reverse(req.case,req.shock,req.target_cash,req.by_month)
+    return reverse_financial_target(req.case,req.shock,req.target_cash,req.by_month,req.solve_for)
 
 @app.post('/api/v1/rescue/search')
 def rescue_route(req:RescueRequest):return rescue(req.case,req.shock,req.seed,req.runs,req.max_upfront_spend,req.minimum_cash_target)
@@ -210,6 +231,8 @@ def pilot_apply(req:EvidenceApplyRequest):
     if not req.accept_update:raise HTTPException(status_code=409,detail='Evidence update must be explicitly accepted')
     try:result=preview(req.case,req.csv_text,req.prior_exposure_days)
     except ValueError as e:raise HTTPException(status_code=422,detail=str(e))
+    if public_mode() and result['sources'] != ['synthetic']:
+        raise HTTPException(status_code=403,detail='Public demo only saves synthetic pilot data; use local mode for real observations.')
     # One observed demand series does not verify all the other case assumptions.
     case_basis=('synthetic' if req.case.source_type=='synthetic' or 'synthetic' in result['sources']
                 else 'observed' if req.case.source_type=='observed' and result['sources']==['observed']
@@ -241,20 +264,26 @@ def pilot_apply(req:EvidenceApplyRequest):
             'note':'Created a new case snapshot; previous runs are immutable.'}
 
 @app.post('/api/v1/evidence/priorities')
-def evidence_priority(req:PriorityRequest):return priorities(req.case)
+def evidence_priority(req:PriorityRequest):return priorities(req.case,req.experiment_costs)
 
 @app.post('/api/v1/validation/missions')
 def missions(req:PriorityRequest):
     from .validation import missions as build_missions
-    return build_missions(req.case)
+    return build_missions(req.case,req.experiment_costs)
 
 @app.post('/api/v1/validation/observations')
-def validation_observation_create(req:ObservationInput):
-    return create_observation(req)
+def validation_observation_create(req:ObservationInput, request:Request):
+    if public_mode() and req.source_type != 'synthetic':
+        raise HTTPException(status_code=403,detail='Public demo only saves synthetic observations; use local mode for real records.')
+    result=create_observation(req)
+    grant_record(request, 'observation', result['id'])
+    return result
 
 @app.post('/api/v1/validation/observations/list')
-def validation_observation_list(req:ObservationListRequest):
-    return observations_for_case(req)
+def validation_observation_list(req:ObservationListRequest, request:Request):
+    result=observations_for_case(req)
+    result['observations']=[r for r in result['observations'] if can_read_record(request, 'observation', r['id'])]
+    return result
 
 @app.post('/api/v1/proofs')
 def proof_create(req:ProofRequest):return create_proof(req.case,req.shock,req.seed,req.runs)
@@ -265,23 +294,28 @@ def proof_verify(req:ProofVerifyRequest):
     except Exception as e:return {'valid':False,'reason':f'Invalid certificate: {type(e).__name__}'}
 
 @app.post('/api/v1/challenges')
-def challenge(req:ChallengeRequest):
+def challenge(req:ChallengeRequest, request:Request):
     result=calculate_challenge(req)
     ident=save_run({'kind':'judge_challenge','controls':req.model_dump(mode='json'),'result':result})
+    grant_record(request, 'challenge', ident)
     return {'challenge_id':ident,**result}
 
 @app.post('/api/v1/challenges/surprise')
 def surprise_challenge(req:SurpriseRequest):return surprise(req)
 
 @app.get('/api/v1/challenges/{challenge_id}')
-def challenge_export(challenge_id:str):
+def challenge_export(challenge_id:str, request:Request):
+    if not can_read_record(request, 'challenge', challenge_id):
+        raise HTTPException(status_code=404,detail='Challenge not found')
     record=get_run(challenge_id)
     if record is None or record.get('kind')!='judge_challenge':
         raise HTTPException(status_code=404,detail='Challenge not found')
     return record
 
 @app.get('/api/v1/challenges/{challenge_id}/replay')
-def challenge_replay(challenge_id:str):
+def challenge_replay(challenge_id:str, request:Request):
+    if not can_read_record(request, 'challenge', challenge_id):
+        raise HTTPException(status_code=404,detail='Challenge not found')
     record=get_run(challenge_id)
     if record is None or record.get('kind')!='judge_challenge':
         raise HTTPException(status_code=404,detail='Challenge not found')
@@ -290,7 +324,10 @@ def challenge_replay(challenge_id:str):
 @app.get('/api/v1/evaluation/benchmarks')
 def benchmarks():
     c=BusinessCase();b=monthly_forecast(c)['monthly'][0]
-    return {'version':MODEL_VERSION,'fixture':'synthetic coffee kiosk','evaluations':[{'name':'baseline month-one operating profit','expected':14200,'observed':b['operating_profit'],'pass':b['operating_profit']==14200},{'name':'baseline revenue','expected':187200,'observed':b['revenue'],'pass':b['revenue']==187200}], 'note':'Built-in smoke fixtures only. CI and broader benchmarks must be run independently before making performance claims.'}
+    return {'version':MODEL_VERSION,'fixture':'synthetic coffee kiosk','evaluations':[{'name':'baseline month-one operating profit','expected':14200,'observed':b['operating_profit'],'pass':b['operating_profit']==14200},{'name':'baseline revenue','expected':187200,'observed':b['revenue'],'pass':b['revenue']==187200}],
+            'six_input_checks':six_input_matrix(),
+            'six_input_limitations':'These are conditional synthetic fixture sensitivity checks, not observed startup outcomes or independently calibrated forecasts.',
+            'note':'Built-in smoke fixtures only. CI and broader benchmarks must be run independently before making performance claims.'}
 
 @app.post('/api/v1/reports',response_class=PlainTextResponse)
 def report(req:ReportRequest):
@@ -335,3 +372,7 @@ def operations_verify(req:ProofVerifyRequest):
 # Opt-in, best-effort safeguards for the public synthetic demo.
 from .demo_safety import demo_guard as _demo_guard
 app.middleware("http")(_demo_guard)
+
+# Additive, version-labeled financial/operational opt-in endpoints.
+from .financial_routes import financial_router as _financial_router
+app.include_router(_financial_router)

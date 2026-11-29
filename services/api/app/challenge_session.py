@@ -2,14 +2,17 @@
 from __future__ import annotations
 
 import random
+from copy import deepcopy
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, ValidationError, model_validator
 
-from .decisions import attack, autopsy, rescue, reverse
+from .decisions import attack, autopsy, rescue, reverse, ExperimentCosts
 from .engine import monthly_forecast
 from .models import AttackRequest, BusinessCase, MODEL_VERSION, Shock
 from .proof import digest
 from .validation import missions as validation_missions
+
+DECISION_CONTRACT_VERSION = 'decision-1.1.0'
 
 
 class ChallengeRequest(AttackRequest):
@@ -17,6 +20,7 @@ class ChallengeRequest(AttackRequest):
     runs: int = Field(default=300, ge=100, le=2000)
     target_cash: float = Field(default=0, ge=-1e9, le=1e10)
     max_upfront_spend: float = Field(default=25000, ge=0, le=1e9)
+    experiment_costs: ExperimentCosts = Field(default_factory=dict)
 
     @model_validator(mode='after')
     def bounded_work(self):
@@ -54,7 +58,7 @@ def calculate_challenge(req: ChallengeRequest) -> dict:
     reverse_result = reverse(req.case, shock, req.target_cash, req.case.months)
     rescue_result = rescue(req.case, shock, req.seed, req.runs, req.max_upfront_spend,
                            req.target_cash)
-    mission_result = validation_missions(req.case)
+    mission_result = validation_missions(req.case, req.experiment_costs)
     steps = [
         {'event': 'case_validated', 'detail': 'Typed founder inputs and search bounds accepted'},
         {'event': 'bounded_attack', 'detail': adversarial['status']},
@@ -63,7 +67,10 @@ def calculate_challenge(req: ChallengeRequest) -> dict:
         {'event': 'rescue_search', 'detail': rescue_result['status']},
         {'event': 'validation_missions', 'detail': f"{len(mission_result['missions'])} proposed; none executed"},
     ]
-    body = {'model_version': MODEL_VERSION, 'controls': req.model_dump(mode='json'),
+    body = {'model_version': MODEL_VERSION,
+            'decision_contract_version': DECISION_CONTRACT_VERSION,
+            'case_fingerprint_sha256': digest(req.case.model_dump(mode='json')),
+            'controls': req.model_dump(mode='json'),
             'attack': adversarial, 'autopsy': autopsy_result, 'baseline': baseline,
             'challenged': challenged, 'reverse': reverse_result, 'rescue': rescue_result,
             'missions': mission_result,
@@ -73,13 +80,39 @@ def calculate_challenge(req: ChallengeRequest) -> dict:
 
 
 def verify_challenge(record: dict) -> dict:
-    stored = record.get('result', {})
+    if not isinstance(record, dict) or not isinstance(record.get('result'), dict):
+        return {'valid': False, 'reason': 'Malformed saved challenge record'}
+    stored = record['result']
+    controls = record.get('controls')
+    if not isinstance(controls, dict) or not isinstance(stored.get('controls'), dict):
+        return {'valid': False, 'reason': 'Missing or malformed saved challenge controls'}
     body = {k: v for k, v in stored.items() if k != 'digest_sha256'}
     if digest(body) != stored.get('digest_sha256'):
         return {'valid': False, 'reason': 'Saved result digest mismatch'}
     if body.get('model_version') != MODEL_VERSION:
         return {'valid': False, 'reason': 'Different model version; replay unavailable'}
-    fresh = calculate_challenge(ChallengeRequest.model_validate(record['controls']))
-    return {'valid': fresh['digest_sha256'] == stored['digest_sha256'],
-            'digest_sha256': stored['digest_sha256'],
-            'reason': 'Exact recomputation' if fresh['digest_sha256'] == stored['digest_sha256'] else 'Replay result differs'}
+    if body.get('decision_contract_version') not in (None, DECISION_CONTRACT_VERSION):
+        return {'valid': False, 'reason': 'Different decision contract version; replay unavailable'}
+    if digest(controls) != digest(stored['controls']):
+        return {'valid': False, 'reason': 'Saved challenge controls do not match evaluated snapshot'}
+    try:
+        validated = ChallengeRequest.model_validate(controls)
+    except (ValidationError, TypeError, ValueError):
+        return {'valid': False, 'reason': 'Invalid saved challenge controls'}
+    fresh = calculate_challenge(validated)
+    if 'experiment_costs' not in controls:
+        # Prior Core challenge receipts predate budget controls and mission metadata.
+        fresh = deepcopy(fresh)
+        fresh['controls'].pop('experiment_costs', None)
+        fresh.pop('case_fingerprint_sha256', None)
+        fresh.pop('decision_contract_version', None)
+        # Historical priority ranking did not apply per-source planning weights.
+        fresh['missions'] = validation_missions(validated.case, honor_source_records=False)
+        for mission in fresh['missions']['missions']:
+            for extra in ('model_assumption_to_update', 'execution_status',
+                          'external_verification', 'source_basis'):
+                mission.pop(extra, None)
+        fresh['digest_sha256'] = digest({k: v for k, v in fresh.items() if k != 'digest_sha256'})
+    match = fresh['digest_sha256'] == stored['digest_sha256']
+    return {'valid': match, 'digest_sha256': stored['digest_sha256'],
+            'reason': 'Exact recomputation' if match else 'Replay result differs'}

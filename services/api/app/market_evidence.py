@@ -123,10 +123,14 @@ def review_market(req: MarketReview) -> dict:
     coverage={}
     for field in sorted(metrics):
         vals=by_metric[field]
-        coverage[field]={"source_types":sorted({v.kind for v in vals}),"records":len(vals), "has_observed_or_published":any(v.kind in {"observed", "published_statistic"} for v in vals),"model_value":getattr(case,field)}
+        coverage[field]={"source_types":sorted({v.kind for v in vals}),"records":len(vals),
+                         "has_observed_or_published":any(v.kind in {"observed", "published_statistic"} for v in vals),
+                         "externally_verified":False,"model_value":getattr(case,field)}
     return {
         "ledger_sha256": sha256(canonical(req.model_dump(mode="json")).encode()).hexdigest(),
         "scope": "founder-supplied records, without independent provider verification",
+        "evidence_authentication_status": "founder_submitted_not_independently_verified",
+        "externally_verified_evidence_count": 0,
         "assumption_coverage": coverage,
         "competitors": competitor_rows,
         "competitor_count": len(comps),
