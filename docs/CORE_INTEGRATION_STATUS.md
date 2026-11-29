@@ -14,6 +14,13 @@ Base: `main` at `d825c27`
 
 The merge conflicts in `static/app.js` and `static/style.css` were resolved by retaining both the wizard and the Assumption DNA interfaces.
 
+## Latest cross-agent integration audit (2026-11-30)
+
+- All five independent feature branch tips are ancestors of the isolated integration branch: QA, Assumption DNA, Public Safety, Financial Core, Decision Core.
+- Merged eight missing commits from security, financial and decision teams, preserving both idea extraction contracts, creator-only public run grants and signed simulation replay.
+- On merged branch: 154 backend tests passed, 10/10 independent synthetic checks passed; 11 actual local Chrome workflows passed and Render-style localhost public HTTP smoke passed.
+- GitHub CI and real external Render host must be checked for the new merge head before release. Main remains unchanged; branch is not tagged Core stable.
+
 ## Additional coordinator implementation
 
 - Financial Twin and Markdown report now display model-computed setup-cost payback, including when it is not reached in the forecast horizon; Chrome payback fixture (60 vs 100 daily orders) and report tests pass.
@@ -32,7 +39,7 @@ The merge conflicts in `static/app.js` and `static/style.css` were resolved by r
 
 ## Verification on combined branch
 
-- Backend regression suite: **100 tests passed**, with one third-party Starlette/httpx deprecation warning.
+- Backend regression suite: **154 tests passed**, with one third-party Starlette/httpx deprecation warning.
 - Numerical benchmark: **10/10 independent synthetic assertions passed**.
 - `node --check services/api/app/static/app.js`: passed.
 - Local actual Chrome smoke: three-step Founder Wizard, invalid input rejection and mobile 390px; passed.
