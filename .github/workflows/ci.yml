@@ -25,6 +25,9 @@ jobs:
         with:
           node-version: '22'
       - run: node --check services/api/app/static/app.js
+      - run: node --check services/api/app/static/advanced.js
+      - run: node --check services/api/app/static/advanced_extra.js
+      - run: python -m compileall -q services/api/app services/api/tests
   # Next.js is a forward-compatible source scaffold, not the release client.
   # Enable a separate npm build job after the dependency lockfile is generated
   # and the first TypeScript build has been verified on a developer machine.

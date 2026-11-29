@@ -1,0 +1,96 @@
+"""Audit-friendly Markdown report; all numbers are recomputed from the Python model."""
+from __future__ import annotations
+from .models import BusinessCase, Shock, MODEL_VERSION
+from .engine import monthly_forecast
+from .simulation import simulate
+from .insights import scenarios, risks, pricing
+from .decisions import priorities
+from .market_evidence import MarketReview, review_market
+from .working_capital import WorkingCapitalPlan, project_working_capital
+from .proof import digest
+
+
+def render_report(case:BusinessCase,shock:Shock,seed:int,runs:int,market:MarketReview|None=None,operations:WorkingCapitalPlan|None=None)->str:
+    f=monthly_forecast(case,shock)
+    s=simulate(case,shock,seed=seed,runs=runs)
+    sc=scenarios(case)['scenarios']
+    risk=risks(case,shock)['risks']
+    price=pricing(case)
+    evidence=priorities(case)['priorities']
+    summary=f['summary']
+    lines=[
+        '# VentureTwin — Startup Viability & Decision Audit',
+        '',f'**Business:** {case.name}',f'**Area:** {case.location}',
+        f'**Engine:** {MODEL_VERSION} · **Scenario seed:** {seed} · **Monte Carlo runs:** {runs}',
+        f'**Case digest (SHA-256):** `{digest(case.model_dump(mode="json"))}`',
+        '',
+        '> All financial outcomes and risk frequencies are conditional on explicit model inputs. They are not calibrated probabilities of real startup success, proof of actual demand or financial advice.',
+        '',
+        '## 1. Model inputs and limitations',
+        f'- Input evidence classification: **{case.source_type}**.',
+        f'- Investment capital: ₹{case.capital:,.2f}; setup expense: ₹{case.setup_cost:,.2f}.',
+        f'- Assumed daily orders: {case.daily_orders:,.2f}; active days/month: {case.operating_days}.',
+        f'- Price: ₹{case.price:,.2f}; variable cost: ₹{case.variable_cost:,.2f}; fixed expense: ₹{case.fixed_cost:,.2f}; marketing: ₹{case.marketing:,.2f}.',
+        '- Base model assumes sales and cost cash settlement in the same month; tax, depreciation and loan repayment are excluded.',
+        '- Demand elasticity, marketing response and competitor pressure are assumptions and may not apply in real markets.',
+        '',
+        '## 2. Financial forecast',
+        f'- Starting cash after setup: **₹{f["after_setup_cash"]:,.2f}**.',
+        f'- First-month operating profit: **₹{f["monthly"][0]["operating_profit"]:,.2f}**.',
+        f'- Closing cash after {case.months} months: **₹{summary["closing_cash"]:,.2f}**.',
+        f'- First modeled cash shortage: **{summary["first_cash_shortfall_month"] if summary["first_cash_shortfall_month"] is not None else "none within forecast"}**.',
+        f'- Minimum cash: **₹{summary["minimum_cash"]:,.2f}**; liquidity gap: ₹{summary["capital_gap"]:,.2f}.',
+        f'- Monthly break-even units: **{summary["break_even_monthly_orders"]}**; whole daily units: **{summary["break_even_daily_whole_orders"]}**; within capacity: **{summary["break_even_feasible"]}**.',
+        '',
+        '| Month | Demand | Fulfilled | Revenue (₹) | Operating profit (₹) | Closing cash (₹) |',
+        '|---:|---:|---:|---:|---:|---:|',
+    ]
+    for row in f['monthly']:
+        lines.append(f'| {row["month"]} | {row["demand"]:,.1f} | {row["orders"]:,.1f} | {row["revenue"]:,.0f} | {row["operating_profit"]:,.0f} | {row["closing_cash"]:,.0f} |')
+    lines.extend(['','## 3. Scenarios and modeled uncertainty','','### Named assumption scenarios','',
+        '| Scenario | Closing cash (₹) | Minimum cash (₹) |', '|:--|--:|--:|'])
+    for item in sc:
+        x=item['summary'];lines.append(f'| {item["label"]} | {x["closing_cash"]:,.0f} | {x["minimum_cash"]:,.0f} |')
+    cc=s['summary']['closing_cash']
+    lines.extend(['','### Monte Carlo output',
+        f'- Closing cash P10/P50/P90: **₹{cc["p10"]:,.0f} / ₹{cc["p50"]:,.0f} / ₹{cc["p90"]:,.0f}**.',
+        f'- Fraction of modeled paths with a cash shortfall: **{s["summary"]["cash_shortfall_frequency"]:.1%}**.',
+        '- Percentiles are model-conditional, not estimates calibrated against measured startup outcomes.',
+        '',
+        '## 4. Pricing alternatives',
+        f'Assumed price elasticity: **{case.price_elasticity}**. Real willingness to pay must be tested.',
+        '', '| Tested price (₹) | Month-one profit (₹) | Modeled demand orders |','|--:|--:|--:|'])
+    for opt in price['options']:
+        lines.append(f'| {opt["price"]:,.2f} | {opt["operating_profit_month_1"]:,.0f} | {opt["demand_orders_month_1"]:,.1f} |')
+    lines.extend(['','## 5. Risks and operational constraints'])
+    for r in risk:
+        lines.append(f'- **{r["severity"].upper()} — {r["label"]}:** {r["trigger"]}. Suggested check: {r["mitigation"]}')
+    lines.extend(['',f'- Capacity ceiling: {summary["maximum_monthly_capacity"]:,.1f} orders/month, bound by **{summary["monthly_bottleneck"]}**.',
+                  '', '## 6. Evidence priorities / next validation steps'])
+    for p in evidence[:4]:
+        lines.append(f'- **{p["label"]}** — {p["experiment"]}; heuristic priority {p["priority_heuristic"]}; illustrative experiment budget ₹{p["estimated_experiment_budget"]:,.0f}.')
+    if market:
+        review=review_market(market)
+        lines.extend(['','## 7. Founder-supplied market evidence',f'Ledger SHA-256: `{review["ledger_sha256"]}`',
+            f'Evidence entries: **{review["evidence_count"]}**. Sourced competitor records: **{review["competitor_count"]}**.',
+            f'Unverified financial assumptions: {", ".join(review["unverified_assumptions"]) or "none in this submitted ledger"}.',
+            '- **Source authenticity has not been independently verified by this software.**'])
+        for c in review['competitors']:
+            lines.append(f'- **{c["name"]}** ({c["category"]}): {c["source_url"]}; observation {c["observed_on"]}; published price {c["public_price"] if c["public_price"] is not None else "unknown"}. Presence does not establish market share.')
+        if review['conflicts']:
+            lines.append(f'- Evidence conflicts: {", ".join(x["assumption"] for x in review["conflicts"])}.')
+    if operations:
+        op=project_working_capital(operations)
+        lines.extend(['','## 8. Separate inventory and cash-timing model',
+            '- **Not integrated into the Monte Carlo paths or risk probabilities above.**',
+            f'- Closing cash after inventory purchases, collections and financing: ₹{op["summary"]["closing_cash"]:,.2f}.',
+            f'- Uncollected revenue: ₹{op["summary"]["uncollected_revenue"]:,.2f}. Unpaid stock purchases: ₹{op["summary"]["unpaid_inventory_purchases"]:,.2f}.',
+            f'- Lost/unfulfilled orders: {op["summary"]["total_lost_orders"]:,.2f}.'])
+    lines.extend(['','## 9. Attribution and interpretation',
+        '- Deterministic equations, Monte Carlo simulator, and operational model: VentureTwin implementation.',
+        '- Market and competitor records: founder-supplied, linked individually above when provided.',
+        '- No independent empirical forecast-accuracy claims are made in this report.',
+        '- Before investing: verify demand with customers, confirm supplier/rent quotes, test price assumptions and inspect cash-timing constraints.',
+        '', f'**Model proof hash:** `{digest({"case":case.model_dump(mode="json"),"shock":shock.model_dump(mode="json"),"seed":seed,"runs":runs,"model_version":MODEL_VERSION})}`',
+        ''])
+    return '\n'.join(lines)

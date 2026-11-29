@@ -1,6 +1,6 @@
 # VentureTwin — Startup Decision War Room
 
-**Clash of Commits · PS-FIN-02 · Core implementation alpha 0.1.0**
+**Clash of Commits · PS-FIN-02 · Core implementation alpha 0.2.0**
 
 > **Build status:** The Python financial/simulation backend and the **dependency-free, FastAPI-served browser interface** are working and independently smoke-tested. This is **NOT** a finished Core stable release and contains unverified market assumptions. Do not claim it predicts startup success or reproduces real customer behavior.
 
@@ -18,7 +18,7 @@ cd C:\clashofcommits\fin02-twinventure
 .\scripts\start.ps1
 ```
 
-Open **http://127.0.0.1:8000/** for the real working app. API explorer: **http://127.0.0.1:8000/docs**. No Node packages, cloud account, or LLM key are necessary for this working offline demo.
+Open **http://127.0.0.1:8000/** for the original War Room and **http://127.0.0.1:8000/advanced** for the new Evidence, Operations, Decision Assistant and Benchmarks workspace. API explorer: **http://127.0.0.1:8000/docs**. No Node packages, cloud account, or LLM key are necessary for this working offline demo.
 
 If script execution is restricted, run `powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1` and similarly `start.ps1` (only after reviewing these local scripts).
 
@@ -67,6 +67,10 @@ FastAPI + Pydantic
     └─ hashed decision certificate and model replay
     ↓
 SQLite immutable runs/evidence-revision snapshots, local offline
+    ├─ manually sourced competitor/evidence ledger with source and unit checks
+    ├─ separate inventory/credit/receivables cash-timing sidecar
+    ├─ restricted financial decision assistant invoking actual Python tools
+    └─ expanded provenance-aware reporting
 
 Next.js/TypeScript UI source exists at apps/web (not yet build-verified)
 ```
@@ -75,7 +79,7 @@ Next.js/TypeScript UI source exists at apps/web (not yet build-verified)
 
 ## GitHub
 
-Connected GitHub account: **`MysteryMindz`**. The authoring environment could read its repository list but **could not create a new repository or write to your Windows filesystem**. Nothing in this package has been pushed to GitHub automatically.
+Connected GitHub account: **`MysteryMindz`**. The authoring environment could read its repository list but **could not create a new repository or write to your Windows filesystem**. The GitHub repository now exists. Verify the current branch/PR in GitHub before assuming source synchronization has completed; the original remote main initially contained only a starter README.
 
 Create **a new EMPTY repo** `MysteryMindz/fin02-twinventure` at https://github.com/new, then run:
 
@@ -111,3 +115,15 @@ Start Codex in `C:\clashofcommits\fin02-twinventure`. Read `AGENTS.md` then `doc
 ## Licensing and financial caution
 
 Code: MIT (see LICENSE). Slide template and its original artwork are third-party organizer assets and are **not** relicensed under MIT. APIs, datasets and model weights have their own terms. This project is decision-support software and does not give investment, tax or legal advice.
+
+## Core Alpha 0.2.0 additions
+
+- `/advanced`: real working-capital, supplier lead/credit, stockout, evidence ledger, source-aware competitor, and restricted decision assistant UI. Inputs and output are labeled conditional on assumptions.
+- `POST /api/v1/finance/working-capital`: separate deterministic inventory/payment-timing projection with limitations; **not yet included in Monte Carlo simulations**.
+- `POST /api/v1/market/evidence-review`: founder-entered sourced competitor comparisons, conflicting data detection and coverage ledger hash. No external source authenticity implied.
+- `POST /api/v1/evidence/apply-record`: explicit unit-checked observed-record update, preserved version and source digest.
+- `POST /api/v1/copilot/ask`: deterministic restricted tool router (not a broad autonomous LLM).
+- `/api/v1/reports`: expanded month-by-month and conditional uncertainty report with optional market and operations evidence sections.
+- 29 backend tests and 6 independent synthetic checks verified in authoring environment. Advanced Chromium smoke test did not finish and is not marked passed.
+
+**Security note:** Current GitHub repository was observed as **public**. Do not push proprietary data, customer transactions, credentials or real private pilot CSVs.

@@ -15,6 +15,10 @@ from .proof import create_proof, verify_proof
 from .storage import save_run, get_run, save_revision
 from .ai import draft as ai_draft
 from .insights import scenarios, pricing, risks, lineage
+from .market_evidence import MarketReview, review_market, EvidenceSelection, apply_source_record
+from .working_capital import WorkingCapitalPlan, project_working_capital
+from .copilot import CopilotQuestion, ask as copilot_ask
+from .reporting import render_report
 
 app=FastAPI(title="VentureTwin — Startup Decision War Room",version=MODEL_VERSION,description="Evidence-aware startup model. Model outputs are conditional, not calibrated startup success probabilities.")
 app.add_middleware(CORSMiddleware,allow_origins=['http://localhost:3000','http://127.0.0.1:3000'],allow_credentials=False,allow_methods=['GET','POST'],allow_headers=['*'])
@@ -48,11 +52,17 @@ class PriorityRequest(BaseModel):case:BusinessCase
 class ReportRequest(BaseModel):
     case:BusinessCase
     shock:Shock=Field(default_factory=Shock)
+    market:MarketReview|None=None
+    operations:WorkingCapitalPlan|None=None
     seed:int=Field(default=42,ge=0,le=2**32-1)
     runs:int=Field(default=1000,ge=100,le=20000)
 
     @model_validator(mode="after")
     def bounded_work(self):
+        if self.market is not None and self.market.case != self.case:
+            raise ValueError("Market evidence report must use the same case")
+        if self.operations is not None and self.operations.case != self.case:
+            raise ValueError("Operations report must use the same case")
         if self.runs * self.case.months > 1_000_000:
             raise ValueError("Report workload limit: at most 1,000,000 path-months per request")
         return self
@@ -93,6 +103,27 @@ def market(req:MarketRequest):
         return {'status':'ok','records':records,'source_type':'openstreetmap','license':'ODbL; attribution and usage rules apply','location':req.location}
     except Exception as e:
         return {'status':'provider_unavailable','records':[],'message':'Public lookup unavailable; supply verified manual competitors.','error_type':type(e).__name__}
+
+@app.post('/api/v1/market/evidence-review')
+def market_evidence_review(req:MarketReview):
+    return review_market(req)
+
+@app.post('/api/v1/evidence/apply-record')
+def evidence_apply_record(req:EvidenceSelection):
+    try:
+        outcome=apply_source_record(req)
+    except ValueError as exc:
+        raise HTTPException(status_code=422,detail=str(exc))
+    ident=save_revision({'old_case':req.case.model_dump(),'new_case':outcome['new_case'],'source_record':outcome['source'],'source_digest_sha256':outcome['source_digest_sha256'],'model_version':MODEL_VERSION})
+    return {'revision_id':ident,**outcome}
+
+@app.post('/api/v1/finance/working-capital')
+def working_capital(req:WorkingCapitalPlan):
+    return project_working_capital(req)
+
+@app.post('/api/v1/copilot/ask')
+def copilot_route(req:CopilotQuestion):
+    return copilot_ask(req)
 
 @app.post('/api/v1/finance/forecast')
 def forecast(req:ForecastRequest):return monthly_forecast(req.case,req.shock)
@@ -189,8 +220,7 @@ def benchmarks():
 
 @app.post('/api/v1/reports',response_class=PlainTextResponse)
 def report(req:ReportRequest):
-    f=monthly_forecast(req.case,req.shock);s=simulate(req.case,req.shock,seed=req.seed,runs=req.runs)
-    return f'''# VentureTwin: Conditional Startup Viability Report\n\n## Model limitations\nThis is illustrative decision support, not calibrated odds of startup success, legal advice, financial advice or evidence that customers exist.\n\n## Case\nName: {req.case.name}\nLocation: {req.case.location}\nInput provenance: {req.case.source_type}\n\n## Financial results\nCash after setup: INR {f['after_setup_cash']:,.2f}\nOperating profit (month 1): INR {f['monthly'][0]['operating_profit']:,.2f}\nClosing cash (month {req.case.months}): INR {f['summary']['closing_cash']:,.2f}\nBreak-even monthly units: {f['summary']['break_even_monthly_orders']}\nFirst cash shortfall month: {f['summary']['first_cash_shortfall_month']}\n\n## Model-conditional uncertainty\nSeed: {req.seed}, simulation paths: {req.runs}\nCash shortfall frequency: {s['summary']['cash_shortfall_frequency']}\nClosing cash P10/P50/P90: {s['summary']['closing_cash']}\n\n## Inputs and assumptions\n```json\n{req.case.model_dump_json(indent=2)}\n```\n\n## Stress scenario\n```json\n{req.shock.model_dump_json(indent=2)}\n```\n\n## Next step\nValidate customer demand and cost assumptions using a representative sample before committing money.\n'''
+    return render_report(req.case,req.shock,req.seed,req.runs,req.market,req.operations)
 
 # Dependency-free, same-origin offline frontend. Next.js source remains optional.
 from pathlib import Path as _Path
@@ -198,5 +228,8 @@ from fastapi.staticfiles import StaticFiles as _StaticFiles
 from fastapi.responses import FileResponse as _FileResponse
 _static_dir=_Path(__file__).resolve().parent/'static'
 app.mount('/static',_StaticFiles(directory=_static_dir),name='static')
+@app.get('/advanced',include_in_schema=False)
+def advanced_ui():return _FileResponse(_static_dir/'advanced.html')
+
 @app.get('/',include_in_schema=False)
 def index():return _FileResponse(_static_dir/'index.html')

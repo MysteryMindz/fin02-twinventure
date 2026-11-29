@@ -19,10 +19,10 @@
   "passed": 6,
   "total": 6,
   "time_ms": {
-    "baseline_plus_shock_forecasts": 0.23,
-    "monte_carlo_10000_x_12": 59.88,
-    "bounded_attack_grid": 18.15,
-    "paired_1000": 1.66
+    "baseline_plus_shock_forecasts": 0.18,
+    "monte_carlo_10000_x_12": 27.6,
+    "bounded_attack_grid": 18.09,
+    "paired_1000": 1.26
   },
   "limitations": [
     "Not a randomized user study",

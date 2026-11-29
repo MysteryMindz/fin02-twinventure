@@ -1,9 +1,9 @@
 {
-  "release": "core-alpha-0.1.0",
+  "release": "core-alpha-0.2.0",
   "model_version": "core-0.1.0",
   "stable": false,
   "scope": "Order-based small businesses only",
-  "test_snapshot": "16 backend tests + 6 independent synthetic fixture checks + browser interaction smoke",
+  "test_snapshot": "29 backend tests + 6 synthetic benchmark checks; baseline UI smoke was previously verified, advanced browser pending",
   "feature_items": [
     {
       "id": "C01",
@@ -27,19 +27,19 @@
       "id": "C04",
       "name": "Market Battlefield",
       "status": "partial",
-      "details": "Optional disabled OSM/Overpass adapter; not live-verified, no trends or real coverage evidence."
+      "details": "Founder-supplied competitors and market evidence validated with source URL/date, distance/price comparisons and conflict flags; live provider still not verified."
     },
     {
       "id": "C05",
       "name": "Assumption DNA",
       "status": "partial",
-      "details": "Computable formula-lineage endpoint and source-type labels; per-variable provenance DAG missing."
+      "details": "Formula lineage plus structured evidence ledger, source digest and explicit one-variable evidence revisions; full interactive provenance DAG still pending."
     },
     {
       "id": "C06",
       "name": "Cost Builder",
       "status": "partial",
-      "details": "Setup, fixed, variable, marketing; working capital and one-time initial stock timing not separated."
+      "details": "Base fixed/variable/setup and marketing + separate deterministic working capital, inventory purchases, receipts, financing and delayed payments; stochastic integration pending."
     },
     {
       "id": "C07",
@@ -57,7 +57,7 @@
       "id": "C09",
       "name": "Operations Lite",
       "status": "partial",
-      "details": "Staff/equipment/stock monthly caps; no queueing or replenishment delays."
+      "details": "Base staff/equipment/stock capacity limits + inventory reorder points, supplier lead and receivable/payable delays in separate deterministic sidecar; no stochastic operations integration."
     },
     {
       "id": "C10",
@@ -117,7 +117,7 @@
       "id": "C19",
       "name": "Tool-grounded AI Copilot",
       "status": "partial",
-      "details": "Optional LLM draft only, not a complete tool-using conversational copilot."
+      "details": "Restricted offline tool-grounded assistant calls real forecast/pricing/risk/reverse/scenario/priority functions; broad LLM tool planner still pending."
     },
     {
       "id": "C20",
@@ -134,8 +134,8 @@
     {
       "id": "C22",
       "name": "Viability Report",
-      "status": "partial",
-      "details": "Exported Markdown financial summary; charts, source audit and strategies not yet integrated."
+      "status": "tested_alpha",
+      "details": "Reproducible multi-section Markdown report covers monthly finance, 3 scenarios, Monte Carlo, pricing, risk and optional market/operational evidence."
     },
     {
       "id": "C23",
@@ -147,13 +147,13 @@
       "id": "C24",
       "name": "Quality & Transparency",
       "status": "partial",
-      "details": "16 automated backend tests, browser workflow and numeric benchmark; accessibility/security audits outstanding."
+      "details": "29 backend tests, 6 fixture checks, Node syntax checks; advanced browser flow and external market prediction performance still unverified."
     },
     {
       "id": "C25",
       "name": "Real Evidence Import",
       "status": "tested_alpha",
-      "details": "Strict CSV validation, Gamma-Poisson update, new case snapshot; real-data validation absent."
+      "details": "CSV pilot update and additional evidence-specific ledger revision with explicit confirmation, unit validation, source hash and immutable prior cases."
     },
     {
       "id": "C26",
@@ -171,7 +171,7 @@
       "id": "C28",
       "name": "Benchmark Harness",
       "status": "partial",
-      "details": "6 independent synthetic checks and timing, no fair market/vendor empirical baseline."
+      "details": "6 deterministic synthetic numeric checks; real vendor/user study baselines and out-of-sample calibration still absent."
     },
     {
       "id": "C29",

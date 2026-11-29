@@ -1,14 +1,20 @@
-# Codex Handoff — VentureTwin Core Alpha 0.1.0
+# Codex Handoff — VentureTwin Core Alpha 0.2.0
 
-**Repo destination:** `C:\clashofcommits\fin02-twinventure`
-**GitHub account authenticated in original Chat session:** `MysteryMindz`
-**Target new repository:** `MysteryMindz/fin02-twinventure` — **NOT CREATED OR PUSHED** by that session (the available connector could read repos but could neither create this repo nor access the Windows directory).
+**Latest source:** Current GitHub development branch `feat/venturetwin-core-alpha-0-2` once synchronized; local workspace `C:\clashofcommits\fin02-twinventure`. Never assume main or remote has the source until checked.
+
+**Latest verified progress:** 29 backend tests pass, 6 independent synthetic fixture checks pass, Python compiles and Node syntax checks pass. The existing War Room browser smoke was verified in the previous milestone; advanced browser smoke did not complete in this environment and is pending.
+
+**Implemented in this iteration:** `market_evidence.py` (user-owned source ledger, competitor distances, price comparisons, conflict detection, explicit evidence revision), `working_capital.py` (deterministic stock/reorder/lead/credit and cash-vs-profit model), `copilot.py` (restricted genuine-model tool router), `reporting.py` (reproducible detailed report) and new `/advanced` HTML/JS/CSS UI. Added `tests/test_advanced.py` and expanded CI syntax checks.
+
+**Still unverified or incomplete:** live provider research; evidence source authenticity; statistically calibrated demand; integration of working capital with Monte Carlo; full LLM tool-using assistant; customer validation experiment system; advanced operations; multi-user auth and security; Next.js compilation; empirical commercial benchmark studies.
+
+---
 
 ## Exact checkpoint
 
 A real Python + dependency-free HTML application has been written and tested. In the original authoring environment:
 
-- Backend `pytest`: 16 tests passed (also verified served static UI files and rejected overlarge strategy/report workloads).
+- Backend `pytest`: 29 tests passed (also verified served static UI files and rejected overlarge strategy/report workloads).
 - Independent numeric benchmarking: 6/6 synthetic checks passed; `docs/benchmark_results.json` records actual environment-specific timings.
 - Playwright browser exercised six navigation surfaces with the actual FastAPI TestClient as a transport shim (browser networking policy blocked localhost). Tested finance execution, 10k scenario, adversarial search, 9 rescue candidates, CSV preview/apply and proof generation/replay. Zero captured browser JS exceptions.
 - `services/api/app/static/` is the **working demo frontend** (no npm dependencies).

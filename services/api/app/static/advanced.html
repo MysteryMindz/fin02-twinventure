@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>VentureTwin · Advanced Core Lab</title><link rel="stylesheet" href="/static/advanced.css"/></head>
+<body>
+<header><div><a href="/" class="back">← VentureTwin War Room</a><div class="eyebrow">PS-FIN-02 · CORE ADVANCED MODULES</div><h1>Reality <em>Engineering Lab</em></h1><p>Trace assumptions, model cash timing, and challenge decisions with transparent evidence.</p></div><span class="status">LOCAL · MODEL-CONDITIONAL</span></header>
+<main>
+<section class="notice"><b>Trust boundary</b> — All values are synthetic or founder-entered unless supported by independent evidence. No market data is fabricated. Working-capital results are a separate deterministic model, not yet included in Monte Carlo.</section>
+<div class="tabs" role="tablist"><button data-pane="operations" class="active">▥ Operations & Cash</button><button data-pane="market">◎ Evidence & Competition</button><button data-pane="assistant">✧ Decision Assistant</button><button data-pane="checks">✓ Benchmarks</button></div>
+<section id="operations" class="pane active"><div class="grid"><article class="card"><h2>Inventory & Working Capital</h2><p>Model inventory limits, replenishment lead time, payment delays, and financing. Inputs below are editable.</p><div class="formgrid">
+<label>Initial inventory (units)<input id="initial_inventory_units" type="number" min="0" max="100000" value="2500"></label>
+<label>Reorder size (units)<input id="reorder_quantity_units" type="number" min="0" max="100000" value="2000"></label>
+<label>Reorder when inventory below<input id="reorder_point_units" type="number" min="0" max="100000" value="1500"></label>
+<label>Storage maximum (units)<input id="maximum_storage_units" type="number" min="0" max="100000" value="7000"></label>
+<label>Supplier lead (months)<input id="supplier_lead_months" type="number" min="0" max="12" value="0"></label>
+<label>Supplier credit (months)<input id="supplier_credit_months" type="number" min="0" max="12" value="0"></label>
+<label>Customer payment delay (months)<input id="customer_collection_delay_months" type="number" min="0" max="12" value="0"></label>
+<label>Loan drawdown (₹)<input id="loan_drawdown" type="number" min="0" value="0"></label>
+<label>Monthly loan interest (%)<input id="monthly_loan_interest_rate" type="number" min="0" max="25" step="0.1" value="0"></label>
+<label>Monthly principal repayment (₹)<input id="monthly_principal_payment" type="number" min="0" value="0"></label>
+</div><label class="check"><input id="inventory_already_in_setup_cost" type="checkbox"> Initial inventory already included in setup cost</label><button id="run-ops" class="primary">Run operational twin →</button></article>
+<article class="card"><h2>Cash is not the same as profit</h2><p>The operational model charges inventory when purchased, collects revenue when received, and books operating profit from fulfilled orders.</p><div id="ops-output" class="output muted">Run the model to see an actual cash trajectory.</div></article></div></section>
+<section id="market" class="pane"><div class="grid"><article class="card"><h2>Evidence Ledger</h2><p>Add traceable evidence. Public statistics require a source URL and a date. Synthetic data is not verified market evidence.</p><div class="formgrid">
+<label>Assumption<select id="ev-assumption"><option>daily_orders</option><option>price</option><option>variable_cost</option><option>fixed_cost</option><option>marketing</option><option>capital</option><option>setup_cost</option><option>price_elasticity</option><option>competitor_multiplier</option></select></label>
+<label>Numeric value<input id="ev-value" type="number" min="0" value="60"></label>
+<label>Units<input id="ev-unit" value="orders/day"></label>
+<label>Evidence type<select id="ev-kind"><option value="founder_estimate">Founder estimate</option><option value="synthetic">Synthetic</option><option value="observed">Observed by founder</option><option value="published_statistic">Published statistic</option><option value="public_listing">Public listing</option></select></label>
+<label>Source title<input id="ev-title" placeholder="e.g. pilot sales ledger"></label>
+<label>HTTPS source URL (if applicable)<input id="ev-url" placeholder="https://…"></label>
+<label>Observation date<input id="ev-date" type="date"></label>
+<label>Geographic scope<input id="ev-geo" placeholder="neighborhood / city"></label>
+</div><button id="add-evidence" class="primary">Add evidence record</button><div id="evidence-count" class="mini"></div></article>
+<article class="card"><h2>Competitor Research</h2><p>Supply sourced local business records. A map listing cannot establish sales or market share.</p><div class="formgrid">
+<label>Competitor name<input id="cp-name" placeholder="Verified name"></label>
+<label>Category<input id="cp-category" value="cafe"></label>
+<label>Source title<input id="cp-title" placeholder="Website or listing"></label>
+<label>Source URL<input id="cp-url" placeholder="https://…"></label>
+<label>Observed on<input id="cp-date" type="date"></label>
+<label>Public item price (₹, optional)<input id="cp-price" type="number" min="0" step="0.01"></label>
+<label>Latitude (optional)<input id="cp-lat" type="number" step="0.0001"></label>
+<label>Longitude (optional)<input id="cp-lon" type="number" step="0.0001"></label>
+</div><button id="add-competitor" class="secondary">Add sourced competitor</button><div id="competitor-count" class="mini"></div></article></div><article class="card wide"><div class="actions"><button class="primary" id="review-market">Review evidence coverage & competitors →</button><button class="secondary" id="export-ledger">Export evidence JSON</button><select id="record-choice" aria-label="Select evidence to apply" style="max-width:255px;margin-top:10px"></select><button class="secondary" id="apply-record">Apply selected observed record</button><button class="secondary" id="clear-ledger">Clear records</button></div><div id="market-output" class="output muted">Add records, then compute the evidence coverage and price comparison.</div></article></section>
+<section id="assistant" class="pane"><article class="card"><h2>Decision Assistant — Tool Grounded</h2><p>This offline assistant invokes real, typed financial and decision functions. It is a keyword-based fallback, not an autonomous general-purpose AI agent.</p><label>Ask about risk, demand, pricing, scenarios, or evidence<textarea id="question" rows="3">What are the biggest risks to my startup?</textarea></label><div class="actions"><button id="ask" class="primary">Ask the financial engine</button><button class="secondary" id="example-question">Use evidence-priority question</button></div><div id="answer" class="output muted">Ask a question; numerical claims will be generated by Python.</div></article></section>
+<section id="checks" class="pane"><article class="card"><h2>Reproducible Benchmark Fixtures</h2><p>Tests here verify independently expected synthetic arithmetic, not market forecast accuracy or a comparison against commercial tools.</p><button id="bench" class="primary">Run synthetic fixture checks</button><div id="bench-output" class="output muted">No benchmark requested yet.</div></article></section>
+</main><div id="toast" role="status" aria-live="polite"></div><script src="/static/advanced.js" defer></script><script src="/static/advanced_extra.js" defer></script></body></html>

@@ -1,9 +1,9 @@
-# Implementation Status — Core Alpha 0.1.0
+# Implementation Status — Core Alpha 0.2.0
 
 **Assessment:** Work-in-progress; NOT full Core release. Statuses do not imply market prediction accuracy or readiness to deploy as a public multi-user service.
 
-- `tested_alpha` features: **10**; partial capabilities: **19**; total specification IDs **29**.
-- Backend unit/integration tests: **16 passed** in this authoring environment.
+- `tested_alpha` features: **11**; partial capabilities: **18**; total specification IDs **29**.
+- Backend unit/integration tests: **29 passed** in this authoring environment.
 - Independent synthetic checks: **6/6 passed**; actual machine-specific timing in `benchmark_results.json`.
 - Browser flow checked using Playwright (same HTML+JS, FastAPI TestClient transport; local Chromium network policy blocked direct port navigation).
 - Next.js scaffold not build-verified due npm registry connectivity. The dependency-free FastAPI-served UI is the tested frontend.
@@ -15,12 +15,12 @@
 | C01 | Idea-to-model parser | partial | Offline hypothesis drafts and optional external LLM; no full financial idea extraction. |
 | C02 | Founder assumptions wizard | partial | Typed numeric input forms; incomplete guided onboarding and all-industry questions. |
 | C03 | Customer Validation Lite | partial | Customer hypotheses and evidence labels; no full measured demand funnel or interviews. |
-| C04 | Market Battlefield | partial | Optional disabled OSM/Overpass adapter; not live-verified, no trends or real coverage evidence. |
-| C05 | Assumption DNA | partial | Computable formula-lineage endpoint and source-type labels; per-variable provenance DAG missing. |
-| C06 | Cost Builder | partial | Setup, fixed, variable, marketing; working capital and one-time initial stock timing not separated. |
+| C04 | Market Battlefield | partial | Founder-supplied source/date validated competitor and evidence review; optional OSM adapter not live-verified. |
+| C05 | Assumption DNA | partial | Formula lineage, sourced evidence ledger with conflicts, and explicit record-based revisions; interactive evidence dependency DAG pending. |
+| C06 | Cost Builder | partial | Separate working-capital/inventory cash timing module adds stock purchase, receivables, payables and loan cash timing; still not part of core Monte Carlo. |
 | C07 | Pricing Studio | tested_alpha | Six-price model-based sensitivity table; customer elasticity assumed. |
 | C08 | Financial Twin Lite | tested_alpha | Monthly revenue/profit/cash, capacity-adjusted break-even and first shortfall; simplified settlement. |
-| C09 | Operations Lite | partial | Staff/equipment/stock monthly caps; no queueing or replenishment delays. |
+| C09 | Operations Lite | partial | Capacity limits plus deterministic inventory replenishment, procurement lead/credit, stockouts and collection delays; queueing/stochastic operations pending. |
 | C10 | Monte Carlo Engine | tested_alpha | 10k seeded paths, persistent shared macro shock, P10/P50/P90 and shortfall frequency. |
 | C11 | Scenario Lab | tested_alpha | Favorable, baseline, downside narrative cases and adjustable shocks. |
 | C12 | Break My Startup | tested_alpha | Bounded grid adversarial search with shock budget; no continuous optimality proof. |
@@ -30,12 +30,12 @@
 | C16 | Strategy Arena | partial | Paired Monte Carlo deltas, but no full Pareto portfolio comparison. |
 | C17 | Risk Radar | tested_alpha | Rule-based deterministic liquidity, margin, break-even, capacity and evidence risk triggers. |
 | C18 | Validation Missions | partial | Rule-derived experiment outlines; no sample planning or real experiment tracking. |
-| C19 | Tool-grounded AI Copilot | partial | Optional LLM draft only, not a complete tool-using conversational copilot. |
+| C19 | Tool-grounded AI Copilot | partial | Restricted offline grounded assistant dispatches real forecast/risk/price/scenario/reverse/priorities tools; full LLM orchestration pending. |
 | C20 | Interactive War Room | tested_alpha | Tested static browser app with true backend calls, attack/rescue and chart. |
 | C21 | Scenario Replay | partial | SQLite saved runs/retrieval; source version and strategy history schema still shallow. |
-| C22 | Viability Report | partial | Exported Markdown financial summary; charts, source audit and strategies not yet integrated. |
+| C22 | Viability Report | tested_alpha | Multi-section Markdown report with monthly forecast, scenario analysis, Monte Carlo, risks, pricing, priorities and optional source/cash-timing sections. |
 | C23 | Offline Demo Fixture | tested_alpha | Fully working offline synthetic coffee-kiosk demo without cloud/Node. |
-| C24 | Quality & Transparency | partial | 16 automated backend tests, browser workflow and numeric benchmark; accessibility/security audits outstanding. |
+| C24 | Quality & Transparency | partial | 29 automated backend tests, prior browser workflow and numeric benchmarks; advanced browser and accessibility/security audits outstanding. |
 | C25 | Real Evidence Import | tested_alpha | Strict CSV validation, Gamma-Poisson update, new case snapshot; real-data validation absent. |
 | C26 | Decision Proof Certificate | tested_alpha | SHA-256 digest and recomputation verification; not cryptographic source authentication. |
 | C27 | Judge Challenge Mode | partial | Unscripted shock search, six controls and seed; persistent challenge event log and goals partial. |

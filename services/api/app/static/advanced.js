@@ -1,0 +1,52 @@
+'use strict';
+const API='/api/v1';
+const $=id=>document.getElementById(id);
+const today=new Date().toLocaleDateString('en-CA');
+$('ev-date').value=today;$('cp-date').value=today;
+let c={};let evidence=[],competitors=[];
+const DEFAULT={name:'Coffee Kiosk (Synthetic Demo)',archetype:'order_based',location:'Chennai, India (hypothetical)',capital:400000,setup_cost:250000,daily_orders:60,operating_days:26,price:120,reference_price:120,variable_cost:50,fixed_cost:80000,marketing:15000,reference_marketing:15000,source_type:'synthetic'};
+try{c={...DEFAULT,...JSON.parse(sessionStorage.getItem('vt-case')||'{}')};}catch{c={...DEFAULT};}
+try{const saved=JSON.parse(sessionStorage.getItem('vt-ledger')||'{}');evidence=saved.evidence||[];competitors=saved.competitors||[];}catch{}
+const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n||0);
+const number=n=>new Intl.NumberFormat('en-IN',{maximumFractionDigits:2}).format(n||0);
+const el=(tag,content,cls)=>{let x=document.createElement(tag);if(content!==undefined)x.textContent=String(content);if(cls)x.className=cls;return x};
+const status=(msg)=>{let t=$('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>{t.style.display='none'},5000)};
+async function post(path,obj){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});if(!r.ok){let msg;try{msg=JSON.stringify((await r.json()).detail)}catch{msg=await r.text()}throw Error(`${r.status}: ${msg}`)}return r.json()}
+function withAction(fn){return async()=>{try{await fn()}catch(e){status(e.message||String(e))}}}
+function metric(label,val,cls=''){const d=el('div',undefined,'metric');d.append(el('small',label),el('b',val,cls));return d}
+function table(rows,columns){const wrap=el('div',undefined,'tablewrap'),t=el('table'),head=el('thead'),tr=el('tr');columns.forEach(x=>tr.append(el('th',x[0])));head.append(tr);t.append(head);let body=el('tbody');rows.forEach(r=>{let line=el('tr');columns.forEach(([_,key])=>line.append(el('td',typeof key==='function'?key(r):r[key]??'—')));body.append(line)});t.append(body);wrap.append(t);return wrap}
+function saveLedger(){sessionStorage.setItem('vt-ledger',JSON.stringify({evidence,competitors}));$('evidence-count').textContent=`${evidence.length} evidence records`; $('competitor-count').textContent=`${competitors.length} competitor records`}
+saveLedger();
+document.querySelectorAll('[data-pane]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-pane]').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('active',x.id===btn.dataset.pane))}));
+$('run-ops').addEventListener('click',withAction(async()=>{
+  const keys=['initial_inventory_units','reorder_quantity_units','reorder_point_units','maximum_storage_units','supplier_lead_months','supplier_credit_months','customer_collection_delay_months','loan_drawdown','monthly_loan_interest_rate','monthly_principal_payment'];
+  const p={case:c};for(const key of keys)p[key]=Number($(key).value);p.monthly_loan_interest_rate/=100;
+  p.inventory_already_in_setup_cost=$('inventory_already_in_setup_cost').checked;
+  const result=await post('/finance/working-capital',p);
+  const o=$('ops-output');o.textContent='';o.classList.remove('muted');const m=el('div',undefined,'metrics');
+  m.append(metric('Closing cash',money(result.summary.closing_cash)),metric('Minimum cash',money(result.summary.minimum_cash),result.summary.minimum_cash<0?'bad':'good'),metric('Unmet orders',number(result.summary.total_lost_orders),'warn'),metric('Uncollected sales',money(result.summary.uncollected_revenue)));o.append(m);
+  o.append(table(result.monthly,[['Month','month'],['Demand','demand'],['Sold','orders'],['Inventory end','inventory_end'],['Purchased','inventory_ordered'],['Revenue booked',r=>money(r.revenue_booked)],['Cash collected',r=>money(r.customer_cash_collected)],['Operating profit',r=>money(r.operating_profit)],['Closing cash',r=>money(r.closing_cash)]]));
+  o.append(el('p',result.scope+' • '+result.caveats.join(' '),'mini'));status('Operational cash model recalculated.');
+}));
+$('add-evidence').addEventListener('click',withAction(async()=>{
+  const entry={assumption:$('ev-assumption').value,value:Number($('ev-value').value),unit:$('ev-unit').value,kind:$('ev-kind').value,source_title:$('ev-title').value,source_url:$('ev-url').value||null,observed_on:$('ev-date').value||null,geography:$('ev-geo').value};
+  await post('/market/evidence-review',{case:c,evidence:[entry]});evidence.push(entry);saveLedger();status('Evidence record added with validated provenance.');
+}));
+$('add-competitor').addEventListener('click',withAction(async()=>{
+  const entry={name:$('cp-name').value,category:$('cp-category').value,source_title:$('cp-title').value,source_url:$('cp-url').value,observed_on:$('cp-date').value,public_price:$('cp-price').value?Number($('cp-price').value):null,latitude:$('cp-lat').value?Number($('cp-lat').value):null,longitude:$('cp-lon').value?Number($('cp-lon').value):null};
+  await post('/market/evidence-review',{case:c,competitors:[entry]});competitors.push(entry);saveLedger();status('Sourced competitor record added.');
+}));
+$('review-market').addEventListener('click',withAction(async()=>{
+  const r=await post('/market/evidence-review',{case:c,evidence,competitors});const o=$('market-output');o.textContent='';o.classList.remove('muted');
+  o.append(el('p',`Review ledger SHA-256: ${r.ledger_sha256}`));
+  const m=el('div',undefined,'metrics');m.append(metric('Evidence records',r.evidence_count),metric('Sourced competitors',r.competitor_count),metric('Assumptions still unverified',r.unverified_assumptions.length,'warn'),metric('Conflicting observations',r.conflicts.length,r.conflicts.length?'bad':'good'));o.append(m);
+  o.append(el('h3','Evidence coverage'));o.append(table(Object.entries(r.assumption_coverage).map(([name,v])=>({name,...v})),[['Assumption','name'],['Model input',x=>number(x.model_value)],['Records','records'],['Measured source?',x=>x.has_observed_or_published?'Yes':'No']]));
+  if(r.competitors.length){o.append(el('h3','Founder-sourced competitors'));o.append(table(r.competitors,[['Name','name'],['Category','category'],['Listed price',x=>x.public_price==null?'Unknown':money(x.public_price)],['Price vs us',x=>x.price_difference_pct==null?'Unknown':x.price_difference_pct+'%'],['Source','source_url']]));}
+  if(r.conflicts.length)o.append(el('p',`Conflicting records: ${r.conflicts.map(x=>x.assumption).join(', ')}. Review before using.`, 'warn'));
+  o.append(el('p',r.interpretation,'mini'));status('Review calculated without inventing observations.');
+}));
+$('clear-ledger').addEventListener('click',()=>{if(!confirm('Clear this session’s evidence and competitor records?'))return;evidence=[];competitors=[];saveLedger();$('market-output').textContent='Ledger cleared locally.'});
+$('export-ledger').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({case:c,evidence,competitors},null,2)],{type:'application/json'}),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='venturetwin-evidence-ledger.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),500)});
+$('example-question').addEventListener('click',()=>{$('question').value='What should I validate before investing money?'});
+$('ask').addEventListener('click',withAction(async()=>{const r=await post('/copilot/ask',{case:c,question:$('question').value});const o=$('answer');o.textContent='';o.classList.remove('muted');o.append(el('p',r.answer),el('p',`Tools invoked: ${r.tools_called.join(', ')}; mode: ${r.mode}`,'mini'),el('p',r.limitations,'warn'))}));
+$('bench').addEventListener('click',withAction(async()=>{const r=await fetch(API+'/evaluation/benchmarks');if(!r.ok)throw Error('Benchmark endpoint unavailable');const data=await r.json();const o=$('bench-output');o.textContent='';o.classList.remove('muted');o.append(table(data.evaluations,[['Fixture','name'],['Expected','expected'],['Observed','observed'],['Pass',x=>x.pass?'PASS':'FAIL']]));o.append(el('p',data.note,'mini'))}));
