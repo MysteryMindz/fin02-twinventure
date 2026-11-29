@@ -6,6 +6,15 @@ The public service is [venturetwin-demo.onrender.com](https://venturetwin-demo.o
 
 After deploying the latest `main`, compare `/health` `source_revision` with the deployed Git commit. The field is the validated 40-character `RENDER_GIT_COMMIT` supplied by Render; `null` means the revision cannot be established from this endpoint. Then rerun the cross-session saved-run check and the full judge journey before calling the live release verified.
 
+From the repository root, run the synthetic external check after each deploy:
+
+~~~powershell
+$revision = git rev-parse HEAD
+.\.venv\Scripts\python.exe scripts\verify_public_deploy.py https://venturetwin-demo.onrender.com/ --revision $revision
+~~~
+
+It checks the exact revision, served JavaScript, public routes, and whether a separate session is denied access to a synthetic saved run. A failed check means the public release is not verified. The script does not establish business-model accuracy or production-grade authentication.
+
 ## Recommended: Render Blueprint
 
 The main user interface is served **from FastAPI itself**. Deploy the single service defined in the repository-root [`render.yaml`](../render.yaml). Do **not** deploy the optional, unverified Next.js source as the official product interface.
