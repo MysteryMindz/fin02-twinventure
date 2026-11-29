@@ -49,6 +49,7 @@ async function state(page, expression) {
     }));
     assert(firstView.heroTop < firstView.wizardTop, 'Product story and demo action must precede the setup wizard');
     assert(await page.$('[data-wizard-step="0"]'), 'Founder Wizard did not render');
+    assert((await state(page, () => document.querySelector('.release-scope')?.innerText || '')).includes('ULTIMATE ROADMAP'), 'Live Core scope is not visible');
 
     const idea = 'Synthetic coffee kiosk: ₹450000 starting capital, ₹240000 setup cost, 62 orders per day at ₹125 per order.';
     await setField(page, '#ideaText', idea);
@@ -84,6 +85,7 @@ async function state(page, expression) {
     assert(simulationRuns.includes(10000), 'Browser never requested 10,000 simulation paths');
     assert.equal(baseline.case.daily_orders, 62);
     assert(baseline.runId && baseline.visible.includes('Revenue') && baseline.visible.includes('Break-even'));
+    assert(await page.$('.journey-next [data-action="openWarRoom"]'), 'Forecast did not guide the judge to the War Room');
     console.log('forecast', JSON.stringify({revenue: baseline.revenue, profit: baseline.profit, cash: baseline.cash, ms: timings.forecast_10000_ms}));
 
     await page.click('[data-tab="warroom"]');
@@ -94,11 +96,13 @@ async function state(page, expression) {
     const stressed = await state(page, () => ({cash: S.finance.summary.closing_cash, month: S.autopsy.summary?.first_cash_shortfall_month, visible: document.querySelector('main').innerText}));
     assert.notEqual(stressed.cash, baseline.cash, 'Attack did not change modeled cash');
     assert(stressed.visible.includes('Failure') || stressed.visible.includes('Autopsy'), 'Failure explanation not visible');
+    assert(await page.$('.journey-next [data-action="rescue"]'), 'Attack did not guide the judge to rescue');
     const rescueStart = Date.now();
     await page.click('[data-action="rescue"]');
     await page.waitForFunction(() => !!S.rescue && !busy, {timeout: 120000});
     timings.rescue_ms = Date.now() - rescueStart;
     assert(await page.$('.frontier-panel'), 'Costed rescue trade-offs not visible');
+    assert(await page.$('.journey-next [data-action="openEvidence"]'), 'Rescue did not guide the judge to evidence');
 
     await page.click('[data-tab="proof"]');
     await page.click('[data-action="replay"]');
@@ -113,6 +117,7 @@ async function state(page, expression) {
     const afterEvidence = await state(page, () => S.case.daily_orders);
     assert.notEqual(afterEvidence, beforeEvidence, 'Synthetic pilot did not revise demand');
     assert.equal(await state(page, () => S.finance), null, 'Evidence retained stale forecast');
+    assert(await page.$('.journey-next [data-action="openProof"]'), 'Evidence did not guide the judge to proof');
 
     await page.click('[data-tab="proof"]');
     await page.click('[data-action="proof"]');
