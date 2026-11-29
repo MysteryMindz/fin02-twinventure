@@ -40,18 +40,30 @@ def reverse(c: BusinessCase, shock: Shock, target_cash=0, by_month=12):
     def evaluate(daily):
         v=monthly_forecast(c.model_copy(update={'daily_orders':daily}),shock)
         return v['monthly'][by_month-1]['closing_cash']
-    high=capacity*20+100
+    # Demand is a nonnegative BusinessCase input bounded at 10 million/day.
+    # Check zero demand first: additional orders can *lose* money when
+    # procurement exceeds sales price, so cash is not always increasing.
     low=0.0
+    zero_cash=evaluate(low)
+    if zero_cash >= target_cash:
+        return {"feasible":True,"minimum_modeled_daily_demand":0.0,"minimum_whole_daily_orders":0,"capacity_per_day":round(capacity,3),"target_cash":target_cash,"by_month":by_month,"cash_at_solution":zero_cash,"residual_cash":round(zero_cash-target_cash,2),"method":"zero-demand boundary verified against finance model","note":"No modeled sales are required to meet this cash target; not a demand forecast."}
+    high=min(10_000_000.0,capacity*20+100)
     max_result=evaluate(high)
-    if max_result < target_cash-0.01:
-        return {"feasible":False,"reason":"Even maximum operational capacity cannot meet the cash target", "capacity_per_day":round(capacity,3),"maximum_achievable_cash":max_result,"target_cash":target_cash,"by_month":by_month}
+    if max_result < target_cash:
+        return {"feasible":False,"reason":"No feasible nonnegative demand within the tested operational and input bounds reaches the cash target", "capacity_per_day":round(capacity,3),"maximum_achievable_cash":max(zero_cash,max_result),"target_cash":target_cash,"by_month":by_month}
     for _ in range(56):
         mid=(low+high)/2
         if evaluate(mid)>=target_cash: high=mid
         else: low=mid
     required=high
-    # Demand can exceed fulfilment capacity; if high>=capacity, capacity is limiting.
-    return {"feasible":True,"minimum_modeled_daily_demand":round(required,3),"minimum_whole_daily_orders":ceil(required-1e-8),"capacity_per_day":round(capacity,3),"target_cash":target_cash,"by_month":by_month,"cash_at_solution":evaluate(high),"method":"monotonic bisection over nonnegative daily-demand input","note":"This is required assumed demand, not evidence that the customers exist."}
+    # Round upward at display precision, then recompute the actual finance
+    # kernel: nearest rounding can otherwise turn a feasible answer into one
+    # whose cash is just below the promised target.
+    display_daily=ceil(required*1000)/1000
+    display_cash=evaluate(display_daily)
+    if display_cash < target_cash:
+        return {"feasible":False,"reason":"Displayed demand precision cannot satisfy the cash target", "capacity_per_day":round(capacity,3),"maximum_achievable_cash":display_cash,"target_cash":target_cash,"by_month":by_month}
+    return {"feasible":True,"minimum_modeled_daily_demand":display_daily,"minimum_whole_daily_orders":ceil(required-1e-8),"capacity_per_day":round(capacity,3),"target_cash":target_cash,"by_month":by_month,"cash_at_solution":display_cash,"residual_cash":round(display_cash-target_cash,2),"method":"bounded monotonic bisection with upward rounding and model substitution","note":"This is required assumed demand, not evidence that the customers exist."}
 
 
 def rescue(c: BusinessCase, shock: Shock, seed=42, runs=1000,max_upfront_spend=25000,minimum_cash_target=0):
@@ -76,7 +88,16 @@ def rescue(c: BusinessCase, shock: Shock, seed=42, runs=1000,max_upfront_spend=2
         paired=paired_cash_delta(c,altered,shock,seed,runs)
         reviewed.append({"name":label,"upfront_cost":cost,"assumptions":warning,"changes":changes,"forecast_closing_cash":f['summary']['closing_cash'],"first_shortfall":f['summary']['first_cash_shortfall_month'],"cash_target_met":f['summary']['minimum_cash']>=minimum_cash_target,"paired":paired})
     reviewed.sort(key=lambda x:(-int(x['cash_target_met']),-x['paired']['mean_improvement']))
-    return {"model_version":MODEL_VERSION,"baseline":{"closing_cash":base['summary']['closing_cash'],"minimum_cash":base['summary']['minimum_cash'],"first_shortfall":base['summary']['first_cash_shortfall_month']},"seed":seed,"runs":runs,"evaluated":len(reviewed),"status":"feasible_candidate_found" if any(x['cash_target_met'] for x in reviewed) else "no_feasible_rescue_within_actions_and_budget", "candidates":reviewed,"disclaimer":"Pre-launch single/paired action search. Savings, elasticities and supply alternatives must be validated; an apparent model rescue is not proof of feasibility."}
+    # This is a limited, three-objective non-dominated comparison of the
+    # actually evaluated catalog, not a continuously optimized Pareto surface.
+    def metrics(item):
+        return (item['upfront_cost'], item['paired']['changed_cash_shortfall_frequency'], -item['forecast_closing_cash'])
+    frontier=[]
+    for candidate in reviewed:
+        current=metrics(candidate)
+        if not any(all(a<=b for a,b in zip(metrics(other),current)) and metrics(other)!=current for other in reviewed):
+            frontier.append(candidate)
+    return {"search_scope":"finite_prelaunch_candidate_catalog","pareto_frontier":frontier,"frontier_objectives":["minimize_upfront_cost","minimize_paired_cash_shortfall_frequency","maximize_deterministic_closing_cash"],"model_version":MODEL_VERSION,"baseline":{"closing_cash":base['summary']['closing_cash'],"minimum_cash":base['summary']['minimum_cash'],"first_shortfall":base['summary']['first_cash_shortfall_month']},"seed":seed,"runs":runs,"evaluated":len(reviewed),"status":"feasible_candidate_found" if any(x['cash_target_met'] for x in reviewed) else "no_feasible_rescue_within_actions_and_budget", "candidates":reviewed,"disclaimer":"Pre-launch single/paired action search. Savings, elasticities and supply alternatives must be validated; an apparent model rescue is not proof of feasibility."}
 
 
 def priorities(c: BusinessCase):
