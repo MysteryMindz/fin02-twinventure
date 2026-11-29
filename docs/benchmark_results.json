@@ -1,0 +1,33 @@
+{
+  "date": "measured_when_script_ran",
+  "system": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "processor": ""
+  },
+  "model_version": "core-0.1.0",
+  "cases": "synthetic illustrative only",
+  "runs": 10000,
+  "assertions": {
+    "independent_baseline_arithmetic": true,
+    "independent_shock_arithmetic": true,
+    "seeded_replay_identity": true,
+    "identical_paired_delta_zero": true,
+    "attack_respects_bounds": true,
+    "quantile_order": true
+  },
+  "passed": 6,
+  "total": 6,
+  "time_ms": {
+    "baseline_plus_shock_forecasts": 0.23,
+    "monte_carlo_10000_x_12": 59.88,
+    "bounded_attack_grid": 18.15,
+    "paired_1000": 1.66
+  },
+  "limitations": [
+    "Not a randomized user study",
+    "No calibration against observed startup outcomes",
+    "Runtimes depend on local CPU and software versions",
+    "No commercial vendor comparison has been performed"
+  ]
+}

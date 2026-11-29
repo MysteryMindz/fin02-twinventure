@@ -1,0 +1,94 @@
+"""Search, explain, compare and prioritize decisions against the financial model."""
+from __future__ import annotations
+from itertools import product
+from math import ceil
+from .models import BusinessCase, Shock, MODEL_VERSION
+from .engine import monthly_forecast
+from .simulation import simulate, paired_cash_delta
+
+
+def attack(c: BusinessCase, max_demand_drop=.40, max_competitor_pressure=.30, max_supply_increase=.30, shock_budget=1.5, grid_steps=7):
+    # A shared normalized shock budget prevents combining every extreme independently.
+    best=None; n=0
+    for a,b,d in product(range(grid_steps),repeat=3):
+        x=a/(grid_steps-1); y=b/(grid_steps-1); z=d/(grid_steps-1)
+        if x+y+z > shock_budget+1e-12: continue
+        shock=Shock(demand_drop=x*max_demand_drop,competitor_pressure=y*max_competitor_pressure,supply_increase=z*max_supply_increase)
+        result=monthly_forecast(c,shock)
+        n+=1
+        minimum=result['summary']['minimum_cash']
+        closing=result['summary']['closing_cash']
+        score=(minimum,closing)
+        if best is None or score < best['score']:
+            best={'score':score,'shock':shock,'result':result}
+    if best is None: raise ValueError('No shock combination is feasible')
+    br=best['result']
+    return {"model_version":MODEL_VERSION,"status":"failure_found" if br['summary']['first_cash_shortfall_month'] is not None else "no_cash_failure_found_within_bounds", "evaluated_candidates":n,"search_method":"exhaustive normalized grid under sum-of-fractions budget","shock_budget":shock_budget,"objective":"minimize lowest cash balance; tie-breaker closing cash", "worst_feasible_shock":best['shock'].model_dump(),"lowest_cash":br['summary']['minimum_cash'],"first_cash_shortfall_month":br['summary']['first_cash_shortfall_month'],"closing_cash":br['summary']['closing_cash'],"constraints":{"maximum_demand_drop":max_demand_drop,"maximum_competitor_pressure":max_competitor_pressure,"maximum_supply_increase":max_supply_increase},"disclaimer":"Bounded hypothetical stress test, not a market forecast or likelihood."}
+
+
+def autopsy(c: BusinessCase, shock: Shock):
+    base=monthly_forecast(c,Shock()); changed=monthly_forecast(c,shock)
+    b=base['monthly'][-1]; a=changed['monthly'][-1]
+    s=changed['summary']
+    price_effect= c.price-c.variable_cost
+    return {"model_version":MODEL_VERSION,"event":"cash_shortfall" if s['first_cash_shortfall_month'] is not None else "stress_without_cash_shortfall", "first_cash_shortfall_month":s['first_cash_shortfall_month'],"formula":"demand -> min(capacity, demand) -> revenue - variable costs - fixed costs - marketing -> cumulative closing cash", "stages":[{"variable":"modeled_monthly_demand","before":b['demand'],"after":a['demand'],"delta":round(a['demand']-b['demand'],2),"origin":"shock + assumed demand response"},{"variable":"fulfilled_orders","before":b['orders'],"after":a['orders'],"delta":round(a['orders']-b['orders'],2),"origin":"min(demand, staff, equipment, stock)"},{"variable":"operating_profit","before":b['operating_profit'],"after":a['operating_profit'],"delta":round(a['operating_profit']-b['operating_profit'],2),"origin":"revenue - fulfilled*cost - fixed - marketing"},{"variable":"closing_cash","before":b['closing_cash'],"after":a['closing_cash'],"delta":round(a['closing_cash']-b['closing_cash'],2),"origin":"initial capital - setup + cumulative cash operating profit"}],"unit_contribution_baseline":round(price_effect,2),"assumptions":["Price elasticity, competitor responses and uncertainty ranges are inputs, not established causal relationships.","Changes after the month shown may be different if shock duration is shorter than the horizon."]}
+
+
+def reverse(c: BusinessCase, shock: Shock, target_cash=0, by_month=12):
+    if by_month>c.months: raise ValueError('by_month exceeds forecast horizon')
+    capacity=min(c.capacity_per_day,c.staff_capacity_per_day,c.stock_limit_per_month/c.operating_days if c.operating_days else 0)
+    def evaluate(daily):
+        v=monthly_forecast(c.model_copy(update={'daily_orders':daily}),shock)
+        return v['monthly'][by_month-1]['closing_cash']
+    high=capacity*20+100
+    low=0.0
+    max_result=evaluate(high)
+    if max_result < target_cash-0.01:
+        return {"feasible":False,"reason":"Even maximum operational capacity cannot meet the cash target", "capacity_per_day":round(capacity,3),"maximum_achievable_cash":max_result,"target_cash":target_cash,"by_month":by_month}
+    for _ in range(56):
+        mid=(low+high)/2
+        if evaluate(mid)>=target_cash: high=mid
+        else: low=mid
+    required=high
+    # Demand can exceed fulfilment capacity; if high>=capacity, capacity is limiting.
+    return {"feasible":True,"minimum_modeled_daily_demand":round(required,3),"minimum_whole_daily_orders":ceil(required-1e-8),"capacity_per_day":round(capacity,3),"target_cash":target_cash,"by_month":by_month,"cash_at_solution":evaluate(high),"method":"monotonic bisection over nonnegative daily-demand input","note":"This is required assumed demand, not evidence that the customers exist."}
+
+
+def rescue(c: BusinessCase, shock: Shock, seed=42, runs=1000,max_upfront_spend=25000,minimum_cash_target=0):
+    # Pre-launch interventions; price response uses the same reference price; impacts are not real-world validated.
+    options=[
+       ('Price +5%',{'price':c.price*1.05},0,'Unverified price-elasticity assumption'),
+       ('Price +10%',{'price':c.price*1.10},0,'Unverified price-elasticity assumption'),
+       ('Marketing -20%',{'marketing':c.marketing*.8},0,'Could reduce awareness; assumed marketing-response curve'),
+       ('Marketing +20%',{'marketing':c.marketing*1.2},0,'Requires incremental ongoing spend'),
+       ('Fixed cost -10%',{'fixed_cost':c.fixed_cost*.9},5000,'Requires verified contract/vendor changes'),
+       ('Fixed cost -20%',{'fixed_cost':c.fixed_cost*.8},10000,'Requires verified expense reduction'),
+       ('Supply cost -10%',{'variable_cost':c.variable_cost*.9},8000,'Requires verified alternative supplier'),
+       ('Capacity +25%',{'capacity_per_day':c.capacity_per_day*1.25},18000,'Expansion must be feasible; other bottlenecks may persist'),
+       ('Fixed -10% and supply -10%',{'fixed_cost':c.fixed_cost*.9,'variable_cost':c.variable_cost*.9},16000,'Both cost reductions must be independently feasible'),
+    ]
+    base=monthly_forecast(c,shock)
+    reviewed=[]
+    for label,changes,cost,warning in options:
+        if cost>max_upfront_spend:continue
+        altered=c.model_copy(update={**changes,'setup_cost':c.setup_cost+cost})
+        f=monthly_forecast(altered,shock)
+        paired=paired_cash_delta(c,altered,shock,seed,runs)
+        reviewed.append({"name":label,"upfront_cost":cost,"assumptions":warning,"changes":changes,"forecast_closing_cash":f['summary']['closing_cash'],"first_shortfall":f['summary']['first_cash_shortfall_month'],"cash_target_met":f['summary']['minimum_cash']>=minimum_cash_target,"paired":paired})
+    reviewed.sort(key=lambda x:(-int(x['cash_target_met']),-x['paired']['mean_improvement']))
+    return {"model_version":MODEL_VERSION,"baseline":{"closing_cash":base['summary']['closing_cash'],"minimum_cash":base['summary']['minimum_cash'],"first_shortfall":base['summary']['first_cash_shortfall_month']},"seed":seed,"runs":runs,"evaluated":len(reviewed),"status":"feasible_candidate_found" if any(x['cash_target_met'] for x in reviewed) else "no_feasible_rescue_within_actions_and_budget", "candidates":reviewed,"disclaimer":"Pre-launch single/paired action search. Savings, elasticities and supply alternatives must be validated; an apparent model rescue is not proof of feasibility."}
+
+
+def priorities(c: BusinessCase):
+    baseline=monthly_forecast(c)
+    baseline_safe=baseline['summary']['minimum_cash']>=0
+    specs=[('daily_orders','Demand',max(1,c.daily_orders*.35),2500,'Pilot daily order test'),('price_elasticity','Price elasticity',max(.05,c.price_elasticity*.5),3000,'Small pricing experiment'),('variable_cost','Unit supply costs',max(1,c.variable_cost*.25),500,'Request multiple supplier quotations'),('fixed_cost','Fixed expenses',max(1,c.fixed_cost*.2),500,'Verify rent and recurring contracts'),('competitor_multiplier','Competitor pressure',max(.05,c.competitor_multiplier*.25),1800,'Local competitor price audit'),('marketing_strength','Marketing response',max(.05,c.marketing_strength*.5),2500,'A/B marketing test')]
+    out=[]
+    for field,label,width,cost,experiment in specs:
+        value=float(getattr(c,field)); lo=max(0,value-width); hi=value+width
+        results=[monthly_forecast(c.model_copy(update={field:v}))['summary']['minimum_cash'] for v in (lo,hi)]
+        flip_count=sum(int((r>=0)!=baseline_safe) for r in results)
+        impact=abs(results[1]-results[0]); priority=round((1+2*flip_count)*impact/(1000+cost),3)
+        out.append({"assumption":field,"label":label,"tested_values":[round(lo,4),round(hi,4)],"minimum_cash_range":[round(r,2) for r in results],"decision_flip_samples":flip_count,"priority_heuristic":priority,"experiment":experiment,"estimated_experiment_budget":cost})
+    out.sort(key=lambda x:-x['priority_heuristic'])
+    return {"model_version":MODEL_VERSION,"method":"cash sensitivity and classification flips, divided by assumed research cost","priorities":out,"disclaimer":"Heuristic ranking, not causal value-of-information or empirical predictive confidence."}

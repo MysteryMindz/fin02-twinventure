@@ -1,0 +1,184 @@
+{
+  "release": "core-alpha-0.1.0",
+  "model_version": "core-0.1.0",
+  "stable": false,
+  "scope": "Order-based small businesses only",
+  "test_snapshot": "16 backend tests + 6 independent synthetic fixture checks + browser interaction smoke",
+  "feature_items": [
+    {
+      "id": "C01",
+      "name": "Idea-to-model parser",
+      "status": "partial",
+      "details": "Offline hypothesis drafts and optional external LLM; no full financial idea extraction."
+    },
+    {
+      "id": "C02",
+      "name": "Founder assumptions wizard",
+      "status": "partial",
+      "details": "Typed numeric input forms; incomplete guided onboarding and all-industry questions."
+    },
+    {
+      "id": "C03",
+      "name": "Customer Validation Lite",
+      "status": "partial",
+      "details": "Customer hypotheses and evidence labels; no full measured demand funnel or interviews."
+    },
+    {
+      "id": "C04",
+      "name": "Market Battlefield",
+      "status": "partial",
+      "details": "Optional disabled OSM/Overpass adapter; not live-verified, no trends or real coverage evidence."
+    },
+    {
+      "id": "C05",
+      "name": "Assumption DNA",
+      "status": "partial",
+      "details": "Computable formula-lineage endpoint and source-type labels; per-variable provenance DAG missing."
+    },
+    {
+      "id": "C06",
+      "name": "Cost Builder",
+      "status": "partial",
+      "details": "Setup, fixed, variable, marketing; working capital and one-time initial stock timing not separated."
+    },
+    {
+      "id": "C07",
+      "name": "Pricing Studio",
+      "status": "tested_alpha",
+      "details": "Six-price model-based sensitivity table; customer elasticity assumed."
+    },
+    {
+      "id": "C08",
+      "name": "Financial Twin Lite",
+      "status": "tested_alpha",
+      "details": "Monthly revenue/profit/cash, capacity-adjusted break-even and first shortfall; simplified settlement."
+    },
+    {
+      "id": "C09",
+      "name": "Operations Lite",
+      "status": "partial",
+      "details": "Staff/equipment/stock monthly caps; no queueing or replenishment delays."
+    },
+    {
+      "id": "C10",
+      "name": "Monte Carlo Engine",
+      "status": "tested_alpha",
+      "details": "10k seeded paths, persistent shared macro shock, P10/P50/P90 and shortfall frequency."
+    },
+    {
+      "id": "C11",
+      "name": "Scenario Lab",
+      "status": "tested_alpha",
+      "details": "Favorable, baseline, downside narrative cases and adjustable shocks."
+    },
+    {
+      "id": "C12",
+      "name": "Break My Startup",
+      "status": "tested_alpha",
+      "details": "Bounded grid adversarial search with shock budget; no continuous optimality proof."
+    },
+    {
+      "id": "C13",
+      "name": "Failure Autopsy",
+      "status": "partial",
+      "details": "Computed stage deltas; graph visualization and empirical causal basis not complete."
+    },
+    {
+      "id": "C14",
+      "name": "Reverse Solve",
+      "status": "partial",
+      "details": "Minimum daily demand / closing-cash target bisection; not generalized to other variables."
+    },
+    {
+      "id": "C15",
+      "name": "Startup Rescue Lab",
+      "status": "partial",
+      "details": "Finite pre-launch costed interventions and no-feasible result; no lead-time optimizer."
+    },
+    {
+      "id": "C16",
+      "name": "Strategy Arena",
+      "status": "partial",
+      "details": "Paired Monte Carlo deltas, but no full Pareto portfolio comparison."
+    },
+    {
+      "id": "C17",
+      "name": "Risk Radar",
+      "status": "tested_alpha",
+      "details": "Rule-based deterministic liquidity, margin, break-even, capacity and evidence risk triggers."
+    },
+    {
+      "id": "C18",
+      "name": "Validation Missions",
+      "status": "partial",
+      "details": "Rule-derived experiment outlines; no sample planning or real experiment tracking."
+    },
+    {
+      "id": "C19",
+      "name": "Tool-grounded AI Copilot",
+      "status": "partial",
+      "details": "Optional LLM draft only, not a complete tool-using conversational copilot."
+    },
+    {
+      "id": "C20",
+      "name": "Interactive War Room",
+      "status": "tested_alpha",
+      "details": "Tested static browser app with true backend calls, attack/rescue and chart."
+    },
+    {
+      "id": "C21",
+      "name": "Scenario Replay",
+      "status": "partial",
+      "details": "SQLite saved runs/retrieval; source version and strategy history schema still shallow."
+    },
+    {
+      "id": "C22",
+      "name": "Viability Report",
+      "status": "partial",
+      "details": "Exported Markdown financial summary; charts, source audit and strategies not yet integrated."
+    },
+    {
+      "id": "C23",
+      "name": "Offline Demo Fixture",
+      "status": "tested_alpha",
+      "details": "Fully working offline synthetic coffee-kiosk demo without cloud/Node."
+    },
+    {
+      "id": "C24",
+      "name": "Quality & Transparency",
+      "status": "partial",
+      "details": "16 automated backend tests, browser workflow and numeric benchmark; accessibility/security audits outstanding."
+    },
+    {
+      "id": "C25",
+      "name": "Real Evidence Import",
+      "status": "tested_alpha",
+      "details": "Strict CSV validation, Gamma-Poisson update, new case snapshot; real-data validation absent."
+    },
+    {
+      "id": "C26",
+      "name": "Decision Proof Certificate",
+      "status": "tested_alpha",
+      "details": "SHA-256 digest and recomputation verification; not cryptographic source authentication."
+    },
+    {
+      "id": "C27",
+      "name": "Judge Challenge Mode",
+      "status": "partial",
+      "details": "Unscripted shock search, six controls and seed; persistent challenge event log and goals partial."
+    },
+    {
+      "id": "C28",
+      "name": "Benchmark Harness",
+      "status": "partial",
+      "details": "6 independent synthetic checks and timing, no fair market/vendor empirical baseline."
+    },
+    {
+      "id": "C29",
+      "name": "Evidence Priority Engine",
+      "status": "partial",
+      "details": "Sensitivity/decision-flip/cost heuristic; not formal expected value of information."
+    }
+  ],
+  "ultimate_status": "not_started"
+}

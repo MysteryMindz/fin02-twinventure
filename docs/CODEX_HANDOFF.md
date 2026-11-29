@@ -1,0 +1,79 @@
+# Codex Handoff — VentureTwin Core Alpha 0.1.0
+
+**Repo destination:** `C:\clashofcommits\fin02-twinventure`
+**GitHub account authenticated in original Chat session:** `MysteryMindz`
+**Target new repository:** `MysteryMindz/fin02-twinventure` — **NOT CREATED OR PUSHED** by that session (the available connector could read repos but could neither create this repo nor access the Windows directory).
+
+## Exact checkpoint
+
+A real Python + dependency-free HTML application has been written and tested. In the original authoring environment:
+
+- Backend `pytest`: 16 tests passed (also verified served static UI files and rejected overlarge strategy/report workloads).
+- Independent numeric benchmarking: 6/6 synthetic checks passed; `docs/benchmark_results.json` records actual environment-specific timings.
+- Playwright browser exercised six navigation surfaces with the actual FastAPI TestClient as a transport shim (browser networking policy blocked localhost). Tested finance execution, 10k scenario, adversarial search, 9 rescue candidates, CSV preview/apply and proof generation/replay. Zero captured browser JS exceptions.
+- `services/api/app/static/` is the **working demo frontend** (no npm dependencies).
+- `apps/web/` contains a more ambitious Next.js/TypeScript draft, but npm registry access timed out; `npm install`/`next build` and TypeScript typechecking are **NOT verified**. Do not replace stable demo until checked.
+- Live market adapter is disabled by default and has NOT been verified. It does not invent competitor businesses.
+- Optional external LLM idea draft exists but was NOT tested against live provider; otherwise clearly labeled offline rule-based draft runs.
+- SQLite stores immutable simulation records and new evidence versions. DB contents are ignored by Git.
+
+### Existing endpoints
+
+- `GET /health`, `GET /` and `/docs`.
+- `GET /api/v1/demo`, `POST /api/v1/ideas/interpret`, `POST /api/v1/market/context`, `GET /api/v1/ai/status`.
+- `POST /api/v1/finance/forecast`, `POST /api/v1/simulation/run`, `GET /api/v1/runs/{id}`.
+- `POST /api/v1/scenarios/compare`, `POST /api/v1/pricing/options`, `POST /api/v1/risks`, `POST /api/v1/lineage`.
+- `POST /api/v1/attack/find`, `POST /api/v1/autopsy/explain`, `POST /api/v1/reverse/solve`.
+- `POST /api/v1/rescue/search`, `POST /api/v1/strategies/compare`, `POST /api/v1/challenges`.
+- `POST /api/v1/evidence/pilot-import`, `/api/v1/evidence/apply-update`, `/api/v1/evidence/priorities`, `/api/v1/validation/missions`.
+- `POST /api/v1/proofs`, `/api/v1/proofs/verify`, `/api/v1/reports`, `GET /api/v1/evaluation/benchmarks`.
+
+## First tasks when Codex becomes available
+
+**P0 — make this repo durable on the user's machine**
+1. Confirm contents in `C:\clashofcommits\fin02-twinventure`, preserve any pre-existing user files.
+2. Run setup, backend tests and working frontend through `scripts/start.ps1`.
+3. If `gh` is available and authenticated, create a NEW private `MysteryMindz/fin02-twinventure` repo and push `main` + `core-alpha-0.1.0`. Otherwise have user create an empty repo at github.com/new, then `scripts/push-to-github.ps1`. Do not pretend push succeeded until verified.
+4. Add GitHub issue tracking or project board as useful, one issue per P1 package.
+
+**P1 — reliability and financial correctness**
+1. Improve per-variable provenance and cash/working-capital accounting; add large property-based suite (cash conservation, monotonicity subject to price elasticity, margin impossibility, zero-day behavior).
+2. Review stochastic model distribution choices, correlated shocks, startup survival at t=0 and economic interpretability.
+3. Implement performance/resource budgets, API rate limiting, error handling and data isolation before any public deployment.
+4. Improve action lead times and feasible constraints in Rescue Lab; support no-rescue conditions and Pareto tradeoffs.
+
+**P1 — PS completeness and competitive differentiation**
+1. Upgrade real market intelligence with licensable source adapters, source timestamps, locality and evidence logs. Do not invent sources.
+2. Add structured full customer-segmentation/demand-funnel validation and experiments. Keep assumptions explicitly editable.
+3. Complete interactive Assumption DNA per-variable graph with source references, not just formula dependencies.
+4. Implement genuinely tool-grounded Copilot with strict output provenance; do not let LLM produce financial numbers.
+5. Expand Validation Missions with sample planning and measurable decision thresholds.
+6. Expand benchmark harness beyond synthetic arithmetic into independent competing baselines and measurable user tasks; record the truth, including failures.
+
+**P2 — frontend polish**
+1. Run `npm install`, `npm run lint`, `npm run build` in `apps/web` and repair compiler errors. Primary static UI must remain runnable while migrating.
+2. Connect all UI views and routes to real API responses; add loading/error/empty states and mobile/accessibility checks.
+3. Add saved scenario comparisons, source-aware competitor maps and mission tracking.
+4. Capture screenshots + genuine demo video; update official eight-slide deck with real app results rather than proposal screenshots.
+
+**P3 — Ultimate only AFTER Core is independently complete**
+- Follow `plan.md` sections U3.1–U3.15. Do not break stable Core contracts.
+
+## Guardrail: do not overclaim
+
+The template decks, `plan.md`, and full feature lists are product targets. This alpha DOES NOT have real calibrated market demand, a production security review, a mature multi-industry model, live-source reliability, historical backtesting, or a completed 29/29 Core acceptance gate. See `docs/IMPLEMENTATION_STATUS.md` for progress details.
+
+## Quick commands
+
+```powershell
+cd C:\clashofcommits\fin02-twinventure
+.\scripts\setup.ps1
+.\scripts\tests.ps1
+.\scripts\start.ps1
+# Browser: http://127.0.0.1:8000/
+# REST docs: http://127.0.0.1:8000/docs
+```
+
+## First test case to verify independently
+
+Synthetic fixture: ₹4,00,000 capital, ₹2,50,000 setup, 60 orders/day, 26 days, ₹120 price, ₹50 unit variable cost, ₹80,000 fixed, ₹15,000 marketing. Monthly profit ₹14,200; break-even 53 whole orders/day. Sustained 25% demand loss: operating loss ₹13,100 per month and first negative cash in month 12. Verify these through API and the live browser UI.

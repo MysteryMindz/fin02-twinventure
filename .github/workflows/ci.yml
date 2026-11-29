@@ -1,0 +1,30 @@
+name: Core validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: 'services/api/requirements.txt'
+      - name: Install Core
+        run: python -m pip install -r services/api/requirements.txt
+      - name: Validate Python and test the API
+        working-directory: services/api
+        run: python -m pytest -q
+      - name: Independent synthetic fixture benchmarks
+        run: python scripts/benchmark_core.py
+      - name: Static web client JavaScript check
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check services/api/app/static/app.js
+  # Next.js is a forward-compatible source scaffold, not the release client.
+  # Enable a separate npm build job after the dependency lockfile is generated
+  # and the first TypeScript build has been verified on a developer machine.
