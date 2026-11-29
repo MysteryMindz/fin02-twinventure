@@ -14,6 +14,7 @@ from .decisions import attack, autopsy, reverse, rescue, priorities, ExperimentC
 from .evidence import preview
 from .proof import create_proof, verify_proof, digest
 from .simulation_replay import verify_simulation_run
+from .evaluation import six_input_matrix
 from .storage import save_run, get_run, save_revision
 from .ai import draft as ai_draft
 from .idea_intake import explicit_idea_assumptions
@@ -304,7 +305,10 @@ def challenge_replay(challenge_id:str):
 @app.get('/api/v1/evaluation/benchmarks')
 def benchmarks():
     c=BusinessCase();b=monthly_forecast(c)['monthly'][0]
-    return {'version':MODEL_VERSION,'fixture':'synthetic coffee kiosk','evaluations':[{'name':'baseline month-one operating profit','expected':14200,'observed':b['operating_profit'],'pass':b['operating_profit']==14200},{'name':'baseline revenue','expected':187200,'observed':b['revenue'],'pass':b['revenue']==187200}], 'note':'Built-in smoke fixtures only. CI and broader benchmarks must be run independently before making performance claims.'}
+    return {'version':MODEL_VERSION,'fixture':'synthetic coffee kiosk','evaluations':[{'name':'baseline month-one operating profit','expected':14200,'observed':b['operating_profit'],'pass':b['operating_profit']==14200},{'name':'baseline revenue','expected':187200,'observed':b['revenue'],'pass':b['revenue']==187200}],
+            'six_input_checks':six_input_matrix(),
+            'six_input_limitations':'These are conditional synthetic fixture sensitivity checks, not observed startup outcomes or independently calibrated forecasts.',
+            'note':'Built-in smoke fixtures only. CI and broader benchmarks must be run independently before making performance claims.'}
 
 @app.post('/api/v1/reports',response_class=PlainTextResponse)
 def report(req:ReportRequest):

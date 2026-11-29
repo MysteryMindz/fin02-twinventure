@@ -12,6 +12,8 @@ from .models import AttackRequest, BusinessCase, MODEL_VERSION, Shock
 from .proof import digest
 from .validation import missions as validation_missions
 
+DECISION_CONTRACT_VERSION = 'decision-1.1.0'
+
 
 class ChallengeRequest(AttackRequest):
     seed: int = Field(default=42, ge=0, le=2**32 - 1)
@@ -65,7 +67,10 @@ def calculate_challenge(req: ChallengeRequest) -> dict:
         {'event': 'rescue_search', 'detail': rescue_result['status']},
         {'event': 'validation_missions', 'detail': f"{len(mission_result['missions'])} proposed; none executed"},
     ]
-    body = {'model_version': MODEL_VERSION, 'controls': req.model_dump(mode='json'),
+    body = {'model_version': MODEL_VERSION,
+            'decision_contract_version': DECISION_CONTRACT_VERSION,
+            'case_fingerprint_sha256': digest(req.case.model_dump(mode='json')),
+            'controls': req.model_dump(mode='json'),
             'attack': adversarial, 'autopsy': autopsy_result, 'baseline': baseline,
             'challenged': challenged, 'reverse': reverse_result, 'rescue': rescue_result,
             'missions': mission_result,
@@ -86,6 +91,8 @@ def verify_challenge(record: dict) -> dict:
         return {'valid': False, 'reason': 'Saved result digest mismatch'}
     if body.get('model_version') != MODEL_VERSION:
         return {'valid': False, 'reason': 'Different model version; replay unavailable'}
+    if body.get('decision_contract_version') not in (None, DECISION_CONTRACT_VERSION):
+        return {'valid': False, 'reason': 'Different decision contract version; replay unavailable'}
     if digest(controls) != digest(stored['controls']):
         return {'valid': False, 'reason': 'Saved challenge controls do not match evaluated snapshot'}
     try:
@@ -97,6 +104,10 @@ def verify_challenge(record: dict) -> dict:
         # Prior Core challenge receipts predate budget controls and mission metadata.
         fresh = deepcopy(fresh)
         fresh['controls'].pop('experiment_costs', None)
+        fresh.pop('case_fingerprint_sha256', None)
+        fresh.pop('decision_contract_version', None)
+        # Historical priority ranking did not apply per-source planning weights.
+        fresh['missions'] = validation_missions(validated.case, honor_source_records=False)
         for mission in fresh['missions']['missions']:
             for extra in ('model_assumption_to_update', 'execution_status',
                           'external_verification', 'source_basis'):

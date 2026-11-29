@@ -50,6 +50,33 @@ def test_legacy_challenge_without_mission_metadata_remains_replayable():
     legacy = deepcopy(record)
     legacy['controls'].pop('experiment_costs')
     legacy['result']['controls'].pop('experiment_costs')
+    legacy['result'].pop('case_fingerprint_sha256')
+    legacy['result'].pop('decision_contract_version')
+    for item in legacy['result']['missions']['missions']:
+        for extra in ('model_assumption_to_update', 'execution_status', 'external_verification', 'source_basis'):
+            item.pop(extra)
+    body = {k: v for k, v in legacy['result'].items() if k != 'digest_sha256'}
+    legacy['result']['digest_sha256'] = digest(body)
+    assert verify_challenge(legacy)['valid']
+
+
+def test_legacy_priority_order_remains_replayable_with_reported_source_metadata():
+    from app.models import AssumptionSource
+    from app.proof import digest
+    from app.validation import missions
+    case = BusinessCase(months=3)
+    source = AssumptionSource(basis='reported_observation', value=case.daily_orders,
+                              source_title='Founder-provided pilot', source_digest_sha256='a' * 64)
+    sourced = case.model_copy(update={'assumption_sources': {'daily_orders': source}})
+    req = ChallengeRequest(case=sourced, runs=100, grid_steps=2)
+    result = calculate_challenge(req)
+    legacy = {'kind': 'judge_challenge', 'controls': req.model_dump(mode='json'), 'result': result}
+    legacy['controls'].pop('experiment_costs')
+    legacy['result']['controls'].pop('experiment_costs')
+    legacy['result'].pop('case_fingerprint_sha256')
+    legacy['result'].pop('decision_contract_version')
+    legacy_missions = missions(case)
+    legacy['result']['missions'] = legacy_missions
     for item in legacy['result']['missions']['missions']:
         for extra in ('model_assumption_to_update', 'execution_status', 'external_verification', 'source_basis'):
             item.pop(extra)
