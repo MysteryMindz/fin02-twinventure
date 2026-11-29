@@ -2,7 +2,7 @@
 
 ## Verified service and current release check (30 November 2026)
 
-The public service is [venturetwin-demo.onrender.com](https://venturetwin-demo.onrender.com/). `/health`, `/`, `/advanced` and `/docs` returned HTTP 200. However, the served `static/app.js` hash did not match merged `main` (`7191e3c`), and a synthetic saved run was readable from a separate HTTP session. **Do not treat the currently served build as the merged, session-protected release.** Use synthetic inputs only.
+The public service is [venturetwin-demo.onrender.com](https://venturetwin-demo.onrender.com/). On 30 November 2026, its `/health` revision and committed JavaScript matched `6d02901`; `/`, `/advanced` and `/docs` returned HTTP 200. A live synthetic Chrome journey completed the 10,000-path forecast, attack, rescue, evidence revision, proof verification and report. Separate sessions received HTTP 404 for the creator's saved run and challenge replay. These checks apply to that exact commit; repeat them for every new release. Use synthetic inputs only.
 
 After deploying the latest `main`, compare `/health` `source_revision` with the deployed Git commit. The field is the validated 40-character `RENDER_GIT_COMMIT` supplied by Render; `null` means the revision cannot be established from this endpoint. Then rerun the cross-session saved-run check and the full judge journey before calling the live release verified.
 
@@ -13,19 +13,16 @@ $revision = git rev-parse HEAD
 .\.venv\Scripts\python.exe scripts\verify_public_deploy.py https://venturetwin-demo.onrender.com/ --revision $revision
 ~~~
 
-It checks the exact revision, served JavaScript, public routes, and whether a separate session is denied access to a synthetic saved run. A failed check means the public release is not verified. The script does not establish business-model accuracy or production-grade authentication.
+It checks the exact revision, served JavaScript against the Git blob (so Windows checkout line endings cannot cause a false mismatch), public routes, and whether separate sessions are denied access to synthetic saved runs and challenges. A failed check means the public release is not verified. The script does not establish business-model accuracy or production-grade authentication.
 
-## Recommended: Render Blueprint
+## Update the existing Render service
 
-The main user interface is served **from FastAPI itself**. Deploy the single service defined in the repository-root [`render.yaml`](../render.yaml). Do **not** deploy the optional, unverified Next.js source as the official product interface.
+The submitted URL is already attached to the `venturetwin-demo` service. The repository-root [`render.yaml`](../render.yaml) describes its FastAPI runtime. Update **that existing service** from `main`; do not create another service or replace the submitted URL.
 
-1. Open https://dashboard.render.com/ and connect GitHub repository `MysteryMindz/fin02-twinventure`.
-2. Choose **New > Blueprint** and select the repository's `render.yaml` on `main`. The file defines the `venturetwin-demo` Python web service.
-3. Confirm the plan before provisioning. The Blueprint defaults to **Free** for initial testing. Paid Starter is more reliable for judges; free instances may spin down after inactivity.
-4. Wait for the build and service health check to succeed. Render assigns a service URL; **do not guess it**.
-5. Verify `https://<actual-service-name>.onrender.com/health`, `/`, `/advanced`, and `/docs` using a browser that is **not** signed into your hosting account.
-6. Run the full judge flow: new idea → customer assumptions → Financial Twin → 10,000-path run → attack → rescue → labeled CSV evidence → proof verification. Test at least one phone-sized browser and a private window.
-7. Only then place the **real**, tested URL and generated QR code on slide 8 of the organizer deck.
+1. Open the existing `venturetwin-demo` service at https://dashboard.render.com/.
+2. Deploy the latest tested `main` commit if automatic deployment has not started. Keep the existing Free plan and service URL.
+3. Wait for Render's build and health check to succeed; then run the revision, asset and session check above.
+4. Run the synthetic judge flow from a fresh browser at the submitted URL, including a phone-sized viewport. Do not rely on saved SQLite records surviving a restart.
 
 ### Environment and limits
 

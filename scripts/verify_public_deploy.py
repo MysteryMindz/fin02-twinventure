@@ -9,12 +9,23 @@ import hashlib
 import http.cookiejar
 import json
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
 
-APP_JS = Path(__file__).resolve().parents[1] / "services/api/app/static/app.js"
+ROOT = Path(__file__).resolve().parents[1]
+APP_JS_PATH = "services/api/app/static/app.js"
+
+
+def committed_app_js(revision: str) -> bytes:
+    """Read the release asset from Git, unaffected by Windows checkout line endings."""
+    return subprocess.check_output(
+        ["git", "show", f"{revision}:{APP_JS_PATH}"],
+        cwd=ROOT,
+        stderr=subprocess.DEVNULL,
+    )
 
 
 def browser():
@@ -66,7 +77,7 @@ def main() -> int:
                 failures.append(f"{route} did not return 200")
 
         asset_status, asset = fetch(owner, base, "/static/app.js?verify=" + args.revision[:12])
-        local_digest = hashlib.sha256(APP_JS.read_bytes()).hexdigest()
+        local_digest = hashlib.sha256(committed_app_js(args.revision)).hexdigest()
         remote_digest = hashlib.sha256(asset).hexdigest() if asset_status == 200 else None
         print(f"app_js_match={remote_digest == local_digest}")
         if remote_digest != local_digest:
@@ -88,14 +99,29 @@ def main() -> int:
                 print(f"session_cookie={bool(owner_cookies)} owner_read={owner_status} stranger_read={stranger_status}")
                 if not owner_cookies or owner_status != 200 or stranger_status != 404:
                     failures.append("saved-run creator-session isolation failed")
-    except (OSError, ValueError, KeyError, TimeoutError) as error:
+
+            challenge_status, raw = fetch(
+                owner, base, "/api/v1/challenges",
+                {"case": demo["case"], "grid_steps": 3, "runs": 100, "seed": 42},
+            )
+            challenge = json.loads(raw) if challenge_status == 200 else {}
+            if challenge_status != 200 or not challenge.get("challenge_id"):
+                failures.append("synthetic challenge could not be created")
+            else:
+                route = "/api/v1/challenges/" + challenge["challenge_id"] + "/replay"
+                creator_status, _ = fetch(owner, base, route)
+                other_status, _ = fetch(stranger, base, route)
+                print(f"challenge_creator_replay={creator_status} challenge_stranger_replay={other_status}")
+                if creator_status != 200 or other_status != 404:
+                    failures.append("challenge creator-session isolation failed")
+    except (OSError, ValueError, KeyError, TimeoutError, subprocess.CalledProcessError) as error:
         failures.append(f"external request failed: {type(error).__name__}: {error}")
 
     for failure in failures:
         print("FAIL:", failure)
     if failures:
         return 1
-    print("PASS: deployed revision, assets, routes, synthetic run and session isolation")
+    print("PASS: deployed revision, assets, routes, synthetic run and challenge session isolation")
     return 0
 
 

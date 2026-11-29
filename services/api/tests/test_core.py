@@ -158,9 +158,13 @@ def test_primary_offline_ui_is_served():
     assert page.status_code==200
     assert 'Startup War Room' in page.text
     assert 'SYNTHETIC DATA' in page.text
+    assert 'href="/static/favicon.svg"' in page.text
     assert client.get('/static/style.css').status_code==200
     js=client.get('/static/app.js')
     assert js.status_code==200 and len(js.content)>500
+    icon=client.get('/static/favicon.svg')
+    assert icon.status_code==200 and 'image/svg+xml' in icon.headers['content-type']
+    assert 'href="/static/favicon.svg"' in client.get('/advanced').text
 
 def test_secondary_workload_limits():
     c=BusinessCase(months=60).model_dump()

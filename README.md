@@ -95,7 +95,7 @@ The merged release checkpoint passed **155 backend tests** and **10/10 independe
 
 The repo includes a [Render Blueprint](render.yaml) and a [deployment/runbook](docs/DEPLOYMENT.md). It deploys the **actual FastAPI application plus same-origin static frontend**, not a decorative landing-page mockup.
 
-**Public demo:** [venturetwin-demo.onrender.com](https://venturetwin-demo.onrender.com/). Its `/health` and landing page returned HTTP 200 on 30 November 2026. The live JavaScript differed from merged `main`, and a synthetic saved run was readable from a separate session, so **the current public instance is an older build and has not passed the merged release's external security check**. Keep all public inputs synthetic. Recheck the deployed source revision and the complete judge flow before placing this link in a submission.
+**Public demo:** [venturetwin-demo.onrender.com](https://venturetwin-demo.onrender.com/). On 30 November 2026, commit `6d02901` passed the external revision and committed-asset check, a live synthetic judge journey, and separate-session denial for saved runs and challenges. Run the [deployment check](docs/DEPLOYMENT.md) after every new deploy; a prior pass does not verify a later commit. Use only synthetic or intentionally public, non-sensitive inputs.
 
 ## Architecture
 
@@ -113,7 +113,7 @@ FastAPI / Pydantic (validated contracts)
 
 Primary backend: **Python, FastAPI, NumPy, SciPy, SQLite**. Main browser UI: **HTML, CSS and JavaScript**. Optional external LLM: hypothesis drafting only; Python performs the numerical calculations.
 
-The public service is running, but its current deployed revision is unverified. User authentication, durable multi-tenant storage, external-source validation and empirical model calibration are **unfinished** and are not represented as shipped.
+The public service exposes its source revision at `/health`; verify it after each deployment. User authentication, durable multi-tenant storage, external-source validation and empirical model calibration are **unfinished** and are not represented as shipped.
 
 ## For developers and contributors
 

@@ -3,7 +3,7 @@
   "model_version": "core-0.1.0",
   "stable": false,
   "scope": "Order-based small businesses only",
-  "test_snapshot": "155 backend tests, 10/10 synthetic benchmarks, 13 local Chrome regression journeys and local public-mode HTTP smoke passed; public Render URL reachable but serves an older build with a failed cross-session saved-run check",
+  "test_snapshot": "155 backend tests and 10/10 synthetic benchmarks passed; 6d02901 public Render revision/assets, live synthetic judge journey, and saved-run/challenge cross-session isolation passed; later commits require fresh deployment verification",
   "feature_items": [
     {
       "id": "C01",
@@ -147,7 +147,7 @@
       "id": "C24",
       "name": "Quality & Transparency",
       "status": "partial",
-      "details": "154 backend tests and 10/10 synthetic numerical checks; local real Chrome judge journey, six variables, wizard, Assumption DNA and three reverse modes tested. Public Render and full security/accessibility review pending."
+      "details": "155 backend tests and 10/10 synthetic numerical checks; local Chrome flows and a live 6d02901 synthetic judge journey tested. Public saved-run and challenge isolation passed for that commit; full security and accessibility reviews remain pending."
     },
     {
       "id": "C25",
