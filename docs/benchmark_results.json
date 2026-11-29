@@ -1,28 +1,32 @@
 {
-  "date": "measured_when_script_ran",
+  "date": "2026-11-29T11:24:31.666220+00:00",
   "system": {
     "python": "3.14.0",
     "platform": "Windows-10-10.0.19045-SP0",
     "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel"
   },
   "model_version": "core-0.1.0",
-  "cases": "synthetic illustrative only",
+  "cases": "4 pinned synthetic illustrative cases plus baseline shock; spreadsheet-like arithmetic only",
   "runs": 10000,
   "assertions": {
     "independent_baseline_arithmetic": true,
     "independent_shock_arithmetic": true,
+    "independent_staff_bottleneck": true,
+    "independent_stock_bottleneck": true,
+    "independent_zero_days": true,
     "seeded_replay_identity": true,
     "identical_paired_delta_zero": true,
     "attack_respects_bounds": true,
+    "bounded_attack_no_better_than_slider": true,
     "quantile_order": true
   },
-  "passed": 6,
-  "total": 6,
+  "passed": 10,
+  "total": 10,
   "time_ms": {
-    "baseline_plus_shock_forecasts": 0.25,
-    "monte_carlo_10000_x_12": 97.5,
-    "bounded_attack_grid": 41.51,
-    "paired_1000": 2.77
+    "baseline_plus_shock_forecasts": 0.32,
+    "monte_carlo_10000_x_12": 83.87,
+    "bounded_attack_grid": 37.18,
+    "paired_1000": 2.01
   },
   "limitations": [
     "Not a randomized user study",

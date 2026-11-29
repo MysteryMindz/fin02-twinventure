@@ -21,6 +21,7 @@ from .working_capital import WorkingCapitalPlan, project_working_capital
 from .copilot import CopilotQuestion, ask as copilot_ask
 from .reporting import render_report
 from .customer_funnel import FunnelRequest, calculate_funnel
+from .challenge_session import ChallengeRequest, SurpriseRequest, calculate_challenge, surprise, verify_challenge
 
 app=FastAPI(title="VentureTwin — Startup Decision War Room",version=MODEL_VERSION,description="Evidence-aware startup model. Model outputs are conditional, not calibrated startup success probabilities.")
 app.add_middleware(CORSMiddleware,allow_origins=['http://localhost:3000','http://127.0.0.1:3000'],allow_credentials=False,allow_methods=['GET','POST'],allow_headers=['*'])
@@ -231,11 +232,27 @@ def proof_verify(req:ProofVerifyRequest):
     except Exception as e:return {'valid':False,'reason':f'Invalid certificate: {type(e).__name__}'}
 
 @app.post('/api/v1/challenges')
-def challenge(req:AttackRequest):
-    # Judge chooses arbitrary valid scenario controls; no hardcoded result.
-    adversarial=attack(req.case,req.max_demand_drop,req.max_competitor_pressure,req.max_supply_increase,req.shock_budget,req.grid_steps)
-    shock=Shock.model_validate(adversarial['worst_feasible_shock'])
-    return {'attack':adversarial,'autopsy':autopsy(req.case,shock),'baseline':monthly_forecast(req.case)['summary'],'challenged':monthly_forecast(req.case,shock)['summary'],'event_log':['case_validated','bounded_shocks_enumerated','lowest_cash_scenario_selected','financial_lineage_computed']}
+def challenge(req:ChallengeRequest):
+    result=calculate_challenge(req)
+    ident=save_run({'kind':'judge_challenge','controls':req.model_dump(mode='json'),'result':result})
+    return {'challenge_id':ident,**result}
+
+@app.post('/api/v1/challenges/surprise')
+def surprise_challenge(req:SurpriseRequest):return surprise(req)
+
+@app.get('/api/v1/challenges/{challenge_id}')
+def challenge_export(challenge_id:str):
+    record=get_run(challenge_id)
+    if record is None or record.get('kind')!='judge_challenge':
+        raise HTTPException(status_code=404,detail='Challenge not found')
+    return record
+
+@app.get('/api/v1/challenges/{challenge_id}/replay')
+def challenge_replay(challenge_id:str):
+    record=get_run(challenge_id)
+    if record is None or record.get('kind')!='judge_challenge':
+        raise HTTPException(status_code=404,detail='Challenge not found')
+    return verify_challenge(record)
 
 @app.get('/api/v1/evaluation/benchmarks')
 def benchmarks():

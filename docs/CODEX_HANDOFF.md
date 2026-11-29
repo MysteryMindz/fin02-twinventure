@@ -97,3 +97,7 @@ Read `services/api/app/operations_simulation.py` and its four regression tests. 
 
 ### Latest checkpoint: Core Alpha 0.2.2
 Read the latest section of IMPLEMENTATION_STATUS.md. New module `operational_decisions.py` and `/api/v1/operations/{attack,rescue,proofs,proofs/verify}` are wired into Advanced Lab. Run `python scripts/browser_advanced.py` (optional Chromium path argument), backend pytest and benchmark script. The browser test uses an in-process transport shim, not live networking. Preserve old engine versions. Do not tag stable until the full section 1.16 checklist in plan.md passes. GitHub remote synchronization is not confirmed; inspect remote history before pushing, never force-push.
+
+### 29 November continuation: replayable judge challenge
+
+The live static War Room now calls `POST /api/v1/challenges`, shows the resulting attack, autopsy, reverse solve, rescue and shocked conditional cash chart, and offers saved replay and JSON download. `GET /api/v1/challenges/{id}` exports the exact stored record; `/replay` recomputes and checks the digest. Seeded surprise and reset are wired. 50 backend tests passed, and the challenge/replay/export flow was exercised in a live local Chromium browser. This is still Core alpha. Read `docs/IMPLEMENTATION_STATUS.md` and `plan.md` for the open release gates. Preserve the pre-existing local mode-only change in `scripts/start.sh`.

@@ -3,9 +3,9 @@
 **Assessment:** Work-in-progress; NOT full Core release. Statuses do not imply market prediction accuracy or readiness to deploy as a public multi-user service.
 
 - `tested_alpha` features: **11**; partial capabilities: **18**; total specification IDs **29**.
-- Backend unit/integration tests: **46 passed** on Windows in the latest continuation; historical checkpoints below retain their original counts.
-- Independent synthetic checks: **6/6 passed**; actual machine-specific timing in `benchmark_results.json`.
-- Browser flow checked using Playwright against the live local FastAPI server for the validation mission and customer funnel flows.
+- Backend unit/integration tests: **50 passed** on Windows in the latest continuation; historical checkpoints below retain their original counts.
+- Independent synthetic checks: **10/10 passed**; actual machine-specific timing in `benchmark_results.json`.
+- Browser flow checked using Playwright against the live local FastAPI server for validation missions, customer funnel and Judge Challenge Mode including export and replay.
 - Next.js scaffold not build-verified due npm registry connectivity. The dependency-free FastAPI-served UI is the tested frontend.
 - FIN-02 GitHub `main` was synchronized and the validation-mission update was pushed as `4b723ba`; further changes are tracked below.
 - All example input records are SYNTHETIC unless explicitly labeled otherwise.
@@ -35,11 +35,11 @@
 | C21 | Scenario Replay | partial | SQLite saved runs/retrieval; source version and strategy history schema still shallow. |
 | C22 | Viability Report | tested_alpha | Multi-section Markdown report with monthly forecast, scenario analysis, Monte Carlo, risks, pricing, priorities and optional source/cash-timing sections. |
 | C23 | Offline Demo Fixture | tested_alpha | Fully working offline synthetic coffee-kiosk demo without cloud/Node. |
-| C24 | Quality & Transparency | partial | 46 backend tests, live local browser validation/funnel/market fallback flows and numeric benchmarks; full accessibility/security audits outstanding. |
+| C24 | Quality & Transparency | partial | 50 backend tests, 10 synthetic benchmark checks, live local browser validation/funnel/market fallback/challenge flows; full accessibility/security audits outstanding. |
 | C25 | Real Evidence Import | tested_alpha | Strict CSV validation, Gamma-Poisson update, new case snapshot; real-data validation absent. |
 | C26 | Decision Proof Certificate | tested_alpha | SHA-256 digest and recomputation verification; not cryptographic source authentication. |
-| C27 | Judge Challenge Mode | partial | Unscripted shock search, six controls and seed; persistent challenge event log and goals partial. |
-| C28 | Benchmark Harness | partial | 6 independent synthetic checks and timing, no fair market/vendor empirical baseline. |
+| C27 | Judge Challenge Mode | partial | Saved bounded attack/autopsy/reverse/rescue, editable controls, seeded surprise, event log, JSON export, exact replay and no-feasible state; full judge rehearsal pending. |
+| C28 | Benchmark Harness | partial | 10 independent synthetic checks across four pinned cases and shock/search behavior, with local timing; no market/vendor empirical baseline. |
 | C29 | Evidence Priority Engine | partial | Sensitivity/decision-flip/cost heuristic; not formal expected value of information. |
 
 ## Open release blockers
@@ -92,3 +92,13 @@ Codex starts at `AGENTS.md`, then `docs/CODEX_HANDOFF.md` and `plan.md`. Do not 
 - Customer segment inputs are now typed fields in a case snapshot. Explicit funnel application stores them; manual demand/day edits and accepted pilot evidence clear them because those later numbers have a different basis. Reports and new proof receipts retain the inputs; a regression check replays a pre-funnel receipt.
 - The model equations and `MODEL_VERSION` are unchanged. A backward-compatible optional field was added to the case schema, and old proof payloads lacking it remain verifiable. Optimistic scenarios clear the original funnel metadata when they alter demand.
 - 46 backend tests and six synthetic benchmark assertions pass. This is provenance for founder inputs, not source authenticity or observed conversion data.
+
+## Plan 1 continuation: Judge Challenge Mode
+
+- A valid founder case and bounded shock/target controls now generate a saved challenge with computed attack, autopsy, reverse solve, rescue search, a step log and SHA-256 digest. The saved JSON can be exported and replayed against the current model version; altered saved content is rejected by digest verification. It is an internal reproducibility check, not external source authentication.
+- The War Room has seeded surprise controls, explicit reset, a visible 2,000-path challenge cap and a conditional cash chart computed for the selected worst feasible shock. Changed founder controls clear stale challenge outputs. The zero-capacity and no-feasible-rescue paths are covered by tests.
+- 50 backend tests and 10 synthetic benchmark checks passed. Live local Chromium checked challenge creation, conditional cash metric, exact replay and JSON download. The only console error was the pre-existing missing favicon. Full judge rehearsal, evidence import within one challenge session and accessibility/security release gates remain open.
+
+## Plan 1 continuation: independent synthetic baselines
+
+- The benchmark script now records an actual UTC timestamp, compares first-month finance with independent spreadsheet-style arithmetic for baseline, staff bottleneck, stock bottleneck and zero operating days, and checks a bounded attack against a slider-only shock. All 10 checks passed on the local Windows/Python 3.14 run. This is internal model correctness evidence, not an observed business outcome or vendor performance study.

@@ -3,7 +3,7 @@
   "model_version": "core-0.1.0",
   "stable": false,
   "scope": "Order-based small businesses only",
-  "test_snapshot": "46 backend tests + 6 synthetic benchmark checks on Windows; mission, funnel, evidence refresh and market fallback flows verified in a live local browser",
+  "test_snapshot": "50 backend tests + 10 synthetic benchmark checks on Windows; mission, funnel, evidence refresh, market fallback and replayable judge challenge flows verified in a live local browser",
   "feature_items": [
     {
       "id": "C01",
@@ -147,7 +147,7 @@
       "id": "C24",
       "name": "Quality & Transparency",
       "status": "partial",
-      "details": "46 backend tests, 6 synthetic benchmark checks, live local browser checks for missions, funnel, evidence refresh and market fallback; full accessibility/security review pending."
+      "details": "50 backend tests, 10 synthetic benchmark checks, live local browser checks including judge challenge and exact replay; full accessibility/security review pending."
     },
     {
       "id": "C25",
@@ -165,13 +165,13 @@
       "id": "C27",
       "name": "Judge Challenge Mode",
       "status": "partial",
-      "details": "Unscripted shock search, six controls and seed; persistent challenge event log and goals partial."
+      "details": "Persistent bounded challenge with editable founder/shock/target controls, seeded surprise, computed attack/autopsy/reverse/rescue, event log, digest and exact replay; export and full judge rehearsal pending."
     },
     {
       "id": "C28",
       "name": "Benchmark Harness",
       "status": "partial",
-      "details": "6 deterministic synthetic numeric checks; real vendor/user study baselines and out-of-sample calibration still absent."
+      "details": "10 deterministic synthetic checks over baseline, shock, capacity, stock, zero-day, replay and search behavior; real vendor/user study baselines and out-of-sample calibration still absent."
     },
     {
       "id": "C29",
