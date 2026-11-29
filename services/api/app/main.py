@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field, model_validator
 from .models import BusinessCase, Shock, ForecastRequest, SimulationRequest, AttackRequest, RescueRequest, ReverseRequest, EvidencePreviewRequest, EvidenceApplyRequest, ProofRequest, ProofVerifyRequest, MODEL_VERSION
 from .engine import monthly_forecast
 from .simulation import simulate, paired_cash_delta
-from .decisions import attack, autopsy, reverse, rescue, priorities, ExperimentCosts
+from .decisions import attack, autopsy, reverse, reverse_financial_target, rescue, priorities, ExperimentCosts
 from .evidence import preview
 from .proof import create_proof, verify_proof
 from .storage import save_run, get_run, save_revision
@@ -197,7 +197,7 @@ def autopsy_route(req:AutopsyRequest):return autopsy(req.case,req.shock)
 @app.post('/api/v1/reverse/solve')
 def reverse_route(req:ReverseRequest):
     if req.by_month>req.case.months:raise HTTPException(status_code=422,detail='by_month must be within the horizon')
-    return reverse(req.case,req.shock,req.target_cash,req.by_month)
+    return reverse_financial_target(req.case,req.shock,req.target_cash,req.by_month,req.solve_for)
 
 @app.post('/api/v1/rescue/search')
 def rescue_route(req:RescueRequest):return rescue(req.case,req.shock,req.seed,req.runs,req.max_upfront_spend,req.minimum_cash_target)

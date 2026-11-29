@@ -3,7 +3,7 @@
   "model_version": "core-0.1.0",
   "stable": false,
   "scope": "Order-based small businesses only",
-  "test_snapshot": "65 backend tests, 10/10 synthetic benchmarks and four Assumption DNA metric flows plus mobile browser check locally; public hosted test pending",
+  "test_snapshot": "91 backend tests, 10/10 synthetic benchmarks, Chrome wizard/6-input/lineage/reverse/evidence/rescue/full judge flows and local public-mode HTTP smoke passed; external Render URL not yet verified",
   "feature_items": [
     {
       "id": "C01",
@@ -87,7 +87,7 @@
       "id": "C14",
       "name": "Reverse Solve",
       "status": "partial",
-      "details": "Minimum daily demand / closing-cash target bisection; not generalized to other variables."
+      "details": "Minimum demand, required starting capital and maximum total fixed monthly costs solved against closing-cash target and verified through the canonical forecast; no financing schedule or generalized nonmonotonic optimization."
     },
     {
       "id": "C15",
@@ -147,7 +147,7 @@
       "id": "C24",
       "name": "Quality & Transparency",
       "status": "partial",
-      "details": "65 backend tests and 10 synthetic benchmark checks at latest local checkpoint; real Chromium Assumption DNA graph tested on four metrics and mobile. Public deployment and full security/accessibility review pending."
+      "details": "91 backend tests and 10/10 synthetic numerical checks; local real Chrome judge journey, six variables, wizard, Assumption DNA and three reverse modes tested. Public Render and full security/accessibility review pending."
     },
     {
       "id": "C25",

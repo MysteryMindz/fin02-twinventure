@@ -1,7 +1,7 @@
 """Search, explain, compare and prioritize decisions against the financial model."""
 from __future__ import annotations
 from itertools import product
-from math import ceil
+from math import ceil, floor
 from typing import Annotated, Literal
 from pydantic import Field
 
@@ -70,6 +70,75 @@ def reverse(c: BusinessCase, shock: Shock, target_cash=0, by_month=12):
     if display_cash < target_cash:
         return {"feasible":False,"reason":"Displayed demand precision cannot satisfy the cash target", "capacity_per_day":round(capacity,3),"maximum_achievable_cash":display_cash,"target_cash":target_cash,"by_month":by_month}
     return {"feasible":True,"minimum_modeled_daily_demand":display_daily,"minimum_whole_daily_orders":ceil(required-1e-8),"capacity_per_day":round(capacity,3),"target_cash":target_cash,"by_month":by_month,"cash_at_solution":display_cash,"residual_cash":round(display_cash-target_cash,2),"method":"bounded monotonic bisection with upward rounding and model substitution","note":"This is required assumed demand, not evidence that the customers exist."}
+
+
+def reverse_financial_target(c: BusinessCase, shock: Shock, target_cash=0, by_month=12, solve_for='daily_orders'):
+    """Solve a limited financial control using the *same* forecast as the main UI.
+
+    These are conditional, deterministic month-horizon results. Not evidence
+    that suppliers will lower costs, funding is available, or customers exist.
+    """
+    if solve_for == 'daily_orders':
+        return reverse(c, shock, target_cash, by_month)
+    if by_month < 1 or by_month > c.months:
+        raise ValueError('by_month must be within forecast horizon')
+    if solve_for not in {'capital', 'fixed_cost'}:
+        raise ValueError('Unsupported reverse solve control')
+
+    def cash_at(field: str, value: float) -> float:
+        # An altered modeled input must not retain the old value's provenance.
+        sources={key:row for key,row in c.assumption_sources.items() if key != field}
+        trial=c.model_copy(update={field:value, 'assumption_sources':sources})
+        return monthly_forecast(trial, shock)['monthly'][by_month-1]['closing_cash']
+
+    if solve_for == 'capital':
+        baseline=cash_at('capital',c.capital)
+        increase=max(0.0,target_cash-baseline)
+        total=ceil((c.capital+increase)*100-1e-7)/100
+        if total > 1e11:
+            return {'solve_for':'capital','feasible':False,'reason':'Target requires starting capital beyond the model input limit','target_cash':target_cash,'by_month':by_month}
+        achieved=cash_at('capital',total)
+        if achieved < target_cash:
+            total=round(total+0.01,2)
+            if total > 1e11:
+                return {'solve_for':'capital','feasible':False,'reason':'Target cannot be reached within allowed starting capital','target_cash':target_cash,'by_month':by_month}
+            achieved=cash_at('capital',total)
+        return {
+            'solve_for':'capital','feasible':achieved>=target_cash,
+            'required_total_capital':round(total,2),
+            'additional_capital_required':round(max(0,total-c.capital),2),
+            'target_cash':target_cash,'by_month':by_month,
+            'cash_at_solution':achieved,'residual_cash':round(achieved-target_cash,2),
+            'method':'capital adjustment verified against deterministic forecast',
+            'note':'Required starting cash for selected month only; not an offer of funding or a guarantee against earlier cash shortfalls.',
+        }
+
+    # Fixed operating expenses decrease modeled cash monotonically.
+    max_cash=cash_at('fixed_cost',0.0)
+    if max_cash < target_cash:
+        return {'solve_for':'fixed_cost','feasible':False,'reason':'Even zero fixed monthly expenses cannot meet the cash target','maximum_achievable_cash':max_cash,'target_cash':target_cash,'by_month':by_month}
+    limit=1e10
+    if cash_at('fixed_cost',limit)>=target_cash:
+        value=limit
+    else:
+        lower,upper=0.0,limit
+        for _ in range(64):
+            mid=(lower+upper)/2
+            if cash_at('fixed_cost',mid)>=target_cash: lower=mid
+            else: upper=mid
+        value=floor(lower*100+1e-7)/100
+    achieved=cash_at('fixed_cost',value)
+    if achieved<target_cash:
+        value=max(0,round(value-0.01,2))
+        achieved=cash_at('fixed_cost',value)
+    return {
+        'solve_for':'fixed_cost','feasible':achieved>=target_cash,
+        'maximum_fixed_cost_per_month':round(value,2),
+        'target_cash':target_cash,'by_month':by_month,
+        'cash_at_solution':achieved,'residual_cash':round(achieved-target_cash,2),
+        'method':'bounded monotonic bisection with cent-level downward rounding and model verification',
+        'note':'Upper bound is for total monthly fixed costs, not rent alone; financing, taxes and deferred cash are excluded.',
+    }
 
 
 def rescue(c: BusinessCase, shock: Shock, seed=42, runs=1000,max_upfront_spend=25000,minimum_cash_target=0):
