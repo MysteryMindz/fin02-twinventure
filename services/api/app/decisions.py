@@ -35,8 +35,20 @@ def attack(c: BusinessCase, max_demand_drop=.40, max_competitor_pressure=.30, ma
 def autopsy(c: BusinessCase, shock: Shock):
     base=monthly_forecast(c,Shock()); changed=monthly_forecast(c,shock)
     s=changed['summary']
+    if s['first_cash_shortfall_month'] == 0:
+        opening=changed['after_setup_cash']
+        return {"model_version":MODEL_VERSION,"event":"cash_shortfall","first_cash_shortfall_month":0,
+                "analysis_month":0,"analysis_basis":"opening cash after setup, before month one",
+                "formula":"starting capital - setup spending = opening cash",
+                "stages":[
+                    {"variable":"starting_capital","before":c.capital,"after":c.capital,"delta":0,"origin":"founder-entered capital"},
+                    {"variable":"setup_cost","before":c.setup_cost,"after":c.setup_cost,"delta":0,"origin":"founder-entered setup spending"},
+                    {"variable":"cash_after_setup","before":opening,"after":opening,"delta":0,"origin":"capital - setup; market shock has not begun"}],
+                "unit_contribution_baseline":round(c.price-c.variable_cost,2),
+                "assumptions":["Opening cash is already negative before any simulated sales or market shock.",
+                               "A later cash recovery does not erase the opening funding gap."]}
     # Explain the actual breach month, not a later recovered month.
-    analysis_month=s['first_cash_shortfall_month'] or c.months
+    analysis_month=s['first_cash_shortfall_month'] if s['first_cash_shortfall_month'] is not None else c.months
     b=base['monthly'][analysis_month-1]; a=changed['monthly'][analysis_month-1]
     price_effect= c.price-c.variable_cost
     return {"model_version":MODEL_VERSION,"event":"cash_shortfall" if s['first_cash_shortfall_month'] is not None else "stress_without_cash_shortfall", "first_cash_shortfall_month":s['first_cash_shortfall_month'],"analysis_month":analysis_month,"analysis_basis":"first modeled cash shortfall, otherwise forecast horizon","formula":"demand -> min(capacity, demand) -> revenue - variable costs - fixed costs - marketing -> cumulative closing cash", "stages":[{"variable":"modeled_monthly_demand","before":b['demand'],"after":a['demand'],"delta":round(a['demand']-b['demand'],2),"origin":"shock + assumed demand response"},{"variable":"fulfilled_orders","before":b['orders'],"after":a['orders'],"delta":round(a['orders']-b['orders'],2),"origin":"min(demand, staff, equipment, stock)"},{"variable":"operating_profit","before":b['operating_profit'],"after":a['operating_profit'],"delta":round(a['operating_profit']-b['operating_profit'],2),"origin":"revenue - fulfilled*cost - fixed - marketing"},{"variable":"closing_cash","before":b['closing_cash'],"after":a['closing_cash'],"delta":round(a['closing_cash']-b['closing_cash'],2),"origin":"initial capital - setup + cumulative cash operating profit"}],"unit_contribution_baseline":round(price_effect,2),"assumptions":["Price elasticity, competitor responses and uncertainty ranges are inputs, not established causal relationships.","Changes after the month shown may be different if shock duration is shorter than the horizon."]}

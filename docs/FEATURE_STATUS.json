@@ -3,7 +3,7 @@
   "model_version": "core-0.1.0",
   "stable": false,
   "scope": "Order-based small businesses only",
-  "test_snapshot": "155 backend tests and 10/10 synthetic benchmarks passed; 6d02901 public Render revision/assets, live synthetic judge journey, and saved-run/challenge cross-session isolation passed; later commits require fresh deployment verification",
+  "test_snapshot": "156 backend tests and 10/10 synthetic benchmarks passed locally; live 2499165 passed full browser judge journey, mobile no-overflow, committed assets, and saved-run/challenge session isolation. Later commits require fresh live verification.",
   "feature_items": [
     {
       "id": "C01",

@@ -2,6 +2,9 @@
 
 ## Current integration checkpoint (30 November 2026)
 
+Latest verified public baseline: `2499165e35b606a35f2f4eede967a1d28211327c`. Full live idea/model/simulation/attack/rescue/evidence/proof browser journey passed with zero page or HTTP errors; public session isolation and committed asset match passed. Current candidate fixes opening-cash autopsy and stale pilot preview; 156 backend tests and 10/10 synthetic numerical checks pass locally. Verify each new deployed revision before claiming it live. Core remains partial and no `core-stable` tag is warranted.
+
+
 PR #1 merged into `main` as `7191e3c`, with the combined feature tree matching the reviewed integration head. The merged checkout plus release revision check passed **155 backend tests**, **10/10 synthetic benchmark assertions**, 13 local Chrome regression journeys, and a local Render-style HTTP smoke. On 30 November 2026, live commit `6d02901` passed revision and committed-asset checks, a synthetic Chrome judge journey, and separate-session saved-run/challenge denial. This supersedes the historical 58-test checkpoint below. The feature matrix remains **11 tested alpha / 18 partial** and Core is not stable. Verify every later deployed commit independently.
 
 **Assessment:** Work-in-progress; NOT full Core release. Statuses do not imply market prediction accuracy or readiness to deploy as a public multi-user service.

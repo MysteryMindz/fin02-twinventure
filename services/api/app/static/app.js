@@ -281,8 +281,8 @@ if(input.dataset.marketCategory){S.marketCategory=input.value;S.market=null;}
 if(input.dataset.shock){S.shock[input.dataset.shock]=Number(input.value);clearModelResults();render()}
 if(input.dataset.param){const k=input.dataset.param;S[k]=Number(input.value);if(k==='lat'||k==='lon')S.marketReview=null;S.challenge=null;S.challengeReplay=null}
 if(input.id==='ideaText')S.ideaText=input.value;
-if(input.id==='pilotText')S.csv=input.value;
-if(input.id==='csvfile'){const f=input.files?.[0];if(f){if(f.size>500000){toast('CSV exceeds 500KB limit',true);return}S.csv=await f.text();render();toast('CSV loaded for review; it has not yet affected the model.')}}});
+if(input.id==='pilotText'&&S.csv!==input.value){S.csv=input.value;S.preview=null;render();toast('Pilot data changed. Validate it again before applying.');}
+if(input.id==='csvfile'){const f=input.files?.[0];if(f){if(f.size>500000){toast('CSV exceeds 500KB limit',true);return}S.csv=await f.text();S.preview=null;render();toast('CSV loaded for review; it has not yet affected the model.')}}});
 document.getElementById('reset-all').addEventListener('click',()=>{sessionStorage.removeItem('vt-case');window.location.reload()});
 function drawChart(kind){let can=document.getElementById(kind==='finance'?'forecastChart':'riskChart');if(!can)return;let rect=can.getBoundingClientRect();if(rect.width<1)return;const scale=window.devicePixelRatio||1;can.width=Math.round(rect.width*scale);can.height=Math.round(rect.height*scale);let ctx=can.getContext('2d');ctx.scale(scale,scale);let w=rect.width,h=rect.height,pad={l:64,r:18,t:22,b:33};let series=[];
 if(kind==='finance'){const rows=S.finance.monthly;series=[{name:'Revenue',color:'#54dab8',values:rows.map(x=>x.revenue)},{name:'Profit',color:'#f0bd7c',values:rows.map(x=>x.operating_profit)},{name:'Closing cash',color:'#97aefe',values:rows.map(x=>x.closing_cash)}]}

@@ -23,3 +23,19 @@ def test_autopsy_defaults_to_horizon_when_no_cash_shortfall():
     assert result['analysis_month']==c.months
     expected=monthly_forecast(c)['monthly'][-1]['closing_cash']
     assert next(x for x in result['stages'] if x['variable']=='closing_cash')['after']==expected
+
+
+def test_autopsy_explains_opening_cash_shortfall_before_month_one():
+    case = BusinessCase(capital=100_000, setup_cost=150_000)
+    shock = Shock(demand_drop=.5)
+    forecast = monthly_forecast(case, shock)
+    assert forecast['summary']['first_cash_shortfall_month'] == 0
+
+    explained = autopsy(case, shock)
+    assert explained['event'] == 'cash_shortfall'
+    assert explained['analysis_month'] == 0
+    assert explained['first_cash_shortfall_month'] == 0
+    assert explained['analysis_basis'] == 'opening cash after setup, before month one'
+    cash_stage = next(x for x in explained['stages'] if x['variable'] == 'cash_after_setup')
+    assert cash_stage['after'] == -50_000
+    assert cash_stage['delta'] == 0
