@@ -2,6 +2,12 @@
 from __future__ import annotations
 from itertools import product
 from math import ceil
+from typing import Annotated, Literal
+from pydantic import Field
+
+ExperimentCosts = dict[Literal['daily_orders', 'price_elasticity', 'variable_cost', 'fixed_cost',
+                               'competitor_multiplier', 'marketing_strength'],
+                       Annotated[float, Field(ge=0, le=10_000_000, allow_inf_nan=False)]]
 from .models import BusinessCase, Shock, MODEL_VERSION
 from .engine import monthly_forecast
 from .simulation import simulate, paired_cash_delta
@@ -79,12 +85,14 @@ def rescue(c: BusinessCase, shock: Shock, seed=42, runs=1000,max_upfront_spend=2
     return {"model_version":MODEL_VERSION,"baseline":{"closing_cash":base['summary']['closing_cash'],"minimum_cash":base['summary']['minimum_cash'],"first_shortfall":base['summary']['first_cash_shortfall_month']},"seed":seed,"runs":runs,"evaluated":len(reviewed),"status":"feasible_candidate_found" if any(x['cash_target_met'] for x in reviewed) else "no_feasible_rescue_within_actions_and_budget", "candidates":reviewed,"disclaimer":"Pre-launch single/paired action search. Savings, elasticities and supply alternatives must be validated; an apparent model rescue is not proof of feasibility."}
 
 
-def priorities(c: BusinessCase):
+def priorities(c: BusinessCase, experiment_costs: ExperimentCosts | None = None):
     baseline=monthly_forecast(c)
     baseline_safe=baseline['summary']['minimum_cash']>=0
     specs=[('daily_orders','Demand',max(1,c.daily_orders*.35),2500,'Pilot daily order test'),('price_elasticity','Price elasticity',max(.05,c.price_elasticity*.5),3000,'Small pricing experiment'),('variable_cost','Unit supply costs',max(1,c.variable_cost*.25),500,'Request multiple supplier quotations'),('fixed_cost','Fixed expenses',max(1,c.fixed_cost*.2),500,'Verify rent and recurring contracts'),('competitor_multiplier','Competitor pressure',max(.05,c.competitor_multiplier*.25),1800,'Local competitor price audit'),('marketing_strength','Marketing response',max(.05,c.marketing_strength*.5),2500,'A/B marketing test')]
     out=[]
+    experiment_costs=experiment_costs or {}
     for field,label,width,cost,experiment in specs:
+        cost=experiment_costs.get(field,cost)
         value=float(getattr(c,field))
         # model_copy(update=...) does not validate: constrain probes to the typed schema.
         limits=BusinessCase.model_fields[field].metadata
