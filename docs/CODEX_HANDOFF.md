@@ -101,3 +101,7 @@ Read the latest section of IMPLEMENTATION_STATUS.md. New module `operational_dec
 ### 29 November continuation: replayable judge challenge
 
 The live static War Room now calls `POST /api/v1/challenges`, shows the resulting attack, autopsy, reverse solve, rescue and shocked conditional cash chart, and offers saved replay and JSON download. `GET /api/v1/challenges/{id}` exports the exact stored record; `/replay` recomputes and checks the digest. Seeded surprise and reset are wired. 50 backend tests passed, and the challenge/replay/export flow was exercised in a live local Chromium browser. This is still Core alpha. Read `docs/IMPLEMENTATION_STATUS.md` and `plan.md` for the open release gates. Preserve the pre-existing local mode-only change in `scripts/start.sh`.
+
+### Latest continuation: validation observation log
+
+`POST /api/v1/validation/observations` records an explicitly labeled user-entered experiment outcome, and `/list` retrieves records for the exact case fingerprint. The Evidence Lab form uses these routes. It does not update demand or assert a user report is verified; the pilot CSV update is separate. A live local browser saved a synthetic record, and 52 backend tests plus 10 synthetic benchmark checks passed. Keep the Core release gate open until actual evidence, security/accessibility checks and submission artifacts are complete.

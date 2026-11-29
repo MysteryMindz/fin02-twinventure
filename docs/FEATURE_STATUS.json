@@ -3,7 +3,7 @@
   "model_version": "core-0.1.0",
   "stable": false,
   "scope": "Order-based small businesses only",
-  "test_snapshot": "50 backend tests + 10 synthetic benchmark checks on Windows; mission, funnel, evidence refresh, market fallback and replayable judge challenge flows verified in a live local browser",
+  "test_snapshot": "52 backend tests + 10 synthetic benchmark checks on Windows; mission, funnel, evidence refresh, observation log, market fallback and replayable judge challenge flows verified in a live local browser",
   "feature_items": [
     {
       "id": "C01",
@@ -21,7 +21,7 @@
       "id": "C03",
       "name": "Customer Validation Lite",
       "status": "partial",
-      "details": "Multi-segment bottom-up reach, conversion and order-frequency hypotheses explicitly update daily orders; typed segment inputs survive reports/proofs, but no representative customer study or experiment tracking."
+      "details": "Multi-segment demand hypotheses explicitly update daily orders; typed inputs survive reports/proofs. Experiment observations can be saved with provenance, but no representative customer study or independent validation exists."
     },
     {
       "id": "C04",
@@ -111,7 +111,7 @@
       "id": "C18",
       "name": "Validation Missions",
       "status": "partial",
-      "details": "Rule-derived experiments now include provisional sample targets, collection methods, evidence fields and decision checks; no statistical power calculation or real experiment tracking."
+      "details": "Rule-derived experiments have provisional sample targets, methods and decision checks; user-entered observation log linked to exact case snapshot. No real verified experiment or statistical power calculation."
     },
     {
       "id": "C19",
@@ -147,7 +147,7 @@
       "id": "C24",
       "name": "Quality & Transparency",
       "status": "partial",
-      "details": "50 backend tests, 10 synthetic benchmark checks, live local browser checks including judge challenge and exact replay; full accessibility/security review pending."
+      "details": "52 backend tests, 10 synthetic benchmark checks, live local browser checks including observation log and judge replay; full accessibility/security review pending."
     },
     {
       "id": "C25",

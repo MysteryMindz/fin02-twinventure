@@ -22,6 +22,7 @@ from .copilot import CopilotQuestion, ask as copilot_ask
 from .reporting import render_report
 from .customer_funnel import FunnelRequest, calculate_funnel
 from .challenge_session import ChallengeRequest, SurpriseRequest, calculate_challenge, surprise, verify_challenge
+from .validation_observations import ObservationInput, ObservationListRequest, create_observation, observations_for_case
 
 app=FastAPI(title="VentureTwin — Startup Decision War Room",version=MODEL_VERSION,description="Evidence-aware startup model. Model outputs are conditional, not calibrated startup success probabilities.")
 app.add_middleware(CORSMiddleware,allow_origins=['http://localhost:3000','http://127.0.0.1:3000'],allow_credentials=False,allow_methods=['GET','POST'],allow_headers=['*'])
@@ -222,6 +223,14 @@ def evidence_priority(req:PriorityRequest):return priorities(req.case)
 def missions(req:PriorityRequest):
     from .validation import missions as build_missions
     return build_missions(req.case)
+
+@app.post('/api/v1/validation/observations')
+def validation_observation_create(req:ObservationInput):
+    return create_observation(req)
+
+@app.post('/api/v1/validation/observations/list')
+def validation_observation_list(req:ObservationListRequest):
+    return observations_for_case(req)
 
 @app.post('/api/v1/proofs')
 def proof_create(req:ProofRequest):return create_proof(req.case,req.shock,req.seed,req.runs)
