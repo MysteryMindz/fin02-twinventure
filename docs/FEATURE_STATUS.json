@@ -3,7 +3,7 @@
   "model_version": "core-0.1.0",
   "stable": false,
   "scope": "Order-based small businesses only",
-  "test_snapshot": "99 backend tests, 10/10 synthetic benchmarks, Chrome wizard/6-input/lineage/reverse/evidence/rescue/full judge flows and local public-mode HTTP smoke passed; external Render URL not yet verified",
+  "test_snapshot": "100 backend tests, 10/10 synthetic benchmarks, Chrome wizard/6-input/lineage/reverse/evidence/rescue/full judge flows and local public-mode HTTP smoke passed; external Render URL not yet verified",
   "feature_items": [
     {
       "id": "C01",
@@ -51,7 +51,7 @@
       "id": "C08",
       "name": "Financial Twin Lite",
       "status": "tested_alpha",
-      "details": "Monthly revenue/profit/cash, capacity-adjusted break-even and first shortfall; simplified settlement."
+      "details": "Monthly revenue/profit/cash, capacity-adjusted break-even, first shortfall and explicit setup-spend payback or not-reached status displayed in the Financial Twin and exported report; simplified same-month settlement."
     },
     {
       "id": "C09",
@@ -147,7 +147,7 @@
       "id": "C24",
       "name": "Quality & Transparency",
       "status": "partial",
-      "details": "99 backend tests and 10/10 synthetic numerical checks; local real Chrome judge journey, six variables, wizard, Assumption DNA and three reverse modes tested. Public Render and full security/accessibility review pending."
+      "details": "100 backend tests and 10/10 synthetic numerical checks; local real Chrome judge journey, six variables, wizard, Assumption DNA and three reverse modes tested. Public Render and full security/accessibility review pending."
     },
     {
       "id": "C25",

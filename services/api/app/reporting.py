@@ -20,6 +20,7 @@ def render_report(case:BusinessCase,shock:Shock,seed:int,runs:int,market:MarketR
     price=pricing(case)
     evidence=priorities(case)['priorities']
     summary=f['summary']
+    payback_text=(f'month {summary["payback_month"]}' if summary['payback_month'] is not None else f'not reached within {case.months} months')
     lines=[
         '# VentureTwin — Startup Viability & Decision Audit',
         '',f'**Business:** {case.name}',f'**Area:** {case.location}',
@@ -42,6 +43,7 @@ def render_report(case:BusinessCase,shock:Shock,seed:int,runs:int,market:MarketR
         f'- Closing cash after {case.months} months: **₹{summary["closing_cash"]:,.2f}**.',
         f'- First modeled cash shortage: **{summary["first_cash_shortfall_month"] if summary["first_cash_shortfall_month"] is not None else "none within forecast"}**.',
         f'- Minimum cash: **₹{summary["minimum_cash"]:,.2f}**; liquidity gap: ₹{summary["capital_gap"]:,.2f}.',
+        f'- Setup-spend payback: **{payback_text}** (simplified cumulative operating profit vs setup expenditure; not a total investor return).',
         f'- Monthly break-even units: **{summary["break_even_monthly_orders"]}**; whole daily units: **{summary["break_even_daily_whole_orders"]}**; within capacity: **{summary["break_even_feasible"]}**.',
         '',
         '| Month | Demand | Fulfilled | Revenue (₹) | Operating profit (₹) | Closing cash (₹) |',

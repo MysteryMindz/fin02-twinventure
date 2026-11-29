@@ -22,3 +22,10 @@ def test_report_costs_match_a_temporary_supply_cost_shock():
     costs=monthly_forecast(c,shock)['cost_breakdown']
     assert f'₹{costs["baseline_monthly_unit_procurement"]:,.2f}' in report
     assert f'₹{costs["baseline_monthly_expenses"]:,.2f}' in report
+
+
+def test_exported_report_discloses_modeled_setup_payback_or_not_reached():
+    baseline=render_report(BusinessCase(),Shock(),42,100)
+    assert 'Setup-spend payback: **not reached within 12 months**' in baseline
+    fast=render_report(BusinessCase(daily_orders=100),Shock(),42,100)
+    assert 'Setup-spend payback: **month 3**' in fast

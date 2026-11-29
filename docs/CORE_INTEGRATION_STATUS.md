@@ -16,6 +16,7 @@ The merge conflicts in `static/app.js` and `static/style.css` were resolved by r
 
 ## Additional coordinator implementation
 
+- Financial Twin and Markdown report now display model-computed setup-cost payback, including when it is not reached in the forecast horizon; Chrome payback fixture (60 vs 100 daily orders) and report tests pass.
 - Financial Twin now explicitly identifies month-one requested, capacity-fulfilled and unfulfilled orders and the limiting stock/staff/equipment constraint, using the existing financial forecast values; the real Chrome stock-bottleneck fixture (1,000 fulfilled vs 4,200 unfulfilled) passed.
 - Exported Markdown viability report now reconciles month-one fixed expenses, marketing, variable procurement, total costs and profit with the same financial kernel; two new independent tests pass including a temporary supply shock.
 - Display month-one startup/operating costs using the same `/finance/forecast` `cost_breakdown` numbers as the engine; source assumptions are not authenticated.
@@ -31,7 +32,7 @@ The merge conflicts in `static/app.js` and `static/style.css` were resolved by r
 
 ## Verification on combined branch
 
-- Backend regression suite: **99 tests passed**, with one third-party Starlette/httpx deprecation warning.
+- Backend regression suite: **100 tests passed**, with one third-party Starlette/httpx deprecation warning.
 - Numerical benchmark: **10/10 independent synthetic assertions passed**.
 - `node --check services/api/app/static/app.js`: passed.
 - Local actual Chrome smoke: three-step Founder Wizard, invalid input rejection and mobile 390px; passed.
