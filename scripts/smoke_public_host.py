@@ -13,11 +13,18 @@ import sys
 import tempfile
 import time
 import urllib.error
+import http.cookiejar
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 API = ROOT / "services" / "api"
+
+# A judge uses one browser session for challenge creation and replay.
+# Preserve server-issued HttpOnly session cookies across HTTP requests.
+DEMO_BROWSER = urllib.request.build_opener(
+    urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
+)
 
 
 def request(base: str, route: str, payload: dict | None = None):
@@ -28,7 +35,7 @@ def request(base: str, route: str, payload: dict | None = None):
         headers={"Content-Type": "application/json"},
         method="GET" if payload is None else "POST",
     )
-    with urllib.request.urlopen(req, timeout=25) as response:
+    with DEMO_BROWSER.open(req, timeout=25) as response:
         raw = response.read()
         kind = response.headers.get("Content-Type", "")
         return response.status, json.loads(raw) if "application/json" in kind else raw.decode("utf-8")

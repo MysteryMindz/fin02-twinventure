@@ -1,0 +1,49 @@
+# VentureTwin — Core integration verification checkpoint
+
+Date: 2026-11-29 (Asia/Kolkata)
+Branch: `feat/core-integration-20261129`
+Base: `main` at `d825c27`
+
+## Integrated verified branches
+
+- `feat/public-safety` — streamed request-body limits, best-effort one-hour cookie session grants, creator-only saved challenge/run reads in public mode, public smoke and isolation regression tests.
+- `feat/financial-core-completion` — additive cost breakdown, demand reverse-solve boundary fixes, finite-catalog rescue Pareto subset.
+- `feat/decision-core-completion` — bounded evidence-priority sensitivity probes, source-basis planning weights, explicit experiment budgets and validation mission linkage.
+- `feat/demo-qa` — three-step Founder Assumptions Wizard and live six-input browser regression.
+- `feat/assumption-dna` — real financial formula dependency DAG and interactive four-metric tracer.
+
+The merge conflicts in `static/app.js` and `static/style.css` were resolved by retaining both the wizard and the Assumption DNA interfaces.
+
+## Additional coordinator implementation
+
+- Display month-one startup/operating costs using the same `/finance/forecast` `cost_breakdown` numbers as the engine; source assumptions are not authenticated.
+- Display limited non-dominated rescue candidate subset from `/rescue/search` without claiming global optimization or guaranteed feasibility.
+- Market Battlefield experiment budget editor: changing cost invalidates stale evidence priorities and mission results and passes founder-entered expenses to both relevant real APIs.
+- Update local public-host smoke to retain server-issued HttpOnly session cookie when replaying a saved challenge, consistent with the new public safety controls.
+
+## Verification on combined branch
+
+- Backend regression suite: **86 tests passed**, with one third-party Starlette/httpx deprecation warning.
+- Numerical benchmark: **10/10 independent synthetic assertions passed**.
+- `node --check services/api/app/static/app.js`: passed.
+- Local actual Chrome smoke: three-step Founder Wizard, invalid input rejection and mobile 390px; passed.
+- Local Chrome six-input PS-FIN-02 changes; stale financial outputs invalidated; passed.
+- Local Chrome Assumption DNA: revenue, operating profit, closing cash and break-even; mobile width no overflow; passed.
+- Local Chrome cost breakdown and rescue candidate comparison; passed.
+- Local Chrome editable experiment budget updates real evidence priorities; passed.
+- **Real Chrome public-mode full judge journey:** forecast → attack → rescue → synthetic pilot evidence revision → new case → proof export and verification; passed.
+- Render-style single-worker localhost HTTP smoke: /health, /, /advanced, /docs, synthetic case, finance, Monte Carlo, challenge replay, proof verification and report; passed.
+- Tests are **synthetic or local browser/HTTP**, not evidence of real-world business prediction accuracy.
+
+## Release blockers — DO NOT TAG CORE STABLE
+
+1. Actual public Render URL and live external session smoke have not been verified by this coordinator.
+2. Main branch remains untouched while Render Blueprint is being provisioned.
+3. 29-feature Core acceptance matrix is not fully green (main register initially 11 tested-alpha, 18 partial); some advanced features are still partial.
+4. No robust login / tenant isolation, formal source authentication, CSRF-hardening or durable authenticated ownership; session grants are in-process and can be lost on restart.
+5. Real customer validation, market-source coverage, full industry archetypes, detailed working capital in the central model and generalized rescue/solvers remain incomplete.
+6. Monte Carlo frequencies are conditional on assumptions; evidence inputs and experiment budgets are founder-provided/illustrative, not externally calibrated.
+
+## Integration policy
+
+Keep the current Render-facing `main` unchanged until its public baseline is verified. Then merge this tested integration branch into `main` and rerun CI plus live external smoke. Avoid staging the Windows file-mode-only change to `scripts/start.sh` or runtime timestamp-only `docs/benchmark_results.json`.
