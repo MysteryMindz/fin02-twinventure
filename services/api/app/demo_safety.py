@@ -55,4 +55,15 @@ async def demo_guard(request, call_next):
             for ip in list(_recent_requests)[:500]:
                 if ip != peer:
                     del _recent_requests[ip]
+    # Enforce actual streamed byte count, not just Content-Length. Chunked
+    # requests may omit that header; buffering stops immediately at the cap.
+    payload = bytearray()
+    async for chunk in request.stream():
+        if len(payload) + len(chunk) > _MAX_BODY_BYTES:
+            return JSONResponse(
+                {"detail": "Request exceeds the public demo size limit."},
+                status_code=413,
+            )
+        payload.extend(chunk)
+    request._body = bytes(payload)
     return await call_next(request)
