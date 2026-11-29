@@ -50,3 +50,11 @@ $('export-ledger').addEventListener('click',()=>{const blob=new Blob([JSON.strin
 $('example-question').addEventListener('click',()=>{$('question').value='What should I validate before investing money?'});
 $('ask').addEventListener('click',withAction(async()=>{const r=await post('/copilot/ask',{case:c,question:$('question').value});const o=$('answer');o.textContent='';o.classList.remove('muted');o.append(el('p',r.answer),el('p',`Tools invoked: ${r.tools_called.join(', ')}; mode: ${r.mode}`,'mini'),el('p',r.limitations,'warn'))}));
 $('bench').addEventListener('click',withAction(async()=>{const r=await fetch(API+'/evaluation/benchmarks');if(!r.ok)throw Error('Benchmark endpoint unavailable');const data=await r.json();const o=$('bench-output');o.textContent='';o.classList.remove('muted');o.append(table(data.evaluations,[['Fixture','name'],['Expected','expected'],['Observed','observed'],['Pass',x=>x.pass?'PASS':'FAIL']]));o.append(el('p',data.note,'mini'))}));
+
+$('run-ops-mc').addEventListener('click',withAction(async()=>{
+ const p={case:c,runs:10000,seed:42};
+ for(const key of ['initial_inventory_units','reorder_quantity_units','reorder_point_units','maximum_storage_units','supplier_lead_months','supplier_credit_months','customer_collection_delay_months','loan_drawdown','monthly_loan_interest_rate','monthly_principal_payment'])p[key]=Number($(key).value);
+ p.monthly_loan_interest_rate/=100;p.inventory_already_in_setup_cost=$('inventory_already_in_setup_cost').checked;
+ const r=await post('/simulation/operations',p);const o=$('ops-output');o.textContent='';o.classList.remove('muted');
+ const m=el('div',undefined,'metrics');m.append(metric('Cash shortfall frequency',(100*r.summary.cash_shortfall_frequency).toFixed(1)+'%'),metric('Stock bottleneck frequency',(100*r.summary.inventory_bottleneck_frequency).toFixed(1)+'%'),metric('Median closing cash',money(r.summary.closing_cash.p50)));o.append(m,table(r.monthly,[['Month','month'],['Cash P10',x=>money(x.cash.p10)],['Cash P50',x=>money(x.cash.p50)],['Cash P90',x=>money(x.cash.p90)],['Median stock',x=>number(x.inventory.p50)]]),el('p',r.disclaimer,'mini'));
+}));

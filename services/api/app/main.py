@@ -233,3 +233,9 @@ def advanced_ui():return _FileResponse(_static_dir/'advanced.html')
 
 @app.get('/',include_in_schema=False)
 def index():return _FileResponse(_static_dir/'index.html')
+
+from .operations_simulation import OperationsSimulation, simulate_operations
+
+@app.post('/api/v1/simulation/operations')
+def operations_simulation(req:OperationsSimulation):
+    return simulate_operations(req)

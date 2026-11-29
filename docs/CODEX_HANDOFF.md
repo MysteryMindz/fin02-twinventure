@@ -83,3 +83,6 @@ cd C:\clashofcommits\fin02-twinventure
 ## First test case to verify independently
 
 Synthetic fixture: ₹4,00,000 capital, ₹2,50,000 setup, 60 orders/day, 26 days, ₹120 price, ₹50 unit variable cost, ₹80,000 fixed, ₹15,000 marketing. Monthly profit ₹14,200; break-even 53 whole orders/day. Sustained 25% demand loss: operating loss ₹13,100 per month and first negative cash in month 12. Verify these through API and the live browser UI.
+
+### Alpha 0.2.1 continuation
+Read `services/api/app/operations_simulation.py` and its four regression tests. Next integrate this explicitly versioned operational model into strategy comparisons, replay/proof and main War Room. Do not silently change old proof results. New advanced UI button needs browser smoke coverage. 33 backend tests and six synthetic benchmark checks passed locally.

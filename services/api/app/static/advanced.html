@@ -16,7 +16,7 @@
 <label>Loan drawdown (₹)<input id="loan_drawdown" type="number" min="0" value="0"></label>
 <label>Monthly loan interest (%)<input id="monthly_loan_interest_rate" type="number" min="0" max="25" step="0.1" value="0"></label>
 <label>Monthly principal repayment (₹)<input id="monthly_principal_payment" type="number" min="0" value="0"></label>
-</div><label class="check"><input id="inventory_already_in_setup_cost" type="checkbox"> Initial inventory already included in setup cost</label><button id="run-ops" class="primary">Run operational twin →</button></article>
+</div><label class="check"><input id="inventory_already_in_setup_cost" type="checkbox"> Initial inventory already included in setup cost</label><button id="run-ops" class="primary">Run operational twin →</button><button id="run-ops-mc" class="primary">Simulate 10,000 operational paths →</button></article>
 <article class="card"><h2>Cash is not the same as profit</h2><p>The operational model charges inventory when purchased, collects revenue when received, and books operating profit from fulfilled orders.</p><div id="ops-output" class="output muted">Run the model to see an actual cash trajectory.</div></article></div></section>
 <section id="market" class="pane"><div class="grid"><article class="card"><h2>Evidence Ledger</h2><p>Add traceable evidence. Public statistics require a source URL and a date. Synthetic data is not verified market evidence.</p><div class="formgrid">
 <label>Assumption<select id="ev-assumption"><option>daily_orders</option><option>price</option><option>variable_cost</option><option>fixed_cost</option><option>marketing</option><option>capital</option><option>setup_cost</option><option>price_elasticity</option><option>competitor_multiplier</option></select></label>

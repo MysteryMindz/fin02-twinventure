@@ -57,3 +57,8 @@
 ## Continuation
 
 Codex starts at `AGENTS.md`, then `docs/CODEX_HANDOFF.md` and `plan.md`. Do not tag `core-stable` until release gates pass.
+
+## Alpha 0.2.1 checkpoint
+- 33 backend tests passed; 6/6 synthetic benchmarks passed.
+- New `/api/v1/simulation/operations` endpoint and Advanced Lab button model stochastic demand/cost, inventory, procurement and customer/supplier settlement delays, and debt payments together. Independent model version `operations-0.1.0`; original proof and rescue models unchanged. JavaScript syntax checked; new button browser interaction not yet verified.
+- Remaining integration: unify operational scenario engine with attack/rescue, saved runs and certificates; no empirical calibration.
