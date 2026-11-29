@@ -41,6 +41,17 @@ def test_public_observations_are_only_visible_to_creator(tmp_path, monkeypatch):
         changed_report = creator.post('/api/v1/reports', json={'case': changed, 'runs': 100})
         assert changed_report.status_code == 200
         assert 'Synthetic test orders' not in changed_report.text
+        def mission(client, selected):
+            response = client.post('/api/v1/validation/missions', json={'case': selected})
+            assert response.status_code == 200
+            return next(m for m in response.json()['missions'] if m['critical_assumption'] == 'daily_orders')
+        mine = mission(creator, case)
+        assert mine['user_record_count'] == 1
+        assert mine['user_reported_sample_total'] == 5
+        assert mine['record_status'] == 'user_records_logged_unverified'
+        assert mine['external_verification'] is False
+        assert mission(stranger, case)['user_record_count'] == 0
+        assert mission(creator, changed)['user_record_count'] == 0
     _clear_demo_state()
 
 

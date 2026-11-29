@@ -274,9 +274,17 @@ def pilot_apply(req:EvidenceApplyRequest):
 def evidence_priority(req:PriorityRequest):return priorities(req.case,req.experiment_costs)
 
 @app.post('/api/v1/validation/missions')
-def missions(req:PriorityRequest):
+def missions(req:PriorityRequest, request:Request):
     from .validation import missions as build_missions
-    return build_missions(req.case,req.experiment_costs)
+    result=build_missions(req.case,req.experiment_costs)
+    records=observations_for_case(ObservationListRequest(case=req.case))['observations']
+    records=[r for r in records if can_read_record(request, 'observation', r['id'])]
+    for mission in result['missions']:
+        matching=[r for r in records if r['assumption']==mission['critical_assumption']]
+        mission['user_record_count']=len(matching)
+        mission['user_reported_sample_total']=sum(r['sample_size'] for r in matching)
+        mission['record_status']='user_records_logged_unverified' if matching else 'no_records_logged'
+    return result
 
 @app.post('/api/v1/validation/observations')
 def validation_observation_create(req:ObservationInput, request:Request):
