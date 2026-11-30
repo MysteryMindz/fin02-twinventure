@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const today=new Date().toLocaleDateString('en-CA');
 $('ev-date').value=today;$('cp-date').value=today;
 let c={};let evidence=[],competitors=[];
-const DEFAULT={name:'Coffee Kiosk (Synthetic Demo)',archetype:'order_based',location:'Chennai, India (hypothetical)',capital:400000,setup_cost:250000,daily_orders:60,operating_days:26,price:120,reference_price:120,variable_cost:50,fixed_cost:80000,marketing:15000,reference_marketing:15000,source_type:'synthetic'};
+const DEFAULT={name:'Coffee Kiosk (Synthetic Demo)',archetype:'order_based',location:'Chennai, India (hypothetical)',capital:400000,setup_cost:250000,daily_orders:60,operating_days:26,price:120,reference_price:120,variable_cost:50,fixed_cost:80000,marketing:15000,reference_marketing:15000,months:12,source_type:'synthetic'};
 try{c={...DEFAULT,...JSON.parse(sessionStorage.getItem('vt-case')||'{}')};}catch{c={...DEFAULT};}
 try{const saved=JSON.parse(sessionStorage.getItem('vt-ledger')||'{}');evidence=saved.evidence||[];competitors=saved.competitors||[];}catch{}
 const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n||0);
@@ -73,6 +73,16 @@ $('ops-attack').addEventListener('click',withAction(async()=>{
 }));
 $('ops-rescue').addEventListener('click',withAction(async()=>{
  const r=await post('/operations/rescue',{plan:operationalInput()});const o=$('ops-output');o.replaceChildren(el('h3',r.recommended?'Recommended: '+r.recommended.action:'No feasible rescue within constraints'),table(r.candidates,[['Action','action'],['Upfront cost',x=>money(x.assumed_upfront_cost)],['Shortfall',x=>(100*x.summary.cash_shortfall_frequency).toFixed(1)+'%'],['Median cash',x=>money(x.summary.closing_cash.p50)],['Feasible',x=>x.feasible?'Yes':'No']]),el('p',r.limitations,'mini'));
+}));
+$('ops-rescue-timed').addEventListener('click',withAction(async()=>{
+ const horizon=Number(c.months);const input=$('rescue-activation-month');input.max=String(horizon);
+ const raw=input.value.trim(),activationMonth=Number(raw);
+ if(!Number.isInteger(activationMonth)||activationMonth<1||activationMonth>horizon){status(`Enter a whole activation month from 1 to ${horizon}.`);input.focus();return}
+ const r=await post('/operations/rescue/timed',{plan:operationalInput(),activation_month:activationMonth});const o=$('ops-output');
+ const selected=r.recommended||r.candidates[0];
+ const heading=r.recommended?'Recommended: '+r.recommended.action:'No feasible timed rescue within constraints';
+ const monthly=selected?selected.monthly_cash_delta_p50.map((delta,i)=>({month:i+1,cash_delta:delta})):[];
+ o.replaceChildren(el('h3',heading),el('p',`Timed operational rescue · candidate activation month ${r.activation_month}`),table(r.candidates,[['Action','action'],['Activation month','activation_month'],['Cost',x=>money(x.assumed_upfront_cost)],['Feasible',x=>x.feasible?'Yes':'No']]),el('h3',`Monthly cash effect · ${selected?.action||'no candidate'}`),table(monthly,[['Month','month'],['Cash change',x=>money(x.cash_delta)]]),el('p','Separate operational model; assumptions and action contracts are unverified.','mini'));
 }));
 $('ops-proof').addEventListener('click',withAction(async()=>{
  const r=await post('/operations/proofs',operationalInput());const v=await post('/operations/proofs/verify',{certificate:r.certificate});const o=$('ops-output');o.replaceChildren(el('h3',v.valid?'Operational receipt verified':'Verification failed'),el('p','Saved run: '+r.run_id),el('p',r.certificate.digest_sha256));const b=el('button','Export JSON receipt');b.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(r.certificate,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='operational-proof.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),500)};o.append(b);

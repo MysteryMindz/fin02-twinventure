@@ -38,6 +38,9 @@ def test_timed_rescue_api_and_legacy_proof_replay():
     assert timed.status_code==200,timed.text
     assert timed.json()['activation_month']==2
     assert all(x['activation_month']==2 for x in timed.json()['candidates'])
+    fixed=next(x for x in timed.json()['candidates'] if x['action']=='reduce_fixed_10pct')
+    assert fixed['monthly_cash_delta_p50'][0]==0
+    assert len(fixed['monthly_cash_delta_p50'])==c.months
     assert client.post('/api/v1/operations/rescue/timed',json={
         'plan':plan,'activation_month':3}).status_code==422
     receipt=client.post('/api/v1/proofs',json={'case':c.model_dump(),'runs':100})
