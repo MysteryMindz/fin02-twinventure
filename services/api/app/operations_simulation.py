@@ -30,7 +30,7 @@ def simulate_operations(p: OperationsSimulation, *, policy: dict | None = None, 
     for i in range(h):
         inventory+=arrivals[i]
         marketing,ds,v,_=month_parameters(c,p.shock,i+1)
-        active=policy is not None and i+1>=policy['activation_month']
+        active=policy is not None and i+1>=policy['activation_month']+policy.get('lead_time_months',0)
         price=c.price*(policy.get('price_multiplier',1) if active else 1)
         marketing*=policy.get('marketing_multiplier',1) if active else 1
         effective_cost_discount=policy.get('variable_cost_discount',0) if active else 0

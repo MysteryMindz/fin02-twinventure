@@ -78,11 +78,13 @@ $('ops-rescue-timed').addEventListener('click',withAction(async()=>{
  const horizon=Number(c.months);const input=$('rescue-activation-month');input.max=String(horizon);
  const raw=input.value.trim(),activationMonth=Number(raw);
  if(!Number.isInteger(activationMonth)||activationMonth<1||activationMonth>horizon){status(`Enter a whole activation month from 1 to ${horizon}.`);input.focus();return}
- const r=await post('/operations/rescue/timed',{plan:operationalInput(),activation_month:activationMonth});const o=$('ops-output');
+ const leadInput=$('rescue-lead-time-months'),leadTimeMonths=Number(leadInput.value);
+ if(!Number.isInteger(leadTimeMonths)||leadTimeMonths<0||leadTimeMonths>12){status('Enter a whole founder-assumed lead time from 0 to 12 months.');leadInput.focus();return}
+ const r=await post('/operations/rescue/timed',{plan:operationalInput(),activation_month:activationMonth,lead_time_months:leadTimeMonths});const o=$('ops-output');
  const selected=r.recommended||r.candidates[0];
  const heading=r.recommended?'Recommended: '+r.recommended.action:'No feasible timed rescue within constraints';
  const monthly=selected?selected.monthly_cash_delta_p50.map((delta,i)=>({month:i+1,cash_delta:delta})):[];
- o.replaceChildren(el('h3',heading),el('p',`Timed operational rescue · candidate activation month ${r.activation_month}`),table(r.candidates,[['Action','action'],['Activation month','activation_month'],['Cost',x=>money(x.assumed_upfront_cost)],['Feasible',x=>x.feasible?'Yes':'No']]),el('h3',`Monthly cash effect · ${selected?.action||'no candidate'}`),table(monthly,[['Month','month'],['Cash change',x=>money(x.cash_delta)]]),el('p','Separate operational model; assumptions and action contracts are unverified.','mini'));
+ o.replaceChildren(el('h3',heading),el('p',`Timed operational rescue · commitment month ${r.activation_month} · founder-assumed lead ${r.lead_time_months} month(s); benefits begin in month ${r.activation_month+r.lead_time_months}.`),table(r.candidates,[['Action','action'],['Commitment month','activation_month'],['Lead (months)','lead_time_months'],['Benefit month',x=>x.effective_benefit_month>horizon?'Outside modeled horizon':x.effective_benefit_month],['Cost',x=>money(x.assumed_upfront_cost)],['Feasible',x=>x.feasible?'Yes':'No']]),el('h3',`Monthly cash effect · ${selected?.action||'no candidate'}`),table(monthly,[['Month','month'],['Cash change',x=>money(x.cash_delta)]]),el('p',r.limitations,'mini'));
 }));
 $('ops-proof').addEventListener('click',withAction(async()=>{
  const r=await post('/operations/proofs',operationalInput());const v=await post('/operations/proofs/verify',{certificate:r.certificate});const o=$('ops-output');o.replaceChildren(el('h3',v.valid?'Operational receipt verified':'Verification failed'),el('p','Saved run: '+r.run_id),el('p',r.certificate.digest_sha256));const b=el('button','Export JSON receipt');b.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(r.certificate,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='operational-proof.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),500)};o.append(b);

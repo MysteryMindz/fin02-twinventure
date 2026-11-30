@@ -60,6 +60,7 @@ class TimedRescueRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
     plan: OperationsSimulation
     activation_month: int = Field(default=1, ge=1, le=60)
+    lead_time_months: int = Field(default=0, ge=0, le=12)
     max_upfront_spend: float = Field(default=25000, ge=0, le=1e9)
     max_shortfall_frequency: float = Field(default=.1, ge=0, le=1)
     minimum_cash_target: float = Field(default=0, ge=-1e10, le=1e11)
@@ -100,14 +101,18 @@ def rescue_timed_operations(req: TimedRescueRequest) -> dict:
         if label=='supplier_lead_minus_one' and p.supplier_lead_months==0:continue
         if label=='collection_delay_minus_one' and p.customer_collection_delay_months==0:continue
         if label=='earlier_reorder' and p.reorder_point_units>=p.maximum_storage_units:continue
-        policy={'activation_month':req.activation_month,'upfront_spend':spend,**updates}
+        policy={'activation_month':req.activation_month,'lead_time_months':req.lead_time_months,
+                'upfront_spend':spend,**updates}
         s=simulate_operations(p,policy=policy,return_paths=True)
         delta=s['_path_closing_cash']-base['_path_closing_cash']
         path_months=s['_path_monthly_cash']-base['_path_monthly_cash']
         viable=(s['summary']['cash_shortfall_frequency']<=req.max_shortfall_frequency
                 and s['summary']['minimum_cash']['p10']>=req.minimum_cash_target)
         candidates.append({'action':label,'changes':updates,'assumed_upfront_cost':spend,
-                           'activation_month':req.activation_month,'assumptions':warning,
+                           'activation_month':req.activation_month,
+                           'lead_time_months':req.lead_time_months,
+                           'effective_benefit_month':req.activation_month+req.lead_time_months,
+                           'assumptions':warning,
                            'summary':s['summary'],'feasible':bool(viable),
                            'monthly_cash_delta_p50':[round(float(np.median(path_months[:,i])),2) for i in range(p.case.months)],
                            'paired':{'seed':p.seed,'runs':p.runs,'delta_closing_cash':pct(delta),
@@ -120,12 +125,13 @@ def rescue_timed_operations(req: TimedRescueRequest) -> dict:
         all(a<=b for a,b in zip(metrics(y),metrics(x))) and metrics(y)!=metrics(x)
         for y in candidates)]
     feasible=[x for x in candidates if x['feasible']]
-    return {'model_version':'timed-operations-1.0.0','seed':p.seed,'runs':p.runs,
+    return {'model_version':'timed-operations-1.1.0','seed':p.seed,'runs':p.runs,
             'baseline':base['summary'],'activation_month':req.activation_month,
+            'lead_time_months':req.lead_time_months,
             'evaluated':len(candidates),'max_upfront_spend':req.max_upfront_spend,
             'candidates':candidates,'pareto_frontier':frontier,
             'recommended':min(feasible,key=metrics) if feasible else None,
             'status':'feasible_candidate_found' if feasible else 'no_feasible_rescue_within_actions_and_budget',
             'objectives':['minimize modeled cash shortfall frequency','minimize illustrative upfront cost',
                           'maximize modeled median closing cash'],
-            'limitations':'Finite assumed intervention catalog; activation is month-level; fixed intervention spending is deducted exactly once at activation. Shared random paths, but no real supply contracts or calibrated startup forecasts.'}
+            'limitations':'Finite assumed intervention catalog; the founder-entered lead time delays benefits while illustrative one-time spending is charged at commitment. Month-level timing and lead assumptions are unverified. Shared random paths, but no real supply contracts or calibrated startup forecasts.'}

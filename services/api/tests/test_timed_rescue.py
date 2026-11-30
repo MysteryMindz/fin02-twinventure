@@ -28,6 +28,48 @@ def test_cost_spend_exactly_in_activation_month_and_no_prior_benefit():
     assert unchanged['paired']['identical_model_zero_delta']
 
 
+def test_lead_time_delays_benefit_but_keeps_commitment_cost_in_activation_month():
+    from app.operational_decisions import TimedRescueRequest, rescue_timed_operations
+    result = rescue_timed_operations(TimedRescueRequest(
+        plan=simple_plan(), activation_month=1, lead_time_months=1,
+        max_upfront_spend=5000))
+    fixed = next(c for c in result['candidates'] if c['action']=='reduce_fixed_10pct')
+    assert fixed['activation_month'] == 1
+    assert fixed['effective_benefit_month'] == 2
+    assert fixed['monthly_cash_delta_p50'][0] == -5000
+    assert fixed['monthly_cash_delta_p50'][1] > fixed['monthly_cash_delta_p50'][0]
+
+
+def test_zero_lead_time_preserves_existing_same_month_benefit():
+    from app.operational_decisions import TimedRescueRequest, rescue_timed_operations
+    result = rescue_timed_operations(TimedRescueRequest(
+        plan=simple_plan(), activation_month=2, lead_time_months=0,
+        max_upfront_spend=5000))
+    fixed = next(c for c in result['candidates'] if c['action']=='reduce_fixed_10pct')
+    assert fixed['effective_benefit_month'] == 2
+    assert fixed['monthly_cash_delta_p50'][0] == 0
+    assert fixed['monthly_cash_delta_p50'][1] > -5000
+
+
+def test_lead_time_is_bounded_to_twelve_months():
+    import pytest
+    from pydantic import ValidationError
+    from app.operational_decisions import TimedRescueRequest
+    with pytest.raises(ValidationError):
+        TimedRescueRequest(plan=simple_plan(), lead_time_months=13)
+
+
+def test_lead_time_beyond_horizon_has_no_modeled_benefit():
+    from app.operational_decisions import TimedRescueRequest, rescue_timed_operations
+    result = rescue_timed_operations(TimedRescueRequest(
+        plan=simple_plan(), activation_month=1, lead_time_months=12,
+        max_upfront_spend=5000))
+    fixed = next(c for c in result['candidates'] if c['action']=='reduce_fixed_10pct')
+    assert fixed['effective_benefit_month'] == 13
+    assert len(fixed['monthly_cash_delta_p50']) == simple_plan().case.months
+    assert all(delta == -5000 for delta in fixed['monthly_cash_delta_p50'])
+
+
 def test_budget_excludes_costly_actions_and_records_no_solution():
     from app.operational_decisions import TimedRescueRequest, rescue_timed_operations
     p = simple_plan().model_copy(update={'case':simple_plan().case.model_copy(update={

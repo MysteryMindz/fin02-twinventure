@@ -57,7 +57,7 @@
       "id": "C09",
       "name": "Operations Lite",
       "status": "partial",
-      "details": "Staff/equipment/stock caps and limiting resource display; Advanced Lab operational settings now round-trip into the main Financial Twin comparison and report using the current case/shock. Unified stochastic operations and Core attack/rescue integration remain pending."
+      "details": "Staff/equipment/stock caps and limiting resource display; Advanced Lab operational settings round-trip into the main Financial Twin comparison and report. Timed operational rescue now separates founder-assumed intervention commitment from benefit start: costs are charged in the commitment month and modeled effects begin after the entered lead time; supplier transit remains separate. Lead estimates and action contracts are unverified. Unified stochastic operations and Core attack/rescue integration remain pending."
     },
     {
       "id": "C10",

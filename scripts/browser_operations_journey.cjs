@@ -4,6 +4,13 @@ const base=process.env.VT_BASE_URL||'http://127.0.0.1:8016';
 (async()=>{const b=await p.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--no-sandbox']});try{
  const page=await b.newPage(),errors=[],bad=[];await page.setViewport({width:1440,height:900});page.on('pageerror',e=>errors.push(String(e)));page.on('response',r=>{if(r.status()>=400)bad.push(r.status()+' '+r.url())});
  await page.goto(base+'/advanced');await page.waitForSelector('#run-ops');
+ await page.$eval('#rescue-activation-month',n=>{n.value='1'});
+ await page.$eval('#rescue-lead-time-months',n=>{n.value='1'});
+ await page.click('#ops-rescue-timed');
+ await page.waitForFunction(()=>document.querySelector('#ops-output')?.innerText.includes('benefits begin in month 2'));
+ const timed=await page.evaluate(()=>document.querySelector('#ops-output').innerText);
+ assert(timed.includes('Founder-entered lead')||timed.includes('founder-entered lead')||timed.includes('founder-assumed lead'));
+ assert(timed.includes('Benefit month'));
  await page.goto(base+'/');await page.waitForSelector('.hero');await page.click('[data-tab="finance"]');
  const original=await page.evaluate(()=>({case:JSON.stringify(S.case),shock:JSON.stringify(S.shock)}));
  await page.click('[data-action="runOperationsJourney"]');await page.waitForFunction(()=>!!S.operationsJourney&&!busy,{timeout:120000});
