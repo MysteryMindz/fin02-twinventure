@@ -1,4 +1,4 @@
-"""Timed interventions apply costs and benefits only from activation month."""
+"""Timed rescue charges costs at commitment and delays effects by lead time."""
 from app.models import BusinessCase
 from app.operations_simulation import OperationsSimulation, simulate_operations
 
