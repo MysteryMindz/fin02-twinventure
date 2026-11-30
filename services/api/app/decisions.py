@@ -97,6 +97,45 @@ def reverse_financial_target(c: BusinessCase, shock: Shock, target_cash=0, by_mo
     """
     if solve_for == 'daily_orders':
         return reverse(c, shock, target_cash, by_month)
+    if solve_for == 'operating_break_even':
+        # This threshold is monthly operating profit, independent of opening
+        # capital and setup spend. It answers a different question than runway.
+        if by_month < 1 or by_month > c.months:
+            raise ValueError('by_month must be within forecast horizon')
+        def profit_at(daily: float) -> float:
+            trial = c.model_copy(update={'daily_orders': daily})
+            return monthly_forecast(trial, shock)['monthly'][by_month - 1]['operating_profit']
+        if profit_at(0) >= target_cash:
+            solution = 0.0
+        else:
+            capacity = min(c.capacity_per_day, c.staff_capacity_per_day,
+                           c.stock_limit_per_month / c.operating_days if c.operating_days else 0)
+            upper = min(10_000_000.0, capacity * 20 + 100)
+            if profit_at(upper) < target_cash:
+                return {'solve_for':'operating_break_even','feasible':False,
+                        'reason':'Target monthly operating profit is unreachable within demand and capacity bounds',
+                        'maximum_achievable_operating_profit':round(max(profit_at(0), profit_at(upper)), 2),
+                        'target_operating_profit':target_cash,'by_month':by_month}
+            lower = 0.0
+            for _ in range(56):
+                middle = (lower + upper) / 2
+                if profit_at(middle) >= target_cash:
+                    upper = middle
+                else:
+                    lower = middle
+            solution = ceil(upper * 1000) / 1000
+        achieved = profit_at(solution)
+        if achieved < target_cash:
+            return {'solve_for':'operating_break_even','feasible':False,
+                    'reason':'Displayed demand precision cannot meet the monthly operating-profit target',
+                    'maximum_achievable_operating_profit':round(achieved, 2),
+                    'target_operating_profit':target_cash,'by_month':by_month}
+        return {'solve_for':'operating_break_even','feasible':True,
+                'minimum_modeled_daily_demand':solution,'minimum_whole_daily_orders':ceil(solution-1e-8),
+                'target_operating_profit':target_cash,'by_month':by_month,
+                'operating_profit_at_solution':round(achieved, 2),
+                'method':'bounded demand bisection with upward rounding and operating-profit substitution',
+                'note':'Monthly operating profit excludes starting capital and setup spending; demand remains an assumption.'}
     if by_month < 1 or by_month > c.months:
         raise ValueError('by_month must be within forecast horizon')
     if solve_for not in {'capital', 'fixed_cost', 'price'}:

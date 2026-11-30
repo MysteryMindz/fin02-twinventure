@@ -86,8 +86,8 @@
     {
       "id": "C14",
       "name": "Reverse Solve",
-      "status": "partial",
-      "details": "Minimum demand, required starting capital and maximum total fixed monthly costs solved against closing-cash target and verified through the canonical forecast; no financing schedule or generalized nonmonotonic optimization."
+      "status": "tested_alpha",
+      "details": "Five bounded reverse targets: minimum demand for closing cash, monthly operating break-even demand, required capital, maximum fixed costs and minimum sampled price; each has a visible control and forecast substitution or feasibility check. Demand, elasticity and financing remain assumption-limited; no generalized nonmonotonic optimization."
     },
     {
       "id": "C15",
