@@ -98,8 +98,8 @@
     {
       "id": "C16",
       "name": "Strategy Arena",
-      "status": "partial",
-      "details": "Paired Monte Carlo deltas, but no full Pareto portfolio comparison."
+      "status": "tested_alpha",
+      "details": "War Room compares a finite pre-launch candidate catalog under paired shocks and displays its non-dominated subset across upfront cost, modeled shortfall frequency and closing cash, with spend guards and scope warnings. No portfolio-wide or global optimum claim; action assumptions remain unverified."
     },
     {
       "id": "C17",
