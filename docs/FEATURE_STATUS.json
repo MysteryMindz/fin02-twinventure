@@ -177,7 +177,7 @@
       "id": "C29",
       "name": "Evidence Priority Engine",
       "status": "partial",
-      "details": "Sensitivity/decision-flip/cost heuristic; not formal expected value of information."
+      "details": "Founder-configurable relative uncertainty probes across six assumptions, bounded by case schemas and ranked with decision flips, source labels and experiment costs. Remains a heuristic, not formal expected value of information."
     }
   ],
   "ultimate_status": "not_started"

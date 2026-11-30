@@ -8,6 +8,9 @@ from pydantic import Field
 ExperimentCosts = dict[Literal['daily_orders', 'price_elasticity', 'variable_cost', 'fixed_cost',
                                'competitor_multiplier', 'marketing_strength'],
                        Annotated[float, Field(ge=0, le=10_000_000, allow_inf_nan=False)]]
+UncertaintyWidths = dict[Literal['daily_orders', 'price_elasticity', 'variable_cost', 'fixed_cost',
+                                 'competitor_multiplier', 'marketing_strength'],
+                         Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]]
 from .models import BusinessCase, Shock, MODEL_VERSION
 from .engine import monthly_forecast
 from .simulation import simulate, paired_cash_delta
@@ -231,6 +234,7 @@ def rescue(c: BusinessCase, shock: Shock, seed=42, runs=1000,max_upfront_spend=2
 
 
 def priorities(c: BusinessCase, experiment_costs: ExperimentCosts | None = None, *,
+               uncertainty_widths: UncertaintyWidths | None = None,
                honor_source_records: bool = True):
     baseline=monthly_forecast(c)
     baseline_safe=baseline['summary']['minimum_cash']>=0
@@ -244,6 +248,8 @@ def priorities(c: BusinessCase, experiment_costs: ExperimentCosts | None = None,
         limits=BusinessCase.model_fields[field].metadata
         lower=max(0.0, next((float(m.ge) for m in limits if getattr(m,'ge',None) is not None), 0.0))
         upper=next((float(m.le) for m in limits if getattr(m,'le',None) is not None), float('inf'))
+        if uncertainty_widths is not None and field in uncertainty_widths:
+            width=value*uncertainty_widths[field]
         lo=max(lower,value-width); hi=min(upper,value+width)
         results=[monthly_forecast(c.model_copy(update={field:v, 'assumption_sources':
                  {k:s for k,s in c.assumption_sources.items() if k != field}}))['summary']['minimum_cash'] for v in (lo,hi)]
@@ -256,6 +262,12 @@ def priorities(c: BusinessCase, experiment_costs: ExperimentCosts | None = None,
                           'observed':.65,'founder_estimate':1.0,'synthetic':1.0}[basis]
                          if honor_source_records else 1.0)
         impact=abs(results[1]-results[0]); priority=round(evidence_weight*(1+2*flip_count)*impact/(1000+cost),3)
-        out.append({"assumption":field,"label":label,"tested_values":[round(lo,4),round(hi,4)],"minimum_cash_range":[round(r,2) for r in results],"decision_flip_samples":flip_count,"priority_heuristic":priority,"source_basis":basis,"externally_verified":False,"evidence_weight":evidence_weight,"experiment":experiment,"estimated_experiment_budget":cost})
+        row={"assumption":field,"label":label,"tested_values":[round(lo,4),round(hi,4)],"minimum_cash_range":[round(r,2) for r in results],"decision_flip_samples":flip_count,"priority_heuristic":priority,"source_basis":basis,"externally_verified":False,"evidence_weight":evidence_weight,"experiment":experiment,"estimated_experiment_budget":cost}
+        if uncertainty_widths is not None and field in uncertainty_widths:
+            row['uncertainty_relative_width']=uncertainty_widths[field]
+        out.append(row)
     out.sort(key=lambda x:-x['priority_heuristic'])
-    return {"model_version":MODEL_VERSION,"method":"bounded cash sensitivity and classification flips, weighted by recorded source basis and divided by illustrative research cost","priorities":out,"disclaimer":"Heuristic ranking, not causal value-of-information or empirical predictive confidence. Source weights express planning preferences, not verification or measured reliability."}
+    result={"model_version":MODEL_VERSION,"method":"bounded cash sensitivity and classification flips, weighted by recorded source basis and divided by illustrative research cost","priorities":out,"disclaimer":"Heuristic ranking, not causal value-of-information or empirical predictive confidence. Source weights express planning preferences, not verification or measured reliability."}
+    if uncertainty_widths:
+        result['uncertainty_basis']='Founder-configured relative half-width around each current assumption; probes are clipped to the typed case schema.'
+    return result

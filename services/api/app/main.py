@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field, model_validator
 from .models import BusinessCase, Shock, ForecastRequest, SimulationRequest, AttackRequest, RescueRequest, ReverseRequest, EvidencePreviewRequest, EvidenceApplyRequest, ProofRequest, ProofVerifyRequest, MODEL_VERSION
 from .engine import monthly_forecast
 from .simulation import simulate, paired_cash_delta
-from .decisions import attack, autopsy, reverse, reverse_financial_target, rescue, priorities, ExperimentCosts
+from .decisions import attack, autopsy, reverse, reverse_financial_target, rescue, priorities, ExperimentCosts, UncertaintyWidths
 from .evidence import preview
 from .proof import create_proof, verify_proof, digest
 from .simulation_replay import verify_simulation_run
@@ -60,6 +60,7 @@ class AutopsyRequest(ForecastRequest):pass
 class PriorityRequest(BaseModel):
     case:BusinessCase
     experiment_costs:ExperimentCosts=Field(default_factory=dict)
+    uncertainty_widths:UncertaintyWidths|None=None
 class ReportRequest(BaseModel):
     case:BusinessCase
     shock:Shock=Field(default_factory=Shock)
@@ -271,7 +272,7 @@ def pilot_apply(req:EvidenceApplyRequest):
             'note':'Created a new case snapshot; previous runs are immutable.'}
 
 @app.post('/api/v1/evidence/priorities')
-def evidence_priority(req:PriorityRequest):return priorities(req.case,req.experiment_costs)
+def evidence_priority(req:PriorityRequest):return priorities(req.case,req.experiment_costs,uncertainty_widths=req.uncertainty_widths)
 
 @app.post('/api/v1/validation/missions')
 def missions(req:PriorityRequest, request:Request):
