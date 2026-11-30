@@ -80,8 +80,8 @@
     {
       "id": "C13",
       "name": "Failure Autopsy",
-      "status": "partial",
-      "details": "Computed source-stage deltas at the first modeled shortfall month, otherwise the forecast horizon. Correctly handles temporary shocks and later cash recovery; full dynamic dependency visualization and empirical causation remain incomplete."
+      "status": "tested_alpha",
+      "details": "Displays baseline-versus-shocked values and a case-specific dependency path at the first modeled shortfall month, otherwise the forecast horizon; opening funding gaps trace capital and setup separately. Tested against forecast outputs, temporary shocks and later recovery. Dependencies are computational, not independently established real-world causes."
     },
     {
       "id": "C14",

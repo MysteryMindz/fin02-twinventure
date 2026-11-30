@@ -47,14 +47,89 @@ def autopsy(c: BusinessCase, shock: Shock):
                     {"variable":"starting_capital","before":c.capital,"after":c.capital,"delta":0,"origin":"founder-entered capital"},
                     {"variable":"setup_cost","before":c.setup_cost,"after":c.setup_cost,"delta":0,"origin":"founder-entered setup spending"},
                     {"variable":"cash_after_setup","before":opening,"after":opening,"delta":0,"origin":"capital - setup; market shock has not begun"}],
+                "dependency_graph":_autopsy_dependency_graph(
+                    [
+                        {"variable":"starting_capital","before":c.capital,"after":c.capital,"delta":0,"origin":"founder-entered capital"},
+                        {"variable":"setup_cost","before":c.setup_cost,"after":c.setup_cost,"delta":0,"origin":"founder-entered setup spending"},
+                        {"variable":"cash_after_setup","before":opening,"after":opening,"delta":0,"origin":"capital - setup; market shock has not begun"},
+                    ], 0, "opening cash after setup, before month one"),
                 "unit_contribution_baseline":round(c.price-c.variable_cost,2),
                 "assumptions":["Opening cash is already negative before any simulated sales or market shock.",
                                "A later cash recovery does not erase the opening funding gap."]}
     # Explain the actual breach month, not a later recovered month.
     analysis_month=s['first_cash_shortfall_month'] if s['first_cash_shortfall_month'] is not None else c.months
     b=base['monthly'][analysis_month-1]; a=changed['monthly'][analysis_month-1]
+    if analysis_month == 1:
+        cash_before_base=base['after_setup_cash']; cash_before_changed=changed['after_setup_cash']
+        cash_before_origin="cash after setup; no operating month has elapsed"
+    else:
+        cash_before_base=base['monthly'][analysis_month-2]['closing_cash']
+        cash_before_changed=changed['monthly'][analysis_month-2]['closing_cash']
+        cash_before_origin="prior month's closing cash carried into this month"
+    cash_before={"variable":"cash_before_analysis_month","before":cash_before_base,"after":cash_before_changed,"delta":round(cash_before_changed-cash_before_base,2),"origin":cash_before_origin}
     price_effect= c.price-c.variable_cost
-    return {"model_version":MODEL_VERSION,"event":"cash_shortfall" if s['first_cash_shortfall_month'] is not None else "stress_without_cash_shortfall", "first_cash_shortfall_month":s['first_cash_shortfall_month'],"analysis_month":analysis_month,"analysis_basis":"first modeled cash shortfall, otherwise forecast horizon","formula":"demand -> min(capacity, demand) -> revenue - variable costs - fixed costs - marketing -> cumulative closing cash", "stages":[{"variable":"modeled_monthly_demand","before":b['demand'],"after":a['demand'],"delta":round(a['demand']-b['demand'],2),"origin":"shock + assumed demand response"},{"variable":"fulfilled_orders","before":b['orders'],"after":a['orders'],"delta":round(a['orders']-b['orders'],2),"origin":"min(demand, staff, equipment, stock)"},{"variable":"operating_profit","before":b['operating_profit'],"after":a['operating_profit'],"delta":round(a['operating_profit']-b['operating_profit'],2),"origin":"revenue - fulfilled*cost - fixed - marketing"},{"variable":"closing_cash","before":b['closing_cash'],"after":a['closing_cash'],"delta":round(a['closing_cash']-b['closing_cash'],2),"origin":"initial capital - setup + cumulative cash operating profit"}],"unit_contribution_baseline":round(price_effect,2),"assumptions":["Price elasticity, competitor responses and uncertainty ranges are inputs, not established causal relationships.","Changes after the month shown may be different if shock duration is shorter than the horizon."]}
+    stages=[{"variable":"modeled_monthly_demand","before":b['demand'],"after":a['demand'],"delta":round(a['demand']-b['demand'],2),"origin":"shock + assumed demand response"},{"variable":"fulfilled_orders","before":b['orders'],"after":a['orders'],"delta":round(a['orders']-b['orders'],2),"origin":"min(demand, staff, equipment, stock)"},{"variable":"operating_profit","before":b['operating_profit'],"after":a['operating_profit'],"delta":round(a['operating_profit']-b['operating_profit'],2),"origin":"revenue - fulfilled*cost - fixed - marketing"},{"variable":"closing_cash","before":b['closing_cash'],"after":a['closing_cash'],"delta":round(a['closing_cash']-b['closing_cash'],2),"origin":"initial capital - setup + cumulative cash operating profit"}]
+    return {"model_version":MODEL_VERSION,"event":"cash_shortfall" if s['first_cash_shortfall_month'] is not None else "stress_without_cash_shortfall", "first_cash_shortfall_month":s['first_cash_shortfall_month'],"analysis_month":analysis_month,"analysis_basis":"first modeled cash shortfall, otherwise forecast horizon","formula":"demand -> min(capacity, demand) -> revenue - variable costs - fixed costs - marketing -> cumulative closing cash", "stages":stages,"dependency_graph":_autopsy_dependency_graph(stages,analysis_month,"first modeled shortfall month" if s['first_cash_shortfall_month'] is not None else "forecast horizon",cash_before),"unit_contribution_baseline":round(price_effect,2),"assumptions":["Price elasticity, competitor responses and uncertainty ranges are inputs, not established causal relationships.","Changes after the month shown may be different if shock duration is shorter than the horizon."]}
+
+
+def _autopsy_dependency_graph(stages: list[dict], analysis_month: int, analysis_basis: str,
+                              cash_before: dict | None = None) -> dict:
+    """Expose the exact modeled autopsy path and values for its selected month."""
+    opening = analysis_month == 0
+    units = {
+        "modeled_monthly_demand": "orders/month",
+        "fulfilled_orders": "orders/month",
+        "operating_profit": "INR/month",
+        "closing_cash": "INR",
+        "cash_before_analysis_month": "INR",
+        "starting_capital": "INR",
+        "setup_cost": "INR",
+        "cash_after_setup": "INR",
+    }
+    nodes = [
+        {
+            "id": stage["variable"],
+            "label": stage["variable"].replace("_", " ").title(),
+            "baseline_value": stage["before"],
+            "stressed_value": stage["after"],
+            "delta": stage["delta"],
+            "unit": units[stage["variable"]],
+            "model_origin": stage["origin"],
+        }
+        for stage in stages
+    ]
+    if not opening and cash_before:
+        nodes.append({
+            "id": "cash_before_analysis_month",
+            "label": "Cash Before Analysis Month",
+            "baseline_value": cash_before["before"],
+            "stressed_value": cash_before["after"],
+            "delta": cash_before["delta"],
+            "unit": units["cash_before_analysis_month"],
+            "model_origin": cash_before["origin"],
+        })
+    edges = (
+        [
+            {"from": "starting_capital", "to": "cash_after_setup"},
+            {"from": "setup_cost", "to": "cash_after_setup"},
+        ]
+        if opening else
+        [
+            {"from": "modeled_monthly_demand", "to": "fulfilled_orders"},
+            {"from": "fulfilled_orders", "to": "operating_profit"},
+            {"from": "cash_before_analysis_month", "to": "closing_cash"},
+            {"from": "operating_profit", "to": "closing_cash"},
+        ]
+    )
+    return {
+        "graph_version": "failure-autopsy-0.1.0",
+        "analysis_month": analysis_month,
+        "analysis_basis": analysis_basis,
+        "output_node": "cash_after_setup" if opening else "closing_cash",
+        "nodes": nodes,
+        "edges": edges,
+        "limitation": "Computational model dependencies only; not independently established real-world causation.",
+    }
 
 
 def reverse(c: BusinessCase, shock: Shock, target_cash=0, by_month=12):

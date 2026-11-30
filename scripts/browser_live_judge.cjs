@@ -96,6 +96,9 @@ async function state(page, expression) {
     const stressed = await state(page, () => ({cash: S.finance.summary.closing_cash, month: S.autopsy.summary?.first_cash_shortfall_month, visible: document.querySelector('main').innerText}));
     assert.notEqual(stressed.cash, baseline.cash, 'Attack did not change modeled cash');
     assert(stressed.visible.includes('Failure') || stressed.visible.includes('Autopsy'), 'Failure explanation not visible');
+    assert(await page.$('.autopsy-dependency .autopsy-node'), 'Failure autopsy dependency path did not render');
+    const autopsyPath = await state(page, () => document.querySelector('.autopsy-edges')?.innerText || '');
+    assert(autopsyPath.includes('Modeled dependency path') && autopsyPath.includes('Closing Cash'), 'Failure autopsy path does not identify its modeled output');
     assert(await page.$('.journey-next [data-action="rescue"]'), 'Attack did not guide the judge to rescue');
     const rescueStart = Date.now();
     await page.click('[data-action="rescue"]');
