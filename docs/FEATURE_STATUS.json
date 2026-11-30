@@ -128,8 +128,8 @@
     {
       "id": "C21",
       "name": "Scenario Replay",
-      "status": "partial",
-      "details": "SQLite saved run/retrieval with per-browser session history and creator-only public-mode replay of previous model snapshots. Source version, strategy lineage and durable multi-user history still shallow; session data may expire."
+      "status": "tested_alpha",
+      "details": "Digest-protected saved runs retain parent links, changed case and shock inputs, model version, labeled assumption sources and bounded prior scenario history; replay is recomputed and creator-only in public mode. Source labels are unauthenticated, strategy history covers modeled shock scenarios rather than applied rescue actions, and browser-session records can expire."
     },
     {
       "id": "C22",

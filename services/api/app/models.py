@@ -102,6 +102,7 @@ class ForecastRequest(BaseModel):
 class SimulationRequest(ForecastRequest):
     seed: int = Field(default=42, ge=0, le=2**32-1)
     runs: int = Field(default=10000, ge=100, le=50000)
+    parent_run_id: str | None = Field(default=None, pattern=r'^[0-9a-f-]{36}$')
 
     @model_validator(mode="after")
     def bounded_work(self):

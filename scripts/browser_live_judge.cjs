@@ -77,13 +77,15 @@ async function state(page, expression) {
     timings.forecast_10000_ms = Date.now() - forecastStart;
     const baseline = await state(page, () => ({
       case: S.case, revenue: S.finance.monthly[0].revenue,
-      profit: S.finance.monthly[0].operating_profit,
+      profit: S.finance.monthly[0].operating_profit, lineage: S.sim.lineage,
       cash: S.finance.summary.closing_cash, runId: S.runId, runs: S.runs,
       visible: document.querySelector('main').innerText,
     }));
     assert.equal(baseline.runs, 10000);
     assert(simulationRuns.includes(10000), 'Browser never requested 10,000 simulation paths');
     assert.equal(baseline.case.daily_orders, 62);
+    assert.equal(baseline.lineage.parent_run_id, null, 'First run should be a root scenario');
+    assert.equal(baseline.lineage.model_version, 'core-0.1.0');
     assert(baseline.runId && baseline.visible.includes('Revenue') && baseline.visible.includes('Break-even'));
     assert(await page.$('.journey-next [data-action="openWarRoom"]'), 'Forecast did not guide the judge to the War Room');
     console.log('forecast', JSON.stringify({revenue: baseline.revenue, profit: baseline.profit, cash: baseline.cash, ms: timings.forecast_10000_ms}));
@@ -108,6 +110,7 @@ async function state(page, expression) {
     assert(await page.$('.journey-next [data-action="openEvidence"]'), 'Rescue did not guide the judge to evidence');
 
     await page.click('[data-tab="proof"]');
+    assert((await state(page, () => document.querySelector('main').innerText)).includes('Root scenario'), 'Saved run scenario lineage is not visible');
     await page.click('[data-action="replay"]');
     await page.waitForFunction(() => S.tab === 'warroom' && !!S.finance && !busy, {timeout: 60000});
 
@@ -157,7 +160,7 @@ async function state(page, expression) {
     await demoPage.click('[data-action="startDemo"]');
     await demoPage.waitForFunction(() => S.tab === 'finance' && !!S.finance && !!S.sim && !busy, {timeout: 120000});
     assert((await state(demoPage, () => document.querySelector('main').innerText)).includes('Revenue'));
-    const initialDemo = await state(demoPage, () => ({price: S.case.price, revenue: S.finance.monthly[0].revenue}));
+    const initialDemo = await state(demoPage, () => ({price: S.case.price, revenue: S.finance.monthly[0].revenue, runId:S.runId}));
     await setField(demoPage, '[data-case="price"]', 0);
     assert.equal(await state(demoPage, () => S.case.price), initialDemo.price, 'Invalid price changed the model');
     await setField(demoPage, '[data-case="price"]', 130);
@@ -165,6 +168,7 @@ async function state(page, expression) {
     await demoPage.click('[data-action="forecast"]');
     await demoPage.waitForFunction(() => !!S.finance && !busy, {timeout: 120000});
     assert.notEqual(await state(demoPage, () => S.finance.monthly[0].revenue), initialDemo.revenue);
+    assert.equal(await state(demoPage, () => S.sim.lineage.parent_run_id), initialDemo.runId, 'Updated scenario did not link to its prior saved run');
     await demoContext.close();
 
     assert.deepEqual(pageErrors, [], 'Browser JavaScript errors after demo rerun');

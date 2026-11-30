@@ -65,6 +65,14 @@ def test_public_saved_run_cannot_be_read_from_another_session(tmp_path, monkeypa
         url = "/api/v1/runs/" + produced.json()["run_id"]
         assert creator.get(url).status_code == 200
         assert stranger.get(url).status_code == 404
+        replay_url = url + "/replay"
+        assert creator.get(replay_url).json()["valid"] is True
+        assert stranger.get(replay_url).status_code == 404
+        unrelated = stranger.post("/api/v1/simulation/run", json={"runs": 100,
+                                      "parent_run_id": produced.json()["run_id"]})
+        assert unrelated.status_code == 200
+        assert unrelated.json()["lineage"]["parent_run_id"] is None
+        assert unrelated.json()["lineage"]["scenario_history"] == []
     _clear_demo_state()
 
 

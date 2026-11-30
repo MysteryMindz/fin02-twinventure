@@ -173,12 +173,54 @@ def forecast(req:ForecastRequest):return monthly_forecast(req.case,req.shock)
 
 @app.post('/api/v1/simulation/run')
 def run(req:SimulationRequest, request:Request):
+    parent = None
+    parent_run_id = req.parent_run_id
+    if parent_run_id and can_read_record(request, 'run', parent_run_id):
+        candidate = get_run(parent_run_id)
+        if candidate and verify_simulation_run(candidate)['valid']:
+            parent = candidate
+        else:
+            parent_run_id = None
+    elif parent_run_id:
+        # Stale browser-session history and records owned by another demo
+        # session are ignored as parents and never disclosed through lineage.
+        parent_run_id = None
+
     output=simulate(req.case,req.shock,seed=req.seed,runs=req.runs)
+    current_case=req.case.model_dump(mode='json')
+    current_shock=req.shock.model_dump(mode='json')
+    parent_case=parent.get('case',{}) if parent else {}
+    parent_shock=parent.get('shock',{}) if parent else {}
+    scenario_history=[]
+    if parent:
+        prior_history=parent.get('lineage',{}).get('scenario_history',[])
+        if isinstance(prior_history,list):
+            scenario_history.extend(prior_history)
+        scenario_history.append({
+            'run_id':parent_run_id,
+            'model_version':parent.get('model_version'),
+            'shock':parent_shock,
+        })
+        scenario_history=scenario_history[-8:]
+    lineage={
+        'lineage_version':'scenario-run-lineage-0.1.0',
+        'model_version':MODEL_VERSION,
+        'parent_run_id':parent_run_id,
+        'case_fingerprint_sha256':digest(current_case),
+        'changed_case_fields':sorted(key for key in set(parent_case)|set(current_case)
+                                     if parent and parent_case.get(key)!=current_case.get(key)),
+        'changed_shock_fields':sorted(key for key in set(parent_shock)|set(current_shock)
+                                      if parent and parent_shock.get(key)!=current_shock.get(key)),
+        'source_type':req.case.source_type,
+        'assumption_sources':{key:value.model_dump(mode='json')
+                              for key,value in req.case.assumption_sources.items()},
+        'scenario_history':scenario_history,
+    }
     rec={'kind':'simulation','case':req.case.model_dump(mode='json'),'shock':req.shock.model_dump(mode='json'),
-         'seed':req.seed,'runs':req.runs,'model_version':MODEL_VERSION,'result':output}
+         'seed':req.seed,'runs':req.runs,'model_version':MODEL_VERSION,'result':output,'lineage':lineage}
     ident=save_run({**rec,'digest_sha256':digest(rec)})
     grant_record(request, 'run', ident)
-    return {'run_id':ident,**output}
+    return {'run_id':ident,'lineage':lineage,**output}
 
 @app.get('/api/v1/runs/{run_id}')
 def run_fetch(run_id:str, request:Request):
@@ -189,8 +231,9 @@ def run_fetch(run_id:str, request:Request):
     return found
 
 @app.get('/api/v1/runs/{run_id}/replay')
-def run_replay(run_id:str):
+def run_replay(run_id:str, request:Request):
     if not re.fullmatch(r'[a-f0-9-]{36}',run_id):raise HTTPException(status_code=400,detail='Invalid run ID')
+    if not can_read_record(request, 'run', run_id):raise HTTPException(status_code=404,detail='Simulation run not found')
     record=get_run(run_id)
     if record is None or record.get('kind') not in (None,'simulation'):
         raise HTTPException(status_code=404,detail='Simulation run not found')
