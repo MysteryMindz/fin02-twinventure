@@ -1,4 +1,15 @@
 # VentureTwin
+
+**A founder's decision laboratory: test startup assumptions, simulate financial outcomes, stress-test the business and compare feasible recovery strategies with reproducible evidence.**
+
+[**Open public demo**](https://venturetwin-demo.onrender.com/) · [Judge demo](docs/JUDGE_DEMO.md) · [Implementation status](docs/IMPLEMENTATION_STATUS.md)
+
+> **Project status:** Core alpha for order-based businesses using synthetic inputs. Not a production-grade or empirically calibrated financial advisor.
+
+![Illustrative VentureTwin workflow: Model: Assumptions & finance → Simulate: Seeded scenarios → Stress: Shock & rescue → Prove: Evidence & replay](docs/portfolio-flow.svg)
+
+<sub>Animated workflow illustration; not a recording or performance result.</sub>
+
 ### Break the startup. Trace the failure. Simulate the rescue. Validate before investing.
 
 **A startup decision laboratory for founders.** VentureTwin connects editable business assumptions to financial forecasts, seeded simulations, adversarial stress tests, feasible rescue strategies, evidence updates, and reproducible decision receipts.
